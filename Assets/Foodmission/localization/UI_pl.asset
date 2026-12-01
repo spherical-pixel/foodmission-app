@@ -4372,7 +4372,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203622
-    m_Localized: "Licz tylko to, czego jeszcze nie zg\u0142osi\u0142e\u015B."
+    m_Localized: "Licz tylko to, o czym {global.PET_NAME} jeszcze nie wie."
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411

@@ -1614,7 +1614,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28898960193085440
-    m_Localized: Porciones
+    m_Localized: "\U0001F37D {0} {global.SERVINGS}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690413
