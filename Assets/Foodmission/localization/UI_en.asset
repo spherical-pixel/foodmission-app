@@ -112,7 +112,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25353803774550016
-    m_Localized: Ok
+    m_Localized: OK
     m_Metadata:
       m_Items: []
   - m_Id: 25354482861727744
@@ -120,7 +120,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25354925167861760
-    m_Localized: Fields validation failed
+    m_Localized: Field validation failed.
     m_Metadata:
       m_Items: []
   - m_Id: 25355658118291456
@@ -140,7 +140,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25360689668284417
-    m_Localized: You must be over 18 to use the platform.
+    m_Localized: You must be over 18 to use this platform.
     m_Metadata:
       m_Items: []
   - m_Id: 25360689668284418
@@ -160,11 +160,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25368981371084800
-    m_Localized: Forgot you password?
+    m_Localized: Forgot your password?
     m_Metadata:
       m_Items: []
   - m_Id: 25369431499595776
-    m_Localized: Don't have an account? Sign up
+    m_Localized: Don't have an account? Sign up.
     m_Metadata:
       m_Items: []
   - m_Id: 25394900353671168
@@ -197,8 +197,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 35547983100502016
-    m_Localized: "Together, we\u2019ll connect your kitchen with caring for the planet.\n\nCook,
-      learn, share, and grow every day.\n\nReady to get started?"
+    m_Localized: 'Together, we''ll connect your kitchen with caring for the planet.
+
+
+      Cook,
+      learn, share, and grow every day.
+
+
+      Ready to get started?'
     m_Metadata:
       m_Items: []
   - m_Id: 35549851969118208
@@ -466,7 +472,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39915847026728960
-    m_Localized: Food & Waste
+    m_Localized: Food & waste
     m_Metadata:
       m_Items: []
   - m_Id: 39915896439824384
@@ -522,7 +528,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000010
-    m_Localized: Eaten out
+    m_Localized: Dined out
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000015
@@ -1104,7 +1110,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14120384667312128
-    m_Localized: Ate Out
+    m_Localized: Dined Out
     m_Metadata:
       m_Items: []
   - m_Id: 19453347131023360
@@ -1134,7 +1140,7 @@ MonoBehaviour:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 25709632411394048
-    m_Localized: 'Welcome to Foodmission!
+    m_Localized: 'Welcome to FOODMISSION!
 
       This quick survey helps us understand
       your dietary habits, food waste awareness, and sustainable choices so {global.PET_NAME}
@@ -1488,7 +1494,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26664242240282624
-    m_Localized: Automatic add to pantry when checked
+    m_Localized: Automatically add to pantry when checked
     m_Metadata:
       m_Items: []
   - m_Id: 26664711310270464
@@ -1828,26 +1834,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33625641466191872
-    m_Localized: 'There''s no pilot running in your country
+    m_Localized: 'There''s no pilot study running in your country
 
-      You can explore
-      and use the platform, but your data won''t be used for the pilot research.'
+      You can
+      explore and use the platform, but your data won''t be used for the pilot study
+      research.'
     m_Metadata:
       m_Items: []
   - m_Id: 34027969428054016
     m_Localized: Understanding your daily routines enables us to give you advice
-      that fits in with your real-life.
+      that fits in with your real life.
     m_Metadata:
       m_Items: []
   - m_Id: 34022749457342464
-    m_Localized: "Hello! To personalise your experience on Foodmission and help you
-      achieve your goals, we\u2019d like to get to know you a bit better. Are you
-      up for it?\n\nPlease answer a few optional questions so that we can personalise
-      your tips, recipe suggestions and challenges."
+    m_Localized: 'Hello! To personalise your experience on FOODMISSION and help you
+      achieve your goals, we''d like to get to know you a bit better. Are you up
+      for it?
+
+
+      Please answer a few optional questions so that we can personalise
+      your tips, recipe suggestions and challenges.'
     m_Metadata:
       m_Items: []
   - m_Id: 34022967284326400
-    m_Localized: What motivates you most about joining Foodmission? Tell us what
+    m_Localized: What motivates you most about joining FOODMISSION? Tell us what
       your main goal is.
     m_Metadata:
       m_Items: []
@@ -1882,7 +1892,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34038925629579264
-    m_Localized: Individual gross annual income
+    m_Localized: Individual Gross Annual Income
     m_Metadata:
       m_Items: []
   - m_Id: 34039030617202688
@@ -1890,7 +1900,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34039177296207872
-    m_Localized: Dietary restrictions & preferences
+    m_Localized: Dietary Restrictions & Preferences
     m_Metadata:
       m_Items: []
   - m_Id: 34039865006874624
@@ -1927,10 +1937,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34305618675228672
-    m_Localized: "Oops! This section isn\u2019t available yet, but don\u2019t worry:
-      we\u2019re working on it so you\u2019ll be able to enjoy it very soon.\n\nFOODMISSION
-      is constantly evolving. We\u2019re improving the app and adding new features
-      thanks to feedback from people like you. Thank you for helping us to keep growing!"
+    m_Localized: 'Oops! This section isn''t available yet, but don''t worry: we''re
+      working on it so you''ll be able to enjoy it very soon.
+
+
+      FOODMISSION
+      is constantly evolving. We''re improving the app and adding new features thanks
+      to feedback from people like you. Thank you for helping us to keep growing!'
     m_Metadata:
       m_Items: []
   - m_Id: 36108391091789824
@@ -2066,7 +2079,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 40938002757705728
     m_Localized: 'To continue using the platform, you must accept the new document
-      of {0}. If you don''t agree, you can logout or delete your account.
+      of {0}. If you don''t agree, you can log out or delete your account.
 
 
       Please
@@ -2079,9 +2092,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41275909230026752
-    m_Localized: "Hello!\n\nAs a participant in the pilot, we have a short survey
-      for you. Your answers will help us improve the FOODMISSION platform. \n\nWould
-      you like to complete it now?"
+    m_Localized: "Hello!\n\nAs a participant in the pilot study, we have a short
+      survey for you. Your answers will help us improve the FOODMISSION platform.
+      \n\nWould you like to complete it now?"
     m_Metadata:
       m_Items: []
   - m_Id: 41276238197678080
@@ -2588,7 +2601,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48825971850076160
-    m_Localized: Delete Recipe?
+    m_Localized: Delete recipe?
     m_Metadata:
       m_Items: []
   - m_Id: 48826426596515840
@@ -2692,7 +2705,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380170
-    m_Localized: 100% whole grain bread or cereals
+    m_Localized: 100% wholegrain bread or cereals
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380171
@@ -2708,7 +2721,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380174
-    m_Localized: No added sugars or industrial sweets
+    m_Localized: No added sugars or industrial sweeteners
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574464
@@ -2784,7 +2797,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49560392718868480
-    m_Localized: "\U0001F355 -> \U0001F372 Ultra-processed for homecooked"
+    m_Localized: "\U0001F355 -> \U0001F372 Ultra-processed for home-cooked"
     m_Metadata:
       m_Items: []
   - m_Id: 49560392718868481
@@ -2880,7 +2893,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49931095037173760
-    m_Localized: "Don\u2019t forget to log your meals to keep track of your habits."
+    m_Localized: Don't forget to log your meals to keep track of your habits.
     m_Metadata:
       m_Items: []
   - m_Id: 49931095037173761
@@ -2922,7 +2935,7 @@ MonoBehaviour:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 50999984831586305
-    m_Localized: Customize {global.PET_NAME}
+    m_Localized: Customise {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
@@ -3023,7 +3036,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232899
-    m_Localized: Plant alternatives
+    m_Localized: Plant Alternatives
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232900
@@ -3410,8 +3423,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347418
-    m_Localized: "For how many products did you read how to store them once opened?
-      It is usually on the packaging, for example \u201Conce opened, keep refrigerated\u201D."
+    m_Localized: For how many products did you read how to store them once opened?
+      It is usually on the packaging, for example "once opened, keep refrigerated."
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347419
@@ -3634,8 +3647,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347471
-    m_Localized: "I don't see any progress in \u201C{0}\u201D yet. You can do it
-      in the app or just tell me."
+    m_Localized: I don't see any progress in "{0}" yet. You can do it in the app
+      or just tell me.
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347472
@@ -4063,8 +4076,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247367
-    m_Localized: "Today is the last day to tell {global.PET_NAME} about \u201C{0}\u201D.
-      Don't lose your progress!"
+    m_Localized: Today is the last day to tell {global.PET_NAME} about "{0}". Don't
+      lose your progress!
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
@@ -4075,8 +4088,7 @@ MonoBehaviour:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 53972389359247369
-    m_Localized: "Today is the last day of \u201C{0}\u201D. Tell me what you did
-      so it counts!"
+    m_Localized: Today is the last day of "{0}". Tell me what you did so it counts!
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247370
@@ -4393,17 +4405,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203644
-    m_Localized: "Do you want to start \u201C{0}\u201D now?"
+    m_Localized: Do you want to start "{0}" now?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203645
-    m_Localized: "Are you sure you want to restart \u201C{0}\u201D?\r\nYou will lose
-      your current progress."
+    m_Localized: 'Are you sure you want to restart "{0}"?
+
+      You will lose your
+      current progress.'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203646
-    m_Localized: "Have you read how to store this product once opened? It is usually
-      on the packaging, for example \u201Conce opened, keep refrigerated\u201D."
+    m_Localized: Have you read how to store this product once opened? It is usually
+      on the packaging, for example "once opened, keep refrigerated".
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203647
@@ -4631,13 +4645,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203689
-    m_Localized: You don't have any quest going right now. Shall we look at the quests
+    m_Localized: You don't have a quest at the moment. Shall we look at the quests
       and pick one?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203690
-    m_Localized: "You still have missions left in \u201C{0}\u201D and none is running
-      right now. Shall we start one?"
+    m_Localized: You still have missions left in "{0}" and none are running right
+      now. Shall we start one?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203691
@@ -4698,11 +4712,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Here you log what you eat. There are two ways: the full log, where
+    m_Localized: 'Here you log what you eat. There are two ways: the full log, where
       you add food by food, and the simplified log, to record the key points of your
-      meal in a few taps. It's not required \u2014 you can also tell me about your
-      meals in your missions \u2014 but if you log them here, your missions will
-      progress on their own with that data."
+      meal in a few taps. It''s not required (you can also tell me about your meals
+      in your missions), but if you log them here, your missions will progress on
+      their own with that data.'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704
@@ -4713,11 +4727,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203705
-    m_Localized: "Organise your shopping in lists. Add products by searching or scanning
-      them, and tick them off when you buy them. If you turn on \u201CAutomatic add
-      to pantry when checked\u201D, whatever you tick goes straight to your pantry.
-      With \u201CChange list\u201D you can switch to another list or create a new
-      one. Shopping with a list helps you avoid buying too much and waste less."
+    m_Localized: Organise your shopping in lists. Add products by searching or scanning
+      them, and tick them off when you buy them. If you turn on "Automatic add to
+      pantry when checked", whatever you tick goes straight to your pantry. With
+      "Change list" you can switch to another list or create a new one. Shopping
+      with a list helps you avoid buying too much and waste less.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203706
@@ -4734,30 +4748,29 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203708
-    m_Localized: "Here you have all the missions, grouped by topic. Each mission
+    m_Localized: 'Here you have all the missions, grouped by topic. Each mission
       is a small change of habit over a few days and is part of a quest: to do it,
       start its quest and then start the mission from there. They progress on their
-      own with your meal logs, or you can tell me with \u201CTell {global.PET_NAME}\u201D."
+      own with your meal logs, or you can tell me with "Tell {global.PET_NAME}".'
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 56190243387203709
-    m_Localized: "Challenges are small, quick actions to try something new. Each
-      one is part of a quest, and you do it from that quest. I explain each one,
-      and when you've done it, tap \u201CI've done it!\u201D to earn your points.
-      Some take you to an app tool that helps you complete them."
+    m_Localized: Challenges are small, quick actions to try something new. Each one
+      is part of a quest, and you do it from that quest. I explain each one, and
+      when you've done it, tap "I've done it!" to earn your points. Some take you
+      to an app tool that helps you complete them.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203710
-    m_Localized: "Learn while you play: answer quizzes and discover facts in \u201CDid
-      you know...?\u201D. Each one you complete makes your knowledge bars on Home
-      grow."
+    m_Localized: 'Learn while you play: answer quizzes and discover facts in "Did
+      you know...?". Each one you complete makes your knowledge bars on Home grow.'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203711
-    m_Localized: "Discover sustainable recipes and save your own in \u201CMy recipes\u201D.
+    m_Localized: Discover sustainable recipes and save your own in "My recipes".
       You can filter them, log a recipe as a meal or add its ingredients to your
-      shopping list in one tap."
+      shopping list in one tap.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203712
@@ -4835,7 +4848,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203728
-    m_Localized: Would you like to personalize your avatar? You can do it now or
+    m_Localized: Would you like to personalise your avatar? You can do it now or
       later from your profile.
     m_Metadata:
       m_Items: []
@@ -4864,13 +4877,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203735
-    m_Localized: "This mission is part of the quest \u201C{0}\u201D. You do it from
-      that quest."
+    m_Localized: This mission is part of the quest "{0}". You do it from that quest.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203736
-    m_Localized: "This challenge is part of the quest \u201C{0}\u201D. You do it
-      from that quest."
+    m_Localized: This challenge is part of the quest "{0}". You do it from that quest.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203737
@@ -5623,7 +5634,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123780
-    m_Localized: Food & Waste
+    m_Localized: Food & waste
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123781

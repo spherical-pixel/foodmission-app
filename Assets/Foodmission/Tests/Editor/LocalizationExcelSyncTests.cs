@@ -109,6 +109,12 @@ namespace eu.foodmission.platform.Tests
         // Plurals: Slovenian/Polish have 4 forms where English has 2, so {0} repeats a different number of times
         [TestCase("{0:plural:{0} coin|{0} coins}", "{0:plural:{0} a|{0} b|{0} c|{0} d}", true)]
         [TestCase("{0:plural:{0} coin|{0} coins}", "{0:plural:a|b|c|d}", false)]
+        // Plural forms without inner placeholders: only the selector is compared, never the translated text
+        [TestCase("{0:plural:FoodyCoin earned!|FoodyCoins earned!}", "{0:plural:Foody-munt verdiend!|Foody-munten verdiend!}", true)]
+        [TestCase("{0}: {1:plural:{} meal|{} meals}", "{0}: {1:plural:{} maaltijd|{} maaltijden}", true)]
+        [TestCase("{0:plural:coin|coins}", "{1:plural:munt|munten}", false)]
+        [TestCase("{0:plural:coin|coins}", "munten", false)]
+        [TestCase("{0:plural:coin|coins}", "{0:plural:munt|munten", false)]
         public void Placeholders_MatchReference(string reference, string translation, bool expected)
         {
             Assert.AreEqual(expected, LocalizationPlaceholders.Match(reference, translation));

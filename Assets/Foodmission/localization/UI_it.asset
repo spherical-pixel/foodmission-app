@@ -936,11 +936,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986017
-    m_Localized: Sei sicuro di voler uscire da questo gruppo?
+    m_Localized: Vuoi davvero uscire da questo gruppo?
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986018
-    m_Localized: Sei sicuro di voler eliminare questo gruppo?
+    m_Localized: Vuoi davvero eliminare questo gruppo?
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986019
@@ -1058,8 +1058,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6800027757305856
-    m_Localized: "La modifica dell'ambiente comporter\xE0 la disconnessione. Sei
-      sicuro?"
+    m_Localized: "La modifica dell'ambiente comporter\xE0 la disconnessione. Vuoi
+      continuare?"
     m_Metadata:
       m_Items: []
   - m_Id: 14120235996012544
