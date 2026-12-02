@@ -15,6 +15,14 @@ namespace eu.foodmission.platform
         private Action<string, Argument[]> _navigationHandler;
         private Action _openNotificationsDrawerHandler;
 
+        // A notification that launches the app is read while the Splash is still loading (Nutri, session...).
+        // Routing it then skips that setup (Home showed no mascot), so it waits until the app reaches Home.
+        private bool _isReady;
+        private NotificationPayload _pendingPayload;
+
+        /// <summary>True once the app reached Home and notification taps can navigate right away.</summary>
+        public bool IsReady => _isReady;
+
         public NotificationRoutingService(INotificationService notificationService)
         {
             _notificationService = notificationService;
@@ -34,6 +42,43 @@ namespace eu.foodmission.platform
             _openNotificationsDrawerHandler = openNotificationsDrawerHandler;
         }
 
+        /// <summary>
+        /// Called when the app reaches Home (Splash and login done): routes the notification that opened the app, if any.
+        /// </summary>
+        public void MarkReady()
+        {
+            if (_isReady)
+            {
+                return;
+            }
+
+            _isReady = true;
+
+            var pending = _pendingPayload;
+            _pendingPayload = null;
+            if (pending == null)
+            {
+                return;
+            }
+
+            // Already on Home: a Home notification has nothing left to do
+            if (ResolveNavigationAction(pending.Action) == Actions.go_to_home)
+            {
+                return;
+            }
+
+            Route(pending);
+        }
+
+        /// <summary>
+        /// Back to holding notification taps until Home is reached again (logout).
+        /// </summary>
+        public void ResetReady()
+        {
+            _isReady = false;
+            _pendingPayload = null;
+        }
+
         public void HandleNotificationOpened(NotificationPayload payload)
         {
             if (payload == null)
@@ -41,6 +86,18 @@ namespace eu.foodmission.platform
                 return;
             }
 
+            if (!_isReady)
+            {
+                Debug.Log($"[NotificationRoutingService] App not ready, notification '{payload.Action}' routed when Home is reached");
+                _pendingPayload = payload;
+                return;
+            }
+
+            Route(payload);
+        }
+
+        private void Route(NotificationPayload payload)
+        {
             Debug.Log($"[NotificationRoutingService] Handling notification click: Action='{payload.Action}', TargetId='{payload.TargetId}'");
 
             var argsList = new List<Argument>();
@@ -128,6 +185,7 @@ namespace eu.foodmission.platform
             }
             _navigationHandler = null;
             _openNotificationsDrawerHandler = null;
+            _pendingPayload = null;
         }
     }
 }

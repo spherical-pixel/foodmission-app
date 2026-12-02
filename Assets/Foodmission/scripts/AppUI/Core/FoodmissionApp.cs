@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.AppUI.MVVM;
 using Unity.AppUI.Navigation;
+using Unity.AppUI.Navigation.Generated;
 using Unity.AppUI.Redux;
 using Unity.AppUI.UI;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace eu.foodmission.platform
         private IDisposableSubscription _langSubscription;
         private IDisposableSubscription _backgroundSubscription;
         private Panel _panel;
+        private NotificationRoutingService _notificationRouting;
 
 #if UNITY_EDITOR
         private UIDocument _editorUidoc;
@@ -100,14 +102,20 @@ namespace eu.foodmission.platform
             var routingService = services.GetService<NotificationRoutingService>();
             if (routingService != null)
             {
+                // Next frame: a held notification is routed from Home's destinationChanged, mid-transition
                 routingService.SetNavigationHandler((action, args) =>
                 {
-                    navHost.navController.Navigate(action, args);
+                    navHost.schedule.Execute(() => navHost.navController.Navigate(action, args));
                 });
                 routingService.SetNotificationsDrawerHandler(() =>
                 {
-                    _visualController?.OpenNotificationsPanel();
+                    navHost.schedule.Execute(() => _visualController?.OpenNotificationsPanel());
                 });
+
+                // A tap that opens the app waits for Home (Splash loads Nutri and the session first)
+                _notificationRouting = routingService;
+                NavController.destinationChanged -= OnDestinationChangedForNotifications;
+                NavController.destinationChanged += OnDestinationChangedForNotifications;
             }
 
             // Created now so it hears RemindersChanged / MealLogSaved from the first screen on
@@ -140,6 +148,22 @@ namespace eu.foodmission.platform
 
             // Register for cleaning when shutting down the app
             App.shuttingDown += OnShuttingDown;
+        }
+
+        private void OnDestinationChangedForNotifications(NavController controller, NavDestination destination)
+        {
+            string name = destination ? destination.name : null;
+            if (name == Destinations.home)
+            {
+                _notificationRouting?.MarkReady();
+#if FM_TEST_LAUNCH_NOTIFICATION
+                DevLaunchNotificationTest.Schedule();
+#endif
+            }
+            else if (name == Destinations.login)
+            {
+                _notificationRouting?.ResetReady();
+            }
         }
 
         /// <summary>
@@ -211,6 +235,7 @@ namespace eu.foodmission.platform
         private void OnShuttingDown()
         {
             App.shuttingDown -= OnShuttingDown;
+            NavController.destinationChanged -= OnDestinationChangedForNotifications;
             SmartLangContext.Detach();
 
             var eventService = services?.GetService<IEventService>();

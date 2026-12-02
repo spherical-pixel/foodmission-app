@@ -114,6 +114,7 @@ namespace eu.foodmission.platform.Tests
         {
             var mockNotificationService = new Mock<INotificationService>();
             var router = new NotificationRoutingService(mockNotificationService.Object);
+            router.MarkReady();
 
             string navigatedAction = null;
             Unity.AppUI.Navigation.Argument[] navigatedArgs = null;
@@ -144,6 +145,7 @@ namespace eu.foodmission.platform.Tests
         {
             var mockNotificationService = new Mock<INotificationService>();
             var router = new NotificationRoutingService(mockNotificationService.Object);
+            router.MarkReady();
 
             bool drawerOpened = false;
             router.SetNotificationsDrawerHandler(() => drawerOpened = true);
@@ -156,6 +158,60 @@ namespace eu.foodmission.platform.Tests
             router.HandleNotificationOpened(payload);
 
             Assert.IsTrue(drawerOpened);
+            router.Dispose();
+        }
+
+        [Test]
+        public void NotificationRoutingService_BeforeHome_HoldsNotificationUntilMarkReady()
+        {
+            var router = new NotificationRoutingService(new Mock<INotificationService>().Object);
+            var navigated = new List<string>();
+            router.SetNavigationHandler((action, args) => navigated.Add(action));
+
+            router.HandleNotificationOpened(new NotificationPayload { Action = DailyMealReminderService.NotificationAction });
+
+            Assert.IsEmpty(navigated, "the Splash is still loading Nutri and the session");
+
+            router.MarkReady();
+            router.MarkReady();
+
+            CollectionAssert.AreEqual(new[] { Actions.go_to_meallog }, navigated, "routed once when Home is reached");
+            router.Dispose();
+        }
+
+        [Test]
+        public void NotificationRoutingService_HeldHomeNotification_DoesNotNavigateAgain()
+        {
+            var router = new NotificationRoutingService(new Mock<INotificationService>().Object);
+            var navigated = new List<string>();
+            router.SetNavigationHandler((action, args) => navigated.Add(action));
+
+            router.HandleNotificationOpened(new NotificationPayload { Action = "home" });
+            router.MarkReady();
+
+            Assert.IsEmpty(navigated);
+            router.Dispose();
+        }
+
+        [Test]
+        public void NotificationRoutingService_ResetReady_HoldsAgainAndDropsPending()
+        {
+            var router = new NotificationRoutingService(new Mock<INotificationService>().Object);
+            var navigated = new List<string>();
+            router.SetNavigationHandler((action, args) => navigated.Add(action));
+            router.MarkReady();
+
+            router.ResetReady();
+            Assert.IsFalse(router.IsReady);
+            router.HandleNotificationOpened(new NotificationPayload { Action = "pantry" });
+            Assert.IsEmpty(navigated);
+
+            router.ResetReady();
+            router.MarkReady();
+            Assert.IsEmpty(navigated, "pending dropped on logout");
+
+            router.HandleNotificationOpened(new NotificationPayload { Action = "pantry" });
+            CollectionAssert.AreEqual(new[] { Actions.go_to_pantry }, navigated);
             router.Dispose();
         }
 
