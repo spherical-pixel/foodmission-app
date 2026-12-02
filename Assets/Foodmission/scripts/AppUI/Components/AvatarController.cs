@@ -251,7 +251,7 @@ namespace eu.foodmission.platform
         {
             if (noseConfig == null) return;
             int idPart = noseConfig.idPart - 1;
-            if (idPart >= 1 && idPart <= noseParts.Count)
+            if (idPart >= 0 && idPart < noseParts.Count)
             {
                 for (int i = 0; i < noseParts.Count; i++)
                 {
@@ -272,7 +272,7 @@ namespace eu.foodmission.platform
         {
             if (mouthConfig == null) return;
             int idPart = mouthConfig.idPart - 1;
-            if (idPart >= 1 && idPart < mouthTextures.Count && mouthRenderer != null && mouthTextures[idPart] != null)
+            if (idPart >= 0 && idPart < mouthTextures.Count && mouthRenderer != null && mouthTextures[idPart] != null)
             {
                 _propertyBlock.Clear();
                 _propertyBlock.SetTexture(BaseMapId, mouthTextures[idPart]);
