@@ -50,6 +50,7 @@ namespace eu.foodmission.platform
         protected virtual bool GrowWithStepContent => false;
 
         private readonly Dictionary<int, VisualElement> _stepContents = new Dictionary<int, VisualElement>();
+        private int _shownStepIndex = -1;
 
         private AccessibilityNode _previousNode;
         private AccessibilityNode _nextNode;
@@ -368,6 +369,13 @@ namespace eu.foodmission.platform
             {
                 _progressBar.CurrentStep = index;
             }
+
+            // All steps share step-body-scroll, so a new step would open at the previous step's scroll position.
+            if (_bodyScroll != null && index != _shownStepIndex)
+            {
+                _bodyScroll.scrollOffset = Vector2.zero;
+            }
+            _shownStepIndex = index;
 
             FitSwipeViewToStep(index);
             OnStepChanged(index);
