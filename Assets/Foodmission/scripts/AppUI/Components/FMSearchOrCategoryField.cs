@@ -56,6 +56,44 @@ namespace eu.foodmission.platform.Components
         [CreateProperty]
         public bool ScrollToTopOnOpen { get; set; }
 
+        /// <summary>
+        /// For hosts that keep the field fixed on screen (no screen-level ScrollView): the categories
+        /// and results scroll inside the field, which fills the room the host gives it while open.
+        /// </summary>
+        [UxmlAttribute("scroll-results")]
+        [CreateProperty]
+        public bool ScrollResults
+        {
+            get => _resultsScroll != null;
+            set
+            {
+                if (value == ScrollResults)
+                {
+                    return;
+                }
+
+                if (value)
+                {
+                    _resultsScroll = new ScrollView(ScrollViewMode.Vertical)
+                    {
+                        horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                        verticalScrollerVisibility = ScrollerVisibility.Hidden
+                    };
+                    _resultsScroll.AddToClassList("fm-scf-results-scroll");
+                    Insert(IndexOf(_resultsContainer), _resultsScroll);
+                    _resultsScroll.Add(_resultsContainer);
+                }
+                else
+                {
+                    Insert(IndexOf(_resultsScroll), _resultsContainer);
+                    _resultsScroll.RemoveFromHierarchy();
+                    _resultsScroll = null;
+                }
+            }
+        }
+
+        private ScrollView _resultsScroll;
+
         // Gap kept above the text field once scrolled to the top
         private const float ScrollTopMargin = 8f;
         // How long the scroll keeps waiting for the list to grow
@@ -630,6 +668,7 @@ namespace eu.foodmission.platform.Components
         private void RenderCategoryList(IEnumerable<FoodGroupItem> groups)
         {
             _categoryContainer.Clear();
+            ResetResultsScroll();
 
             // Recent products heading
             if (_recentProducts != null && _recentProducts.Count > 0)
@@ -687,6 +726,7 @@ namespace eu.foodmission.platform.Components
             CancellationToken ct = _categoryLoadCts.Token;
 
             _categoryContainer.Clear();
+            ResetResultsScroll();
             _paginationContainer.style.display = DisplayStyle.None;
             _spinner.style.display = DisplayStyle.Flex;
 
@@ -905,6 +945,7 @@ namespace eu.foodmission.platform.Components
             SetMode(Mode.Searching);
             _categoryContainer.style.display = DisplayStyle.None;
             _searchResultsContainer.Clear();
+            ResetResultsScroll();
             _paginationContainer.style.display = DisplayStyle.None;
             _spinner.style.display = DisplayStyle.Flex;
 
@@ -1161,6 +1202,15 @@ namespace eu.foodmission.platform.Components
                 {
                     StopScrollToTop();
                 }
+            }
+        }
+
+        // A new list (categories, a group, a results page) starts from its top
+        private void ResetResultsScroll()
+        {
+            if (_resultsScroll != null)
+            {
+                _resultsScroll.scrollOffset = Vector2.zero;
             }
         }
 

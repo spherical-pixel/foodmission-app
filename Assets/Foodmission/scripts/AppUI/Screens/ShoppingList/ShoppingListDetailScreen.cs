@@ -31,7 +31,8 @@ namespace eu.foodmission.platform
         protected override bool ApplySafeAreaLeft => false;
         protected override bool ApplySafeAreaRight => false;
         protected override bool ApplySafeAreaTop => false;
-        protected override bool IsFixedContent => false;
+        // Title, search and auto-add stay on top: only the items (or the open search list) scroll
+        protected override bool IsFixedContent => true;
 
 
         private VisualElement _itemsContainer;
@@ -47,7 +48,16 @@ namespace eu.foodmission.platform
         private AccessibilityNode _autoAddToggleNode;
         private AccessibilityNode _resetButtonNode;
         private FMSearchOrCategoryField _searchCategoryField;
-        private VisualElement _mainContent;
+        private VisualElement _root;
+        private VisualElement _header;
+        private ScrollView _itemsScroll;
+        private bool _headerCollapsed;
+        private float _headerExpandedHeight;
+
+        // Items scrolled past this offset fold the title row away (search block stays on top)
+        private const float HeaderCollapseOffset = 24f;
+        // Back within this offset of the top, the title row comes back
+        private const float HeaderExpandOffset = 1f;
 
 
 
@@ -66,7 +76,9 @@ namespace eu.foodmission.platform
             _emptyState = contentContainer.Q<Text>("empty-state");
             _listTitle = contentContainer.Q<Heading>("list-title");
             _searchCategoryField = contentContainer.Q<FMSearchOrCategoryField>("search-category-field");
-            _mainContent = contentContainer.Q<VisualElement>("main-content");
+            _root = contentContainer.Q<VisualElement>("root");
+            _header = contentContainer.Q<VisualElement>("header-row");
+            _itemsScroll = contentContainer.Q<ScrollView>("scroll-view");
             _progressLabel = contentContainer.Q<Text>("progress-label");
             _autoAddCheckbox = contentContainer.Q<Unity.AppUI.UI.Checkbox>("auto-add-pantry-checkbox");
             _autoAddLabel = contentContainer.Q<Text>("auto-add-label");
@@ -110,6 +122,12 @@ namespace eu.foodmission.platform
             base.OnViewModelBound();
 
             _listTitle.RegisterCallback<ClickEvent>(_ => ShowRenameDialog());
+
+            if (_itemsScroll != null)
+            {
+                _itemsScroll.verticalScroller.valueChanged += OnItemsScrolled;
+            }
+            _header?.RegisterCallback<TransitionEndEvent>(OnHeaderTransitionEnd);
 
             if (_changeListButton != null)
             {
@@ -155,11 +173,8 @@ namespace eu.foodmission.platform
 
                 _searchCategoryField.OnPopoverVisibilityChanged += isVisible =>
                 {
-                    // When the popover is open, we want to disable scrolling on the main content to prevent accidental scrolls
-                    if (_mainContent != null)
-                    {
-                        _mainContent.style.visibility = isVisible ? Visibility.Hidden : Visibility.Visible;
-                    }
+                    // While the categories / results are open they take the room of the items and the auto-add row
+                    _root?.EnableInClassList("fm-sld--searching", isVisible);
                 };
             }
 
@@ -195,6 +210,12 @@ namespace eu.foodmission.platform
 
         protected override void OnViewModelUnbinding()
         {
+            if (_itemsScroll != null)
+            {
+                _itemsScroll.verticalScroller.valueChanged -= OnItemsScrolled;
+            }
+            _header?.UnregisterCallback<TransitionEndEvent>(OnHeaderTransitionEnd);
+
             if (_changeListButton != null)
             {
                 _changeListButton.clicked -= OnChangeListClicked;
@@ -218,6 +239,72 @@ namespace eu.foodmission.platform
             _resetButton = null;
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             base.OnViewModelUnbinding();
+        }
+
+        // --------------------------------------------------------------------
+        // Collapsing title row
+        // --------------------------------------------------------------------
+
+        private void OnItemsScrolled(float offset)
+        {
+            if (_header == null)
+            {
+                return;
+            }
+
+            if (!_headerCollapsed && offset > HeaderCollapseOffset && StaysScrollableWithoutHeader())
+            {
+                CollapseHeader();
+            }
+            else if (_headerCollapsed && offset <= HeaderExpandOffset)
+            {
+                ExpandHeader();
+            }
+        }
+
+        // Folding the row gives its height to the list: if the list would then fit, the offset clamps
+        // back to the top and the row would open again, so it only folds when there is room to spare
+        private bool StaysScrollableWithoutHeader()
+        {
+            float content = _itemsScroll.contentContainer.layout.height;
+            float viewport = _itemsScroll.contentViewport.layout.height;
+            float header = _header.layout.height + _header.resolvedStyle.marginTop;
+            return content - viewport - header > HeaderCollapseOffset;
+        }
+
+        private void CollapseHeader()
+        {
+            _headerCollapsed = true;
+            _headerExpandedHeight = _header.layout.height;
+            // Folded and transparent, the title and the menu must not take taps either
+            _header.SetEnabled(false);
+            // Height transitions need a number on both ends: pin the current height, fold it next frame
+            _header.style.height = _headerExpandedHeight;
+            _header.schedule.Execute(() =>
+            {
+                if (_headerCollapsed)
+                {
+                    _header.style.height = 0;
+                    _header.AddToClassList("fm-sld-header--collapsed");
+                }
+            });
+        }
+
+        private void ExpandHeader()
+        {
+            _headerCollapsed = false;
+            _header.RemoveFromClassList("fm-sld-header--collapsed");
+            _header.SetEnabled(true);
+            _header.style.height = _headerExpandedHeight;
+        }
+
+        private void OnHeaderTransitionEnd(TransitionEndEvent evt)
+        {
+            // Open again: back to auto, so the row follows text size changes
+            if (!_headerCollapsed && evt.target == _header)
+            {
+                _header.style.height = StyleKeyword.Null;
+            }
         }
 
         private void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)

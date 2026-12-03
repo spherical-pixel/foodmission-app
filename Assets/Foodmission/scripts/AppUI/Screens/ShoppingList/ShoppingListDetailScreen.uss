@@ -81,11 +81,98 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 40px;
+    /* same left inset as the Generic food / Open Food Facts checkboxes of FMSearchOrCategoryField */
+    padding: 4px 36px;
     margin-bottom: 4px;
 }
 
+/* Title row: the change/reset list menu sits on the right edge of the content, like the scan button and the item rows */
+.fm-sld-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-left: 40px;
+    padding-right: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition-property: height, margin-top, opacity;
+    transition-duration: 0.2s, 0.2s, 0.2s;
+    transition-timing-function: ease-out-cubic, ease-out-cubic, ease-out-cubic;
+}
+
+/* Scrolled down the items: the title row folds away and the search block is the top of the screen.
+   The height itself is set from code (transitions need a number on both ends) */
+.fm-sld-header--collapsed {
+    margin-top: 0;
+    opacity: 0;
+}
+
+/* Fixed layout (IsFixedContent): title, search and auto-add stay on top, only the items scroll */
+.fm-sld-root {
+    flex-grow: 1;
+}
+
+.fm-sld-prompt {
+    margin-top: 20px;
+    margin-bottom: 8px;
+    padding-left: 40px;
+    padding-right: 40px;
+    flex-shrink: 0;
+}
+
+/* Grows while the categories / results are open (the field sets flex-grow), which then scroll inside it */
+.fm-sld-search {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+/* Last results scroll clear of the bottom nav bar */
+.fm-sld-search .fm-scf-results {
+    padding-bottom: 250px;
+}
+
+.fm-sld-auto-add-bar {
+    margin-top: 14px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+
+.fm-sld-main {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.fm-sld-items-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.fm-sld-items-scroll .fm-bottom-nav-padding {
+    flex-shrink: 0;
+}
+
+.fm-sld--searching .fm-sld-main,
+.fm-sld--searching .fm-sld-auto-add-bar {
+    display: none;
+}
+
+.fm-sld-auto-add-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+}
+
+/* The checkbox has no label of its own: its empty label would still add the label gap before our text */
+.fm-sld-auto-add-row .appui-checkbox__label {
+    display: none;
+}
+
+/* Same gap as a Checkbox's own label, so the text lines up with "Generic food" */
 .fm-sld-auto-add-label {
-    margin-left: 8px;
+    margin-left: var(--appui-alias-control-gap-md);
     font-size: var(--appui-font-sizes-body-md);
+    flex-shrink: 1;
+    white-space: normal;
 }

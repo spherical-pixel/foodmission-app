@@ -1399,6 +1399,12 @@
     margin-bottom: 4px;
 }
 
+/* scroll-results="true": the open list scrolls inside the field, which the host lets grow and shrink */
+.fm-scf-results-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
 .fm-scf-results {
     margin-left: 8px;
     margin-right: 8px;
