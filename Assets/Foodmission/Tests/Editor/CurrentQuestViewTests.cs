@@ -204,5 +204,54 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(0, CurrentQuestView.MissionsWaitingToStart(legacy), "backend without #424");
             Assert.AreEqual(0, CurrentQuestView.MissionsWaitingToStart(null));
         }
+
+        // M.A1.3 is reported with meal logs (Quick Meal Log module); M.A5.5 is a manual Yes/No mission
+        private const string MealMission = "M.A1.3";
+        private const string ManualMission = "M.A5.5";
+
+        [Test]
+        public void NeedsQuickMealLog_RunningMealMission_IsTrue()
+        {
+            var quest = new CurrentQuest
+            {
+                items = new[]
+                {
+                    Mission(ManualMission, CurrentQuestItemStatus.InProgress, DateTime.UtcNow),
+                    Mission(MealMission, CurrentQuestItemStatus.InProgress, DateTime.UtcNow, 20f),
+                },
+            };
+
+            Assert.IsTrue(CurrentQuestView.NeedsQuickMealLog(quest));
+        }
+
+        [Test]
+        public void NeedsQuickMealLog_LegacyBackendWithoutStartedAt_CountsTheMealMissionAsRunning()
+        {
+            var quest = new CurrentQuest
+            {
+                items = new[] { new CurrentQuestItem { contentType = QuestContentType.Mission, contentCode = MealMission, status = CurrentQuestItemStatus.NotStarted } },
+            };
+
+            Assert.IsTrue(CurrentQuestView.NeedsQuickMealLog(quest));
+        }
+
+        [Test]
+        public void NeedsQuickMealLog_NoRunningMealMission_IsFalse()
+        {
+            var onlyManual = new CurrentQuest { items = new[] { Mission(ManualMission, CurrentQuestItemStatus.InProgress, DateTime.UtcNow) } };
+            var notStarted = new CurrentQuest { items = new[] { Mission(MealMission, CurrentQuestItemStatus.NotStarted, null) } };
+            var done = new CurrentQuest { items = new[] { Mission(MealMission, CurrentQuestItemStatus.Completed, DateTime.UtcNow, 100f) } };
+            var failed = new CurrentQuest { items = new[] { Mission(MealMission, CurrentQuestItemStatus.Failed, DateTime.UtcNow, 30f) } };
+            var questCompleted = new CurrentQuest { completed = true, items = new[] { Mission(MealMission, CurrentQuestItemStatus.InProgress, DateTime.UtcNow) } };
+            var notAMission = new CurrentQuest { items = new[] { Item(QuestContentType.Quiz, MealMission, CurrentQuestItemStatus.InProgress, 1) } };
+
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(onlyManual), "manual mission");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(notStarted), "not started");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(done), "completed");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(failed), "failed");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(questCompleted), "quest completed");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(notAMission), "not a mission");
+            Assert.IsFalse(CurrentQuestView.NeedsQuickMealLog(null));
+        }
     }
 }

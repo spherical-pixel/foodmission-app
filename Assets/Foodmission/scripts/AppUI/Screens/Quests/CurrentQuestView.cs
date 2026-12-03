@@ -122,6 +122,34 @@ namespace eu.foodmission.platform
             return waiting;
         }
 
+        /// <summary>
+        /// True when a running mission of the quest (started, not completed or failed) is reported with meal logs,
+        /// i.e. its catalog entry offers the Quick Meal Log. Home shows its quick meal button only then.
+        /// </summary>
+        public static bool NeedsQuickMealLog(CurrentQuest quest)
+        {
+            if (quest == null || quest.completed)
+            {
+                return false;
+            }
+
+            foreach (CurrentQuestItem it in SortedItems(quest))
+            {
+                if (!string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase) ||
+                    it.status == CurrentQuestItemStatus.Completed ||
+                    it.status == CurrentQuestItemStatus.Failed ||
+                    IsNotStarted(it))
+                {
+                    continue;
+                }
+                if (MissionInteractionCatalog.Get(it.contentCode).AutoModules.Contains(MissionInteractionCatalog.QuickMealLog))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Same rule as MissionProgressState.IsStarted, for a current-quest item.</summary>
         private static bool IsNotStarted(CurrentQuestItem it)
         {

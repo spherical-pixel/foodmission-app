@@ -127,6 +127,33 @@
     background-color: var(--appui-primary-100);
 }
 
+/* Progress fill over the track (same green as completed nodes), drawn above the nodes */
+.fm-quest-timeline-fill-top {
+    position: absolute;
+    width: 10px;
+    left: 50%;
+    margin-left: -5px;
+    top: 0;
+    bottom: 50%;
+    background-color: #649E82;
+}
+
+.fm-quest-timeline-fill-bottom {
+    position: absolute;
+    width: 10px;
+    left: 50%;
+    margin-left: -5px;
+    top: 50%;
+    bottom: -1px;
+    background-color: #649E82;
+}
+
+.fm-quest-timeline-fill-bottom--end {
+    bottom: 0;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
 .fm-quest-timeline-node {
     width: 64px;
     height: 64px;

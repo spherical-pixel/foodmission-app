@@ -158,6 +158,48 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public async Task LoadActiveQuestAsync_QuickMealLogOnlyWhileAMealMissionRuns()
+        {
+            CurrentQuest current = null;
+            var mockGamification = new Mock<IGamificationService>();
+            mockGamification.Setup(g => g.GetCurrentQuestAsync()).ReturnsAsync(() => (current, (ApiErrorResponse)null));
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "quest-1" });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, _mockNotificationService.Object, _mockLegalService.Object,
+                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object);
+
+            // M.A1.3 is reported with meal logs; M.A5.5 is a manual Yes/No mission
+            current = new CurrentQuest
+            {
+                questId = "quest-1",
+                name = "Q",
+                items = new[]
+                {
+                    new CurrentQuestItem { contentType = QuestContentType.Mission, contentCode = "M.A1.3", status = CurrentQuestItemStatus.InProgress, startedAt = System.DateTime.UtcNow },
+                },
+            };
+            await vm.LoadActiveQuestAsync();
+            Assert.IsTrue(vm.ShowQuickMealLog, "running meal mission");
+
+            current = new CurrentQuest
+            {
+                questId = "quest-1",
+                name = "Q",
+                items = new[]
+                {
+                    new CurrentQuestItem { contentType = QuestContentType.Mission, contentCode = "M.A5.5", status = CurrentQuestItemStatus.InProgress, startedAt = System.DateTime.UtcNow },
+                },
+            };
+            await vm.LoadActiveQuestAsync();
+            Assert.IsTrue(vm.HasActiveQuest);
+            Assert.IsFalse(vm.ShowQuickMealLog, "only a manual mission");
+
+            current = null;
+            await vm.LoadActiveQuestAsync();
+            Assert.IsFalse(vm.ShowQuickMealLog, "no current quest");
+            vm.Dispose();
+        }
+
+        [Test]
         public async Task LoadActiveQuestAsync_NoCurrentQuestOnServer_HasNoActiveQuest()
         {
             // e.g. the stored quest was removed from the catalog
