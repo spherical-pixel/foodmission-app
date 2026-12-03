@@ -20,6 +20,8 @@ namespace eu.foodmission.platform.Components
             statusIcon.iconName = "lock";
             statusIcon.style.display = DisplayStyle.Flex;
             statusText.text = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "QUEST_STATUS_LOCKED");
+            // The trailing lock icon already says it: a second lock in the badge is redundant
+            statusBadge.style.display = DisplayStyle.None;
             arrowIcon.iconName = "lock";
             arrowIcon.style.opacity = 0.5f;
         }

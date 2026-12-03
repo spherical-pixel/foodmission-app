@@ -266,11 +266,14 @@ namespace eu.foodmission.platform.Components
                 _statusIcon.iconName = "lock";
 
                 _statusText.text = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "QUEST_STATUS_LOCKED");
+                // The trailing lock icon already says it: a second lock in the badge is redundant
+                _statusBadge.style.display = DisplayStyle.None;
                 _arrowIcon.iconName = "lock";
                 _arrowIcon.style.opacity = 0.5f;
             }
             else
             {
+                _statusBadge.style.display = DisplayStyle.Flex;
                 _arrowIcon.iconName = "fm-arrow-right";
                 _arrowIcon.style.opacity = 1f;
                 SetCompleted(_isCompleted);
