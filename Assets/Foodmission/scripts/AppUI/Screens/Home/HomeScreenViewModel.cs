@@ -43,6 +43,10 @@ namespace eu.foodmission.platform
         [ObservableProperty]
         private bool _hasActiveQuest;
 
+        /// <summary>The quest card's quick meal log button: only while a running mission is reported with meal logs.</summary>
+        [ObservableProperty]
+        private bool _showQuickMealLog;
+
         [ObservableProperty]
         private string _currentQuestTitle = "";
 
@@ -646,6 +650,7 @@ namespace eu.foodmission.platform
                 CurrentQuestCode = quest.questCode ?? "";
                 CurrentQuestId = quest.questId ?? questId;
                 CurrentQuestActivityStates = CurrentQuestView.TimelineStates(quest);
+                ShowQuickMealLog = CurrentQuestView.NeedsQuickMealLog(quest);
                 HasActiveQuest = true;
             }
             catch (System.Exception ex)
@@ -662,6 +667,7 @@ namespace eu.foodmission.platform
             CurrentQuestCode = "";
             CurrentQuestId = "";
             CurrentQuestActivityStates = System.Array.Empty<bool>();
+            ShowQuickMealLog = false;
         }
 
         public void OpenCurrentQuest()

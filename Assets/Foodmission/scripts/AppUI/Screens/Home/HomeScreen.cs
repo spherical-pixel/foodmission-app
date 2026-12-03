@@ -667,7 +667,8 @@ namespace eu.foodmission.platform
         {
             if (e.PropertyName == nameof(_viewModel.HasActiveQuest) ||
                 e.PropertyName == nameof(_viewModel.CurrentQuestTitle) ||
-                e.PropertyName == nameof(_viewModel.CurrentQuestActivityStates))
+                e.PropertyName == nameof(_viewModel.CurrentQuestActivityStates) ||
+                e.PropertyName == nameof(_viewModel.ShowQuickMealLog))
             {
                 RefreshActiveQuestWidget();
             }
@@ -689,6 +690,7 @@ namespace eu.foodmission.platform
                 {
                     _activeQuestCard.style.display = DisplayStyle.Flex;
                     _activeQuestCard.Setup(_viewModel.CurrentQuestTitle, _viewModel.CurrentQuestActivityStates);
+                    _activeQuestCard.SetQuickMealVisible(_viewModel.ShowQuickMealLog);
                 }
                 if (_noActiveQuestBanner != null)
                 {

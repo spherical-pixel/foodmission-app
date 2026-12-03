@@ -46,6 +46,7 @@ namespace eu.foodmission.platform.Components
         private readonly Unity.AppUI.UI.Text _questTitleText;
         private readonly ScrollView _timelineContainer;
         private readonly Unity.AppUI.UI.Button _openButton;
+        private readonly FMButton _btnOpenQuest;
         private readonly FMButton _btnQuickMeal;
         private readonly FMButton _btnCheckIn;
 
@@ -55,9 +56,18 @@ namespace eu.foodmission.platform.Components
         private const float LineWidth = 32f;
         private const float LineHeight = 24f;
         private const float LineOverlap = 6f;
+        // Must match .fm-active-quest-progress-fill height
+        private const float FillHeight = 10f;
 
         private int _nodeCount;
         private float _lastTimelineWidth = -1f;
+        private float _timelineScale = 1f;
+
+        // Green fill over the track: from the first node's centre to the last completed one,
+        // plus half of the next line when something is still pending ("in progress" feel)
+        private VisualElement _progressFill;
+        private VisualElement _fillStart;
+        private VisualElement _fillEnd;
 
         public event Action Clicked;
         public event Action QuickMealClicked;
@@ -101,7 +111,22 @@ namespace eu.foodmission.platform.Components
             _openButton.clicked += () => Clicked?.Invoke();
             _cardContainer.Add(_openButton);
 
-            // Quick Meal Check CTA Button (placed on top of _openButton)
+            // Open Quest CTA Button (on top of _openButton): the card is tappable, but nothing said so
+            _btnOpenQuest = new FMButton
+            {
+                title = "@UI:BTN_GO_TO_QUEST",
+                size = Size.S,
+                variant = ButtonVariant.Accent
+            };
+            _btnOpenQuest.AddToClassList("fm-active-quest-card-open-btn");
+            if (_btnOpenQuest.clickable != null)
+            {
+                _btnOpenQuest.clickable.keepEventPropagation = false;
+            }
+            _btnOpenQuest.clicked += () => Clicked?.Invoke();
+            _cardContainer.Add(_btnOpenQuest);
+
+            // Quick Meal Check CTA Button (placed on top of _openButton; only while a running mission needs meal logs)
             _btnQuickMeal = new FMButton
             {
                 title = "@UI:QUICK_MEAL_LOG_GOTO_BUTTON",
@@ -109,8 +134,6 @@ namespace eu.foodmission.platform.Components
                 variant = ButtonVariant.Accent
             };
             _btnQuickMeal.AddToClassList("fm-active-quest-cart-quick-meal-btn");
-            _btnQuickMeal.style.marginTop = 25;
-            _btnQuickMeal.style.width = Length.Percent(100);
             if (_btnQuickMeal.clickable != null)
             {
                 _btnQuickMeal.clickable.keepEventPropagation = false;
@@ -143,11 +166,21 @@ namespace eu.foodmission.platform.Components
             RebuildTimeline(activityCompletedStates);
         }
 
+        /// <summary>Shows the quick meal log button only when a running mission of the quest is reported with meal logs.</summary>
+        public void SetQuickMealVisible(bool visible)
+        {
+            _btnQuickMeal.EnableInClassList("fm-active-quest-card-btn--hidden", !visible);
+        }
+
         private void RebuildTimeline(bool[] activityCompletedStates)
         {
             _timelineContainer.contentContainer.Clear();
             _nodeCount = 0;
             _lastTimelineWidth = -1f;
+            _timelineScale = 1f;
+            _progressFill = null;
+            _fillStart = null;
+            _fillEnd = null;
 
             if (activityCompletedStates == null || activityCompletedStates.Length == 0)
             {
@@ -183,6 +216,7 @@ namespace eu.foodmission.platform.Components
             }
 
             _nodeCount = count;
+            BuildProgressFill(sortedStates.Count(s => s));
             ApplyTimelineScale(_timelineContainer.contentViewport.layout.width);
         }
 
@@ -208,9 +242,14 @@ namespace eu.foodmission.platform.Components
 
             float naturalWidth = _nodeCount * NodeSize + (_nodeCount - 1) * (LineWidth - 2f * LineOverlap);
             float scale = Mathf.Min(availableWidth / naturalWidth, 1f);
+            _timelineScale = scale;
 
             foreach (var child in _timelineContainer.contentContainer.Children())
             {
+                if (child == _progressFill)
+                {
+                    continue;
+                }
                 if (child.ClassListContains("fm-active-quest-line"))
                 {
                     ApplyLineScale(child, scale);
@@ -220,6 +259,63 @@ namespace eu.foodmission.platform.Components
                     ApplyNodeScale(child, scale);
                 }
             }
+        }
+
+        /// <summary>
+        /// Adds the fill as the last child, so it is drawn over the white rings and track; completed nodes
+        /// share its colour, so they read as joined. Children alternate node, line, node…
+        /// </summary>
+        private void BuildProgressFill(int completedCount)
+        {
+            VisualElement content = _timelineContainer.contentContainer;
+            if (completedCount <= 0 || content.childCount == 0)
+            {
+                return;
+            }
+
+            int lastCompletedIndex = (completedCount - 1) * 2;
+            bool somethingPending = completedCount < _nodeCount;
+            _fillStart = content[0];
+            _fillEnd = somethingPending ? content[lastCompletedIndex + 1] : content[lastCompletedIndex];
+            if (_fillStart == _fillEnd)
+            {
+                // One-node quest, already done: nothing to join
+                return;
+            }
+
+            _progressFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            _progressFill.AddToClassList("fm-active-quest-progress-fill");
+            content.Add(_progressFill);
+
+            // Both ends move when the row is centred or scaled down
+            _fillStart.RegisterCallback<GeometryChangedEvent>(_ => UpdateProgressFill());
+            _fillEnd.RegisterCallback<GeometryChangedEvent>(_ => UpdateProgressFill());
+        }
+
+        private void UpdateProgressFill()
+        {
+            if (_progressFill == null || _fillStart == null || _fillEnd == null)
+            {
+                return;
+            }
+
+            Rect start = _fillStart.layout;
+            Rect end = _fillEnd.layout;
+            if (float.IsNaN(start.width) || float.IsNaN(end.width) || start.width <= 0f)
+            {
+                return;
+            }
+
+            float height = Mathf.Max(2f, Mathf.Round(FillHeight * _timelineScale));
+            float radius = height / 2f;
+            _progressFill.style.left = start.center.x;
+            _progressFill.style.width = Mathf.Max(0f, end.center.x - start.center.x);
+            _progressFill.style.top = start.center.y - radius;
+            _progressFill.style.height = height;
+            _progressFill.style.borderTopLeftRadius = radius;
+            _progressFill.style.borderTopRightRadius = radius;
+            _progressFill.style.borderBottomLeftRadius = radius;
+            _progressFill.style.borderBottomRightRadius = radius;
         }
 
         private static void ApplyNodeScale(VisualElement node, float scale)

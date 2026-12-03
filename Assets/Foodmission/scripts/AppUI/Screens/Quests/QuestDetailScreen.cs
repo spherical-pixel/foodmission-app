@@ -207,6 +207,9 @@ namespace eu.foodmission.platform
                 .ToList();
             if (activities == null || activities.Count == 0) return;
 
+            // Completed ones come first: the green fill joins them and reaches halfway to the next one
+            int completedCount = activities.Count(act => act != null && act.IsCompleted);
+
             for (int i = 0; i < activities.Count; i++)
             {
                 var act = activities[i];
@@ -251,6 +254,22 @@ namespace eu.foodmission.platform
                     node.AddToClassList("fm-quest-timeline-node--pending");
                 }
                 trackCol.Add(node);
+
+                // Progress fill, added after the node so it is drawn over the white ring
+                if (i > 0 && i < completedCount)
+                {
+                    var fillTop = new VisualElement { pickingMode = PickingMode.Ignore };
+                    fillTop.AddToClassList("fm-quest-timeline-fill-top");
+                    trackCol.Add(fillTop);
+                }
+                if (i < completedCount && i < activities.Count - 1)
+                {
+                    var fillBottom = new VisualElement { pickingMode = PickingMode.Ignore };
+                    fillBottom.AddToClassList("fm-quest-timeline-fill-bottom");
+                    // Last completed one: a rounded stub halfway to the next node
+                    fillBottom.EnableInClassList("fm-quest-timeline-fill-bottom--end", i == completedCount - 1);
+                    trackCol.Add(fillBottom);
+                }
                 row.Add(trackCol);
 
                 // Label text

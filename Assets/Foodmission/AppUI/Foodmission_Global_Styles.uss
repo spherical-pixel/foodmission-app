@@ -2368,8 +2368,10 @@
     background-color: var(--fm-surface-bg-transparent-80);
     border-radius: 20px;
     padding: 24px;
+    padding-top: 52px;
     width: 100%;
     flex-shrink: 0;
+    align-items: center;
 }
 
 .fm-active-quest-title {
@@ -2379,6 +2381,7 @@
     white-space: normal;
     margin-bottom: 16px;
     -unity-text-align: middle-center;
+    width: 100%;
 }
 
 .fm-active-quest-timeline {
@@ -2444,6 +2447,14 @@
     margin-right: -6px;
     background-color: var(--appui-primary-100);
     flex-shrink: 0;
+}
+
+/* Progress over the track, drawn above the nodes (FMActiveQuestCard positions and sizes it) */
+.fm-active-quest-progress-fill {
+    position: absolute;
+    height: 10px;
+    border-radius: 5px;
+    background-color: #649E82;
 }
 
 /* No active quest prompt in HomeScreen */
@@ -2653,14 +2664,25 @@
     white-space: normal;
 }
 
+.fm-active-quest-card-open-btn {
+    margin-top: 52px;
+    width: 80%;
+}
+
 .fm-active-quest-cart-quick-meal-btn{
+    margin-top: 20px;
+    width: 80%;
     background-color: var(--appui-primary-200);
     color: var(--appui-primary-1000);
 }
 
+.fm-active-quest-card-btn--hidden {
+    display: none;
+}
+
 .fm-active-quest-card-checkin-btn {
-    margin-top: 8px;
-    width: 100%;
+    margin-top: 20px;
+    width: 80%;
 }
 
 /* Default variant uses near-white text/border in light: unreadable on the white card */
