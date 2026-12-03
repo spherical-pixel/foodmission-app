@@ -3,7 +3,7 @@
     <Style src="project://database/Assets/Foodmission/scripts/AppUI/Screens/ShoppingList/ShoppingListDetailScreen.uss?fileID=7433441132597879392&amp;guid=6ebae1d8d5f994dbcb9fb17766ba25d0&amp;type=3#ShoppingListDetailScreen"/>
     <ui:VisualElement name="back" data-source-type="eu.foodmission.platform.ShoppingListViewModel, Foodmission" class="fm-back-screen-transparent"/>
     <ui:VisualElement name="root" data-source-type="eu.foodmission.platform.ShoppingListDetailViewModel, Foodmission" class="fm-root">
-        <ui:VisualElement style="flex-direction: row; align-items: center; justify-content: space-between; margin-top: 20px; padding-left: 40px; padding-right: 40px;">
+        <ui:VisualElement class="fm-sld-header">
             <appui:Heading name="list-title" text="Nombre de la lista" size="M" style="margin-top: 0; margin-bottom: 0;">
                 <Bindings>
                     <ui:DataBinding property="text" data-source-path="ListName" binding-mode="ToTarget"/>
@@ -35,7 +35,7 @@
             </Bindings>
         </eu:FMSearchOrCategoryField>
         <ui:VisualElement name="auto-add-checkbox-container" class="fm-sld-action-bar" style="margin-bottom: 24px; margin-top: 14px;">
-            <ui:VisualElement style="flex-direction: row; align-items: center;">
+            <ui:VisualElement class="fm-sld-auto-add-row">
                 <appui:Checkbox name="auto-add-pantry-checkbox"/>
                 <appui:Text name="auto-add-label" text="Add to pantry" class="fm-sld-auto-add-label">
                     <Bindings>

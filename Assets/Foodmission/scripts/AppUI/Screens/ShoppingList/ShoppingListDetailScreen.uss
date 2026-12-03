@@ -81,11 +81,36 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 40px;
+    /* same left inset as the Generic food / Open Food Facts checkboxes of FMSearchOrCategoryField */
+    padding: 4px 36px;
     margin-bottom: 4px;
 }
 
+/* Title row: the change/reset list menu sits on the right edge of the content, like the scan button and the item rows */
+.fm-sld-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-left: 40px;
+    padding-right: 0;
+}
+
+.fm-sld-auto-add-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+}
+
+/* The checkbox has no label of its own: its empty label would still add the label gap before our text */
+.fm-sld-auto-add-row .appui-checkbox__label {
+    display: none;
+}
+
+/* Same gap as a Checkbox's own label, so the text lines up with "Generic food" */
 .fm-sld-auto-add-label {
-    margin-left: 8px;
+    margin-left: var(--appui-alias-control-gap-md);
     font-size: var(--appui-font-sizes-body-md);
+    flex-shrink: 1;
+    white-space: normal;
 }
