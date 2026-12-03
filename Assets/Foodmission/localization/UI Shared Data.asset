@@ -4616,15 +4616,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Key: MEAL_LOG_GOTO_FULL_BUTTON
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Key: MEAL_LOG_FULL_HELP
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Key: QUICK_MEAL_LOG_HELP
+    m_Key: MEAL_LOG_SIMPLIFIED_SWITCH
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
@@ -5257,6 +5249,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Key: T_B_HEALTH_SHORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Key: QUICK_MEAL_LOG_FEATURES_HINT
     m_Metadata:
       m_Items: []
   m_Metadata:

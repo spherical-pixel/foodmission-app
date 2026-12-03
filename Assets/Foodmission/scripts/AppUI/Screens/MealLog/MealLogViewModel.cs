@@ -46,6 +46,10 @@ namespace eu.foodmission.platform
         /// <summary>Local day the new meal is logged for (issue #65); <see cref="SelectedDate"/> only filters the list.</summary>
         [ObservableProperty] private DateTime _selectedLogDay = DateTime.Today;
 
+        /// <summary>Types of meal already logged on SelectedLogDay (upper-case codes).</summary>
+        [ObservableProperty]
+        private HashSet<string> _loggedMealTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         private List<MealLog> _allLogs = new();
 
         private CancellationTokenSource _presetSearchCts;
@@ -281,6 +285,19 @@ namespace eu.foodmission.platform
                 TypeOfMealOptions = types;
 
             IsSearching = false;
+            await RefreshLoggedMealTypesAsync();
+        }
+
+        /// <summary>Ticks the types of meal already logged on the selected log day (they can still be logged again).</summary>
+        public async Task RefreshLoggedMealTypesAsync()
+        {
+            DateTime day = SelectedLogDay.Date;
+            HashSet<string> types = await MealLogDayTypes.LoadAsync(_mealLogService, day);
+            // A day changed meanwhile has its own refresh
+            if (SelectedLogDay.Date == day)
+            {
+                LoggedMealTypes = types;
+            }
         }
 
         public void SelectTypeOfMeal(int index)
@@ -1408,6 +1425,7 @@ namespace eu.foodmission.platform
                 return;
             }
             SelectedLogDay = day.Date;
+            _ = RefreshLoggedMealTypesAsync();
         }
 
         public void ResetToStep1()

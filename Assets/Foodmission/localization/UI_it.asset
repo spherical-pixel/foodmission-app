@@ -2640,7 +2640,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: Quali erano le caratteristiche principali del tuo piatto?
+    m_Localized: "Quali aspetti di salute e sostenibilit\xE0 aveva il tuo pasto?"
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4139,7 +4139,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: "Segna ci\xF2 che vale per questo pasto. Aiuta le tue missioni."
+    m_Localized: "Abbiamo spuntato ci\xF2 che abbiamo notato nei tuoi alimenti. Controlla
+      e spunta ci\xF2 che manca."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4926,24 +4927,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Apri il registro dei pasti completo"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: Qui aggiungi uno alla volta gli alimenti che hai mangiato. Hai fretta?
-      Il registro semplificato richiede solo pochi tocchi.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "Scegli il tipo di pasto e segna cosa c'era nel tuo piatto, senza
-      aggiungere ogni alimento. Vuoi pi\xF9 dettagli? Usa il registro completo."
+    m_Localized: Registro semplificato
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "Questo \xE8 il registro semplificato: scegli il tipo di pasto e
       segna le caratteristiche principali del tuo piatto, senza aggiungere ogni alimento.
       Le tue missioni avanzano con queste risposte. Se preferisci registrare un alimento
-      alla volta, apri il registro completo con il pulsante in alto."
+      alla volta, disattiva l'interruttore in alto per passare al registro completo."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5670,6 +5661,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Salute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: "Spunta tutto ci\xF2 che corrisponde. Conta per le tue missioni."
     m_Metadata:
       m_Items: []
   references:

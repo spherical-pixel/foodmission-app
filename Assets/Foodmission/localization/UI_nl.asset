@@ -2650,7 +2650,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: Wat waren de belangrijkste kenmerken van je maaltijd?
+    m_Localized: Welke aspecten van gezondheid en duurzaamheid had je maaltijd?
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4157,8 +4157,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: Vink aan wat van toepassing is op deze maaltijd. Dit komt van pas
-      bij je missies.
+    m_Localized: We hebben aangevinkt wat we in je voedingsmiddelen zagen. Controleer
+      het en vink aan wat ontbreekt.
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4960,25 +4960,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Naar volledige eetdagboek"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: Hier voeg je een voor een de voedingsmiddelen toe die je hebt gegeten.
-      Weinig tijd? Met het vereenvoudigde eetdagboek ben je met een paar tikken klaar.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: Kies het type maaltijd en vink de kenmerken van je gerecht aan.
-      Je hoeft niet elk voedingsmiddel toe te voegen. Wil je wat meer de diepte in?
-      Gebruik dan het volledige eetdagboek.
+    m_Localized: Vereenvoudigd eetdagboek
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: 'Dit is het vereenvoudigde eetdagboek: kies het type maaltijd en
       vink de belangrijkste kenmerken van je gerecht aan. Je hoeft niet elk voedingsmiddel
-      toe te voegen. Voeg je de voedingsmiddelen liever een voor een toe? Ga dan
-      met de knop aan de bovenkant naar het volledige eetdagboek.'
+      toe te voegen. Voeg je de voedingsmiddelen liever een voor een toe? Zet dan
+      de schakelaar bovenaan uit om naar het volledige eetdagboek te gaan.'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5703,6 +5692,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Gezondheid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: Vink alles aan wat past. Het telt mee voor je missies.
     m_Metadata:
       m_Items: []
   references:

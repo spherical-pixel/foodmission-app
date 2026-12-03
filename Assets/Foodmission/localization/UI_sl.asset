@@ -2633,7 +2633,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: "Katere so bile klju\u010Dne zna\u010Dilnosti tvoje jedi?"
+    m_Localized: Katere vidike zdravja in trajnosti je imel tvoj obrok?
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4145,7 +4145,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: "Ozna\u010Di, kaj velja za ta obrok. To pomaga tvojim misijam."
+    m_Localized: "Ozna\u010Dili smo, kar smo opazili v tvojih \u017Eivilih. Preveri
+      in ozna\u010Di, kar manjka."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4943,25 +4944,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Odpri poln dnevnik obrokov"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: "Tukaj doda\u0161 vsako zau\u017Eito \u017Eivilo posebej. Se ti
-      mudi? Za poenostavljen vnos potrebuje\u0161 le nekaj klikov."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "Izberi vrsto obroka in ozna\u010Di, kaj je vseboval, ne da bi dodajal/-a
-      vsako \u017Eivilo posebej. \u017Deli\u0161 dodati ve\u010D podrobnosti? Uporabi
-      polni dnevnik.\n"
+    m_Localized: Poenostavljen dnevnik
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "To je poenostavljeni dnevnik: izberi vrsto obroka in ozna\u010Di
       glavne zna\u010Dilnosti jedi, ne da bi dodajal/-a vsako \u017Eivilo posebej.
       Na podlagi teh odgovorov bodo tvoje misije napredovale. \u010Ce \u017Eeli\u0161
-      bele\u017Eiti vsako \u017Eivilo posebej, z gumbom na vrhu odpri polni dnevnik.\n"
+      bele\u017Eiti vsako \u017Eivilo posebej, izklopi stikalo na vrhu in odpri polni
+      dnevnik.\n"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5687,6 +5678,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Zdravje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: "Ozna\u010Di vse, kar ustreza. \u0160teje za tvoje misije."
     m_Metadata:
       m_Items: []
   references:

@@ -38,7 +38,8 @@ namespace eu.foodmission.platform
         private Unity.AppUI.UI.Text _feedbackLabel;
         private FMButton _btnSubmitQuickMeal;
         private VisualElement _fullMealBanner;
-        private FMButton _btnGoFullMeal;
+        // On = simplified log (this screen): turning it off switches to the full log
+        private Unity.AppUI.UI.Toggle _toggleSimplified;
 
         private IAudioService _audioService;
         private IVisualElementScheduledItem _navigationScheduleItem;
@@ -98,14 +99,17 @@ namespace eu.foodmission.platform
             _feedbackLabel = contentContainer.Q<Unity.AppUI.UI.Text>("feedback-label");
             _btnSubmitQuickMeal = contentContainer.Q<FMButton>("btn-submit-quick-meal");
             _fullMealBanner = contentContainer.Q<VisualElement>("full-meal-banner");
-            _btnGoFullMeal = contentContainer.Q<FMButton>("btn-go-full-meal");
+            _toggleSimplified = contentContainer.Q<Unity.AppUI.UI.Toggle>("toggle-simplified");
 
-            if (_btnGoFullMeal != null)
+            if (_toggleSimplified != null)
             {
-                _btnGoFullMeal.clicked += () =>
+                _toggleSimplified.RegisterValueChangedCallback(evt =>
                 {
-                    MealLogHelpers.SwitchLogMode(_navController, Destinations.meallog, () => _viewModel?.NavigateToFullMealLog());
-                };
+                    if (!evt.newValue)
+                    {
+                        MealLogHelpers.SwitchLogMode(_navController, Destinations.meallog, () => _viewModel?.NavigateToFullMealLog());
+                    }
+                });
             }
 
             if (_inputMealName != null)
@@ -174,6 +178,8 @@ namespace eu.foodmission.platform
             // Rebuilt on every entry (the week ends today, labels follow the language), before base.OnEnter
             // sets up the accessibility nodes of the chips
             _dayPicker?.Build(DateTime.Now);
+            // Back from the full log: this is the simplified one
+            _toggleSimplified?.SetValueWithoutNotify(true);
 
             base.OnEnter(controller, destination, args);
 
@@ -301,7 +307,8 @@ namespace eu.foodmission.platform
             {
                 RebuildTypeButtons();
             }
-            else if (e.PropertyName == nameof(_viewModel.SelectedMealType))
+            else if (e.PropertyName == nameof(_viewModel.SelectedMealType) ||
+                     e.PropertyName == nameof(_viewModel.LoggedMealTypes))
             {
                 UpdateMealTypeSelection();
             }
@@ -488,6 +495,8 @@ namespace eu.foodmission.platform
             foreach (var (code, btn) in _typeButtons)
             {
                 SetBtnActive(btn, string.Equals(code, selected, StringComparison.OrdinalIgnoreCase));
+                // Already logged that day: ticked, still selectable
+                btn.leadingIcon = _viewModel.LoggedMealTypes != null && _viewModel.LoggedMealTypes.Contains(code) ? "check" : null;
             }
         }
 

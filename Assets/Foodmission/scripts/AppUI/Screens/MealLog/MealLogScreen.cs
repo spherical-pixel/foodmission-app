@@ -52,11 +52,14 @@ namespace eu.foodmission.platform
         private UnityEngine.UIElements.TextField _presetSearchInnerField;
         private VisualElement _presetResultsList;
         private FMSearchOrCategoryField _searchCategoryField;
-        private VisualElement _step3Content;
+        // Step 3: the product search and the saved meals/recipes panel take turns
+        private bool _presetPanelOpen;
+        private bool _searchPopoverOpen;
         private VisualElement _selectionAndButton;
         private VisualElement _selectedChips;
         private FMButton _btnLogSelected;
-        private FMButton _btnGoQuickMeal;
+        // On = simplified log: turning it on switches to that screen
+        private Unity.AppUI.UI.Toggle _toggleSimplified;
         private VisualElement _quickMealBanner;
         private VisualElement _loggedMealsZone;
         private VisualElement _mealList;
@@ -104,11 +107,10 @@ namespace eu.foodmission.platform
             _presetSearchField = contentContainer.Q<Unity.AppUI.UI.TextField>("preset-search-field");
             _presetResultsList = contentContainer.Q<VisualElement>("preset-results-list");
             _searchCategoryField = contentContainer.Q<FMSearchOrCategoryField>("search-category-field");
-            _step3Content = contentContainer.Q<VisualElement>("step-3-content");
             _selectionAndButton = contentContainer.Q<VisualElement>("selection-and-button");
             _selectedChips = contentContainer.Q<VisualElement>("selected-chips");
             _btnLogSelected = contentContainer.Q<FMButton>("btn-log-selected");
-            _btnGoQuickMeal = contentContainer.Q<FMButton>("btn-go-quick-meal");
+            _toggleSimplified = contentContainer.Q<Unity.AppUI.UI.Toggle>("toggle-simplified");
             _quickMealBanner = contentContainer.Q<VisualElement>("quick-meal-banner");
             _loggedMealsZone = contentContainer.Q<VisualElement>("logged-meals-zone");
             _mealList = contentContainer.Q<VisualElement>("list-meals-today");
@@ -117,12 +119,15 @@ namespace eu.foodmission.platform
             _editModeTitle = contentContainer.Q<Unity.AppUI.UI.Text>("edit-mode-title");
             _btnCancelEdit = contentContainer.Q<FMButton>("btn-cancel-edit");
 
-            if (_btnGoQuickMeal != null)
+            if (_toggleSimplified != null)
             {
-                _btnGoQuickMeal.clicked += () =>
+                _toggleSimplified.RegisterValueChangedCallback(evt =>
                 {
-                    MealLogHelpers.SwitchLogMode(_navController, Destinations.quick_meallog, () => _viewModel?.NavigateToQuickMealLog());
-                };
+                    if (evt.newValue)
+                    {
+                        MealLogHelpers.SwitchLogMode(_navController, Destinations.quick_meallog, () => _viewModel?.NavigateToQuickMealLog());
+                    }
+                });
             }
         }
 
@@ -131,6 +136,8 @@ namespace eu.foodmission.platform
             // Rebuilt on every entry (the week ends today, labels follow the language), before base.OnEnter
             // sets up the accessibility nodes of the chips
             _logDayPicker?.Build(DateTime.Now);
+            // Back from the simplified log: this is the full one
+            _toggleSimplified?.SetValueWithoutNotify(false);
 
             base.OnEnter(controller, destination, args);
 
@@ -391,8 +398,7 @@ namespace eu.foodmission.platform
             if (_viewModel == null) return;
             bool isEditing = _viewModel.IsEditing;
             _editModeBanner?.EnableInClassList("visible", isEditing);
-            // A meal is edited in the log it was made with: no switching while editing
-            _quickMealBanner?.EnableInClassList("fm-meal-log-switch--hidden", isEditing);
+            UpdateQuickMealBannerVisibility();
             // An edited log keeps its original day
             _logDayPicker?.EnableInClassList("fm-meal-day-picker--hidden", isEditing);
 
@@ -428,11 +434,7 @@ namespace eu.foodmission.platform
                 }
             }
 
-            if (_btnLoadPreset != null)
-            {
-                _btnLoadPreset.style.display = isEditing ? DisplayStyle.None : DisplayStyle.Flex;
-            }
-
+            UpdateStep3Visibility();
             UpdateSavePresetCheckboxVisibility();
         }
 
@@ -505,6 +507,11 @@ namespace eu.foodmission.platform
                 {
                     case nameof(_viewModel.CurrentStep):
                         UpdateStepVisibility();
+                        if (_viewModel.CurrentStep == MealLogStep.SelectingTypeOfMeal)
+                        {
+                            // Back on step 1 (e.g. after a save): tick what is logged now
+                            _ = _viewModel.RefreshLoggedMealTypesAsync();
+                        }
                         if (_viewModel.CurrentStep == MealLogStep.SelectingSource)
                             RebuildSourceButtons();
                         break;
@@ -515,6 +522,9 @@ namespace eu.foodmission.platform
                     case nameof(_viewModel.TypeOfMealOptions):
                         RebuildTypeButtons();
                         RebuildMealCards();
+                        break;
+                    case nameof(_viewModel.LoggedMealTypes):
+                        RebuildTypeButtons();
                         break;
                     case nameof(_viewModel.PresetResults):
                         RebuildPresetResults();
@@ -582,6 +592,20 @@ namespace eu.foodmission.platform
             });
         }
 
+        /// <summary>
+        /// The switch to the simplified log is only offered on step 1: once a meal is under way the user carries on
+        /// here. A meal is edited in the log it was made with, so no switching while editing either.
+        /// </summary>
+        private void UpdateQuickMealBannerVisibility()
+        {
+            if (_viewModel == null)
+            {
+                return;
+            }
+            bool offer = !_viewModel.IsEditing && _viewModel.CurrentStep == MealLogStep.SelectingTypeOfMeal;
+            _quickMealBanner?.EnableInClassList("fm-meal-log-switch--hidden", !offer);
+        }
+
         private void UpdateStepVisibility()
         {
             bool step1 = _viewModel.CurrentStep == MealLogStep.SelectingTypeOfMeal;
@@ -593,6 +617,7 @@ namespace eu.foodmission.platform
             _step2?.EnableInClassList("visible", step2);
             _step3?.EnableInClassList("visible", step3);
             _step4?.EnableInClassList("visible", step4);
+            UpdateQuickMealBannerVisibility();
 
             _btnBackStep2?.EnableInClassList("visible", step2);
             _btnBackStep3?.EnableInClassList("visible", step3);
@@ -641,6 +666,11 @@ namespace eu.foodmission.platform
                 btn.quiet = true;
                 btn.AddToClassList("fm-button-align-left");
                 btn.AddToClassList("fm-button-list");
+                // Already logged that day: ticked, still selectable
+                if (_viewModel.LoggedMealTypes != null && _viewModel.LoggedMealTypes.Contains(item.code ?? ""))
+                {
+                    btn.leadingIcon = "check";
+                }
                 btn.clicked += () => _viewModel.SelectTypeOfMeal(capturedIndex);
 
                 _step1Buttons.Add(btn);
@@ -811,20 +841,42 @@ namespace eu.foodmission.platform
 
         private void OnPopoverVisibilityChanged(bool isVisible)
         {
+            _searchPopoverOpen = isVisible;
+            UpdateStep3Visibility();
+        }
+
+        /// <summary>
+        /// The load button sits below the product search: hidden while the search lists its results or while editing.
+        /// The saved meals/recipes panel replaces the search and the selection while open.
+        /// </summary>
+        private void UpdateStep3Visibility()
+        {
+            bool isEditing = _viewModel != null && _viewModel.IsEditing;
+            if (_searchCategoryField != null)
+            {
+                _searchCategoryField.style.display = _presetPanelOpen ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            if (_presetResults != null)
+            {
+                _presetResults.style.display = _presetPanelOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             if (_selectionAndButton != null)
             {
-                _selectionAndButton.style.display = isVisible ? DisplayStyle.None : DisplayStyle.Flex;
+                _selectionAndButton.style.display = _presetPanelOpen || _searchPopoverOpen ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            if (_btnLoadPreset != null)
+            {
+                _btnLoadPreset.EnableInClassList("fm-ml-load-preset-btn--hidden", isEditing || (_searchPopoverOpen && !_presetPanelOpen));
+                _btnLoadPreset.title = _presetPanelOpen ? "@UI:CANCEL_SEARCH" : "@UI:LOAD_PRESET_OR_RECIPE";
             }
         }
 
         private async void OnLoadPresetClicked()
         {
             if (_presetResults == null) return;
-            bool isOpen = _presetResults.style.display == DisplayStyle.Flex;
-            _presetResults.style.display = isOpen ? DisplayStyle.None : DisplayStyle.Flex;
-            if (_step3Content != null)
-                _step3Content.style.display = isOpen ? DisplayStyle.Flex : DisplayStyle.None;
-            _btnLoadPreset.title = isOpen ? "@UI:LOAD_PRESET_OR_RECIPE" : "@UI:CANCEL_SEARCH";
+            bool isOpen = _presetPanelOpen;
+            _presetPanelOpen = !isOpen;
+            UpdateStep3Visibility();
             if (!isOpen)
             {
                 if (_presetSearchField != null)
@@ -842,12 +894,8 @@ namespace eu.foodmission.platform
 
         private void ClosePresetPanel()
         {
-            if (_presetResults != null)
-                _presetResults.style.display = DisplayStyle.None;
-            if (_step3Content != null)
-                _step3Content.style.display = DisplayStyle.Flex;
-            if (_btnLoadPreset != null)
-                _btnLoadPreset.title = "@UI:LOAD_PRESET_OR_RECIPE";
+            _presetPanelOpen = false;
+            UpdateStep3Visibility();
         }
 
         private void ResetStep3VisualState()

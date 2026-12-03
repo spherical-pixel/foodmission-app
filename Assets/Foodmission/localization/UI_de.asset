@@ -2630,7 +2630,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: Was trifft auf dein Gericht zu?
+    m_Localized: Welche Aspekte von Gesundheit und Nachhaltigkeit hatte deine Mahlzeit?
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4132,8 +4132,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: Markiere, was auf diese Mahlzeit zutrifft. Das hilft bei deinen
-      Missionen.
+    m_Localized: "Wir haben angehakt, was wir in deinen Lebensmitteln erkannt haben.
+      Pr\xFCfe es und hake an, was fehlt."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4938,26 +4938,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Ausf\xFChrlichen Eintrag \xF6ffnen"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: "Hier f\xFCgst du jedes Lebensmittel, das du gegessen hast, einzeln
-      hinzu. Wenig Zeit? Der Schnelleintrag geht mit ein paar Fingertipps."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "W\xE4hle die Art der Mahlzeit und hake an, was dein Gericht hatte
-      \u2013 ohne jedes Lebensmittel einzeln einzutragen.\n\nDu willst es genauer?
-      Dann nutze den ausf\xFChrlichen Eintrag."
+    m_Localized: Schnelleintrag
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "Das ist der Schnelleintrag: W\xE4hle die Art der Mahlzeit und hake
       die wichtigsten Merkmale deines Gerichts an, ohne jedes Lebensmittel einzeln
       hinzuzuf\xFCgen. Mit diesen Antworten kommen deine Missionen voran. Wenn du
-      lieber jedes Lebensmittel einzeln eintr\xE4gst, \xF6ffne oben den ausf\xFChrlichen
-      Eintrag."
+      lieber jedes Lebensmittel einzeln eintr\xE4gst, schalte oben den Schalter aus,
+      um zum ausf\xFChrlichen Eintrag zu wechseln."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5681,6 +5670,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Gesundheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: "Hake alles an, was passt. Es z\xE4hlt f\xFCr deine Missionen."
     m_Metadata:
       m_Items: []
   references:

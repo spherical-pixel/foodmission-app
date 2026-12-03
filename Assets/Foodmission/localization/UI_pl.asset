@@ -2658,7 +2658,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: "Jakie by\u0142y g\u0142\xF3wne cechy Twojej potrawy?"
+    m_Localized: "Jakie aspekty zdrowia i zr\xF3wnowa\u017Conego rozwoju mia\u0142
+      Tw\xF3j posi\u0142ek?"
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4187,7 +4188,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: "Zaznacz, co dotyczy tego posi\u0142ku. To pomaga w Twoich misjach."
+    m_Localized: "Zaznaczyli\u015Bmy to, co zauwa\u017Cyli\u015Bmy w Twoich produktach.
+      Sprawd\u017A i zaznacz, czego brakuje."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -5007,26 +5009,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Otw\xF3rz pe\u0142ny dziennik posi\u0142k\xF3w"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: "Tutaj dodajesz po kolei ka\u017Cdy zjedzony produkt. Spieszysz
-      si\u0119? Uproszczony dziennik zajmie tylko kilka dotkni\u0119\u0107."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "Wybierz rodzaj posi\u0142ku i zaznacz, co by\u0142o w Twoim daniu,
-      bez dodawania ka\u017Cdego produktu. Chcesz wi\u0119cej szczeg\xF3\u0142\xF3w?
-      U\u017Cyj pe\u0142nego dziennika."
+    m_Localized: Uproszczony dziennik
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "To jest uproszczony dziennik: wybierz rodzaj posi\u0142ku i zaznacz
       najwa\u017Cniejsze cechy swojego dania, bez dodawania ka\u017Cdego produktu.
       Twoje misje post\u0119puj\u0105 na podstawie tych odpowiedzi. Je\u015Bli wolisz
-      zapisywa\u0107 produkt po produkcie, otw\xF3rz pe\u0142ny dziennik przyciskiem
-      na g\xF3rze."
+      zapisywa\u0107 produkt po produkcie, wy\u0142\u0105cz prze\u0142\u0105cznik
+      na g\xF3rze, aby przej\u015B\u0107 do pe\u0142nego dziennika."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5780,6 +5771,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Zdrowie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: "Zaznacz wszystko, co pasuje. To liczy si\u0119 do Twoich misji."
     m_Metadata:
       m_Items: []
   references:
