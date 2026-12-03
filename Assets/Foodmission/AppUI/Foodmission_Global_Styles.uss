@@ -2079,7 +2079,8 @@
 }
 
 .appui-dialog__buttongroup {
-    justify-content: space-between;
+    /* center, not space-between: a lone button (alert with only Ok) must sit in the middle */
+    justify-content: center;
     flex-shrink: 1;
     flex-grow: 1;
 }
