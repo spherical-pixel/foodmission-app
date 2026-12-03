@@ -20,6 +20,7 @@ namespace eu.foodmission.platform
         public AudioCatalogSO audioCatalog;
 
         private readonly EmptyFieldCaret _emptyFieldCaret = new EmptyFieldCaret();
+        private readonly MobileInputHider _mobileInputHider = new MobileInputHider();
 
         protected override void OnConfiguringApp(AppBuilder builder)
         {
@@ -298,6 +299,11 @@ namespace eu.foodmission.platform
                 panelAdjuster.Initialize(rootElement, keyboardService);
                 Debug.Log($"[{GetType().Name}] KeyboardPanelAdjuster initialized");
                 _emptyFieldCaret.Attach(rootElement);
+                if (Application.platform == RuntimePlatform.IPhonePlayer
+                    || Application.platform == RuntimePlatform.Android)
+                {
+                    _mobileInputHider.Attach(rootElement);
+                }
             }
             else
             {
