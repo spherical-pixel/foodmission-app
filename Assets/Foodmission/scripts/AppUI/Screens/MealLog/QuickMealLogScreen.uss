@@ -47,6 +47,14 @@
     margin-bottom: 12px;
 }
 
+/* What to do with the list below a section title (pulled up to sit with the title) */
+.fm-quick-meal-section-hint {
+    color: var(--appui-foregrounds-100);
+    white-space: normal;
+    margin-top: -8px;
+    margin-bottom: 12px;
+}
+
 /* =========================================================================
    MEAL TYPE SELECTION
    ========================================================================= */

@@ -53,6 +53,10 @@ namespace eu.foodmission.platform
         [ObservableProperty]
         private DateTime _selectedLogDay = DateTime.Today;
 
+        /// <summary>Types of meal already logged on SelectedLogDay (upper-case codes).</summary>
+        [ObservableProperty]
+        private HashSet<string> _loggedMealTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         // True once the user picks a type: changing the day then keeps it instead of guessing from the hour
         private bool _mealTypeChosen;
 
@@ -190,6 +194,7 @@ namespace eu.foodmission.platform
             try
             {
                 await LoadCatalogDataAsync();
+                _ = RefreshLoggedMealTypesAsync();
 
                 var appState = _storeService?.GetAppState();
                 string currentQuestId = appState?.userCurrentQuestId;
@@ -467,11 +472,24 @@ namespace eu.foodmission.platform
             EditingMealLog = null;
             MealName = "";
             SelectedLogDay = DateTime.Today;
+            _ = RefreshLoggedMealTypesAsync();
             _mealTypeChosen = false;
             InitializeDefaultMealType();
             SubmitSuccess = false;
             ErrorMessage = "";
             ErrorDetail = null;
+        }
+
+        /// <summary>Ticks the types of meal already logged on the selected log day (they can still be logged again).</summary>
+        public async Task RefreshLoggedMealTypesAsync()
+        {
+            DateTime day = SelectedLogDay.Date;
+            HashSet<string> types = await MealLogDayTypes.LoadAsync(_mealLogService, day);
+            // A day changed meanwhile has its own refresh
+            if (SelectedLogDay.Date == day)
+            {
+                LoggedMealTypes = types;
+            }
         }
 
         public void SetMealType(string mealType)
@@ -489,6 +507,7 @@ namespace eu.foodmission.platform
             }
 
             SelectedLogDay = day.Date;
+            _ = RefreshLoggedMealTypesAsync();
             if (_mealTypeChosen)
             {
                 return;

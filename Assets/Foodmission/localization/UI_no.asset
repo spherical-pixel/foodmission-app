@@ -2630,7 +2630,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: Hva var hovedtrekkene ved retten din?
+    m_Localized: "Hvilke sider ved helse og b\xE6rekraft hadde m\xE5ltidet ditt?"
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4131,8 +4131,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: "Marker det som gjelder for dette m\xE5ltidet. Det hjelper deg med
-      oppdragene dine."
+    m_Localized: "Vi har krysset av for det vi s\xE5 i matvarene dine. Se over og
+      kryss av for det som mangler."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4929,24 +4929,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD \xC5pne komplett m\xE5ltidslogg"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: "Her legger du til alt du spiste, \xE9n ting om gangen. Ikke tid?
-      Gj\xF8r det med noen f\xE5 trykk i den forenklede loggen."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "Kryss av for typen m\xE5ltid og hva du spiste. Du trenger ikke
-      legge inn hver enkelt matvare. Vil du g\xE5 i detalj? Bruk den komplette loggen."
+    m_Localized: Forenklet logg
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "Dette er den forenklede loggen: Velg typen m\xE5ltid og kryss av
       for hovedtrekkene ved retten, uten \xE5 legge til hver matvare. Svarene gir
       deg fremgang i oppdrag. Vil du heller loggf\xF8re \xE9n matvare om gangen,
-      \xE5pner du den fullstendige loggen med knappen \xF8verst."
+      sl\xE5r du av bryteren \xF8verst for \xE5 g\xE5 til den fullstendige loggen."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5670,6 +5660,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Helse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: Kryss av for alt som passer. Det teller for oppdragene dine.
     m_Metadata:
       m_Items: []
   references:

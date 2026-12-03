@@ -48,6 +48,21 @@ namespace eu.foodmission.platform.Components
         [CreateProperty]
         public bool AutoOpenCategories { get; set; }
 
+        /// <summary>
+        /// When the categories or results open, scrolls the screen so the text field sits at the top
+        /// and the list gets the room below it.
+        /// </summary>
+        [UxmlAttribute("scroll-to-top-on-open")]
+        [CreateProperty]
+        public bool ScrollToTopOnOpen { get; set; }
+
+        // Gap kept above the text field once scrolled to the top
+        private const float ScrollTopMargin = 8f;
+        // How long the scroll keeps waiting for the list to grow
+        private const long ScrollToTopWindowMs = 1000;
+        private ScrollView _scrollTarget;
+        private IVisualElementScheduledItem _scrollToTopTimeout;
+
         // ========= CALLBACKS (set by consuming screen) =========
         // (query, page, includeGeneric, includeProducts) -> one page of results, see FoodSearchFlow
         public Func<string, int, bool, bool, Task<FoodSearchPage>> SearchFoodsAsync { get; set; }
@@ -1138,7 +1153,68 @@ namespace eu.foodmission.platform.Components
             {
                 style.flexGrow = nowOpen ? 1 : 0;
                 OnPopoverVisibilityChanged?.Invoke(nowOpen);
+                if (nowOpen && ScrollToTopOnOpen)
+                {
+                    ScrollFieldToTop();
+                }
+                else if (!nowOpen)
+                {
+                    StopScrollToTop();
+                }
             }
+        }
+
+        private void ScrollFieldToTop()
+        {
+            ScrollView scroll = GetFirstAncestorOfType<ScrollView>();
+            if (scroll == null)
+            {
+                return;
+            }
+
+            StopScrollToTop();
+            _scrollTarget = scroll;
+            // The list fills in asynchronously (categories, results): retry each time the content grows,
+            // until the field reaches the top or the time runs out
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(OnScrollContentGeometryChanged);
+            _scrollToTopTimeout = schedule.Execute(() =>
+            {
+                TryScrollFieldToTop();
+                StopScrollToTop();
+            }).StartingIn(ScrollToTopWindowMs);
+            schedule.Execute(TryScrollFieldToTop);
+        }
+
+        private void OnScrollContentGeometryChanged(GeometryChangedEvent evt)
+        {
+            // The ScrollView updates its scroll range on the same layout pass: try once it has
+            schedule.Execute(TryScrollFieldToTop);
+        }
+
+        private void TryScrollFieldToTop()
+        {
+            ScrollView scroll = _scrollTarget;
+            if (scroll == null || panel == null || _currentMode == Mode.Idle || float.IsNaN(worldBound.yMin))
+            {
+                return;
+            }
+
+            // Both bounds move with the offset: the difference is the field's position in the content
+            float target = Mathf.Max(0f, worldBound.yMin - scroll.contentContainer.worldBound.yMin - ScrollTopMargin);
+            // ScrollView clamps to its content: a page still too short scrolls as far as it can for now
+            scroll.scrollOffset = new Vector2(scroll.scrollOffset.x, target);
+            if (scroll.scrollOffset.y >= target - 1f)
+            {
+                StopScrollToTop();
+            }
+        }
+
+        private void StopScrollToTop()
+        {
+            _scrollTarget?.contentContainer.UnregisterCallback<GeometryChangedEvent>(OnScrollContentGeometryChanged);
+            _scrollTarget = null;
+            _scrollToTopTimeout?.Pause();
+            _scrollToTopTimeout = null;
         }
 
         private void ResetToIdle()

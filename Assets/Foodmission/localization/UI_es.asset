@@ -2635,7 +2635,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712257
-    m_Localized: "\xBFCu\xE1les fueron las caracter\xEDsticas principales de tu plato?"
+    m_Localized: "\xBFQu\xE9 aspectos de salud y sostenibilidad ten\xEDa tu comida?"
     m_Metadata:
       m_Items: []
   - m_Id: 49247263887712258
@@ -4136,7 +4136,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247379
-    m_Localized: Marca lo que se aplique a esta comida. Ayuda a tus misiones.
+    m_Localized: "Ya hemos marcado lo que vemos en tus alimentos. Rev\xEDsalo y marca
+      lo que falte."
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247380
@@ -4929,24 +4930,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203744
-    m_Localized: "\U0001F4DD Abrir el registro completo de comidas"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203745
-    m_Localized: "Aqu\xED a\xF1ades uno a uno los alimentos que has comido. \xBFVas
-      con prisa? El registro simplificado solo lleva unos toques."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56190243387203746
-    m_Localized: "Elige el tipo de comida y marca lo que ten\xEDa tu plato, sin a\xF1adir
-      cada alimento. \xBFQuieres m\xE1s detalle? Usa el registro completo."
+    m_Localized: Registro simplificado
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203747
     m_Localized: "Este es el registro simplificado: elige el tipo de comida y marca
       lo m\xE1s importante de tu plato, sin a\xF1adir cada alimento. Tus misiones
       avanzan con estas respuestas. Si prefieres registrar alimento por alimento,
-      abre el registro completo con el bot\xF3n de arriba."
+      desactiva el interruptor de arriba para pasar al registro completo."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203748
@@ -5673,6 +5664,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123781
     m_Localized: Salud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123782
+    m_Localized: Marca todos los que encajen. Cuentan para tus misiones.
     m_Metadata:
       m_Items: []
   references:
