@@ -229,7 +229,7 @@
 }
 
 .fm-quiz-level-badge--beginner .fm-quiz-level-badge-text {
-    color: rgb(3, 105, 161);
+    color: rgb(0, 0, 0);
 }
 
 .fm-quiz-level-badge--intermediate {
@@ -237,7 +237,7 @@
 }
 
 .fm-quiz-level-badge--intermediate .fm-quiz-level-badge-text {
-    color: rgb(180, 83, 9);
+    color: rgb(0, 0, 0);
 }
 
 .fm-quiz-level-badge--advanced {
@@ -245,7 +245,7 @@
 }
 
 .fm-quiz-level-badge--advanced .fm-quiz-level-badge-text {
-    color: rgb(185, 28, 28);
+    color: rgb(0, 0, 0);
 }
 
 .fm-quiz-status-badge {
@@ -269,7 +269,7 @@
 }
 
 .fm-quiz-status-badge--completed .fm-quiz-status-badge-text {
-    color: rgb(21, 128, 61);
+    color: rgb(0, 0, 0);
     -unity-font-style: bold;
 }
 
@@ -277,7 +277,7 @@
     width: 12px;
     height: 12px;
     margin-right: 4px;
-    --unity-image-tint-color: rgb(21, 128, 61);
+    --unity-image-tint-color: rgb(0, 0, 0);
 }
 
 .fm-quiz-status-badge--failed {
@@ -285,7 +285,7 @@
 }
 
 .fm-quiz-status-badge--failed .fm-quiz-status-badge-text {
-    color: var(--fm-color-negative);
+    color: rgb(0, 0, 0);
     -unity-font-style: bold;
 }
 
@@ -294,7 +294,7 @@
 }
 
 .fm-quiz-status-badge--pending .fm-quiz-status-badge-text {
-    color: rgb(107, 114, 128);
+    color: rgb(0, 0, 0);
 }
 
 

@@ -158,13 +158,13 @@
 }
 
 .fm-ml-card-badge--pantry {
-    background-color: var(--appui-destructive-25);
-    color: var(--appui-destructive-300);
+    background-color: rgb(254, 226, 226);
+    color: rgb(0, 0, 0);
 }
 
 .fm-ml-card-badge--out {
-    background-color: var(--appui-warning-25);
-    color: var(--appui-warning-300);
+    background-color: rgb(254, 243, 199);
+    color: rgb(0, 0, 0);
 }
 
 .fm-ml-preset-badge {
