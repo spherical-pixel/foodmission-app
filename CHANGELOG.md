@@ -1,3 +1,26 @@
+v0.1.2 - Changelog
+✨ New Features & Modules
+- Meal log: one "Simplified log" switch at the top of both logs (full log: step 1 only, hidden while editing); meal types already logged on the selected day show a tick (`MealLogDayTypes`); both logs ask the health/sustainability features question with a hint; load preset/recipe button below the product search; Continue follows the end of the list; `FMSearchOrCategoryField` opt-in `scroll-to-top-on-open` (#131, #145).
+- Active quest card: "Go to the quest" button; green progress line joining completed nodes on the card (Home + Quests) and the quest detail timeline; Home quick meal log button only while a running mission of the current quest is reported with meal logs (`CurrentQuestView.NeedsQuickMealLog`) (#130, #144).
+- Shopping list detail: fixed search block on top, only the items scroll; the title row with the list menu folds while the items scroll; `FMSearchOrCategoryField` opt-in `scroll-results`; list menu and auto-add checkbox aligned (#135, #148).
+- Bottom nav bar and Home knowledge bars use their own short labels (`NAV_BAR_*`, `T_B_*_SHORT`) (#121).
+
+🐛 Bug Fixes
+- Keyboard: `MobileInputHider` sets `hideMobileInput` on iOS/Android, so the native text box above the soft keyboard no longer appears (#128, #143).
+- Notifications: a tap on a notification with the app closed is held until Home and routed once (`NotificationRoutingService.MarkReady` / `ResetReady`), so the screen opens with Foody and the session check (#122, #123).
+- Step flow: the step body scrolls back to the top when the step changes (#124, #125).
+- Avatar: the first mouth and nose can be selected; nose upper bound off by one (#126, #127).
+- Item lists: no redundant "Locked" badge on locked rows; level/status badges with black text; meal log pantry/eaten-out badges on light backgrounds (#132, #134, #146).
+- Dialogs: a lone button is centered (#133, #147).
+- Recipe book: `RECIPES_FOUND_N` with plural forms in every language (#120).
+- Localization: restored Spanish servings badge, Polish pet name and Slovenian bold unit.
+
+🎨 UI / UX & Enhancements
+- Localization: Norwegian, Dutch and Greek translations from the linguists and revised English texts, imported from RiotLoc and Teams.
+
+🧪 Tests
+- New `RecipesFoundLocalizationTests`, `MobileInputHiderTests`, `MealLogDayTypesTests`, `FMSearchOrCategoryFieldScrollResultsTests`, held notification tap and quick meal log tests. EditMode suite green on main (CI).
+
 v0.1.1 - Changelog
 ✨ New Features & Modules
 - Product detail: official Open Food Facts logos for Nutri-Score (A–E), NOVA (1–4) and Green-Score (A+–F, unknown, not applicable) as `VectorImage`; tapping one opens Nutri with what the score measures and this product's grade (`ProductScoreLogos`). Eco-Score renamed Green-Score; A+ and F were shown as unknown before (#106, #118).
