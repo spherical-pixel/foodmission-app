@@ -28,6 +28,7 @@ namespace eu.foodmission.platform
         private bool _isSettingEnvironment;
         private FMButton _testSurveyButton;
         private FMButton _likertSurveyButton;
+        private FMButton _microLearningButton;
 
         private VisualElement _developerOptions;
         private FMButton _aboutButton;
@@ -69,6 +70,7 @@ namespace eu.foodmission.platform
             _versionValue = contentContainer.Q<Unity.AppUI.UI.Text>("version-value");
             _testSurveyButton = contentContainer.Q<FMButton>("btn-test-survey");
             _likertSurveyButton = contentContainer.Q<FMButton>("btn-likert-survey");
+            _microLearningButton = contentContainer.Q<FMButton>("btn-micro-learning");
             _aboutButton = contentContainer.Q<FMButton>("btn-about");
 
             _developerOptions = contentContainer.Q<VisualElement>("developer-options");
@@ -98,6 +100,11 @@ namespace eu.foodmission.platform
             if (_likertSurveyButton != null)
             {
                 _likertSurveyButton.clicked += OnLikertSurveyClicked;
+            }
+
+            if (_microLearningButton != null)
+            {
+                _microLearningButton.clicked += OnMicroLearningClicked;
             }
 
             if (_aboutButton != null)
@@ -146,6 +153,17 @@ namespace eu.foodmission.platform
         {
             _navController?.Navigate(Unity.AppUI.Navigation.Generated.Actions.open_pilot_survey,
                 new Unity.AppUI.Navigation.Argument("slugOrId", PilotSurveyService.FirstSurveySlug));
+        }
+
+        // Micro-learning proof of concept: local Markdown with images in the scrollable Markdown dialog
+        private void OnMicroLearningClicked()
+        {
+            var doc = MicroLearningContent.Load("ml_diet_changes_1_1_01");
+            if (doc == null)
+            {
+                return;
+            }
+            FMDialog.ShowScrollableMD(this, doc.Value.Title, doc.Value.Body, cancelLabel: null);
         }
 
         // --------------------------------------------------------------------
@@ -274,6 +292,11 @@ namespace eu.foodmission.platform
             if (_likertSurveyButton != null)
             {
                 _likertSurveyButton.clicked -= OnLikertSurveyClicked;
+            }
+
+            if (_microLearningButton != null)
+            {
+                _microLearningButton.clicked -= OnMicroLearningClicked;
             }
 
             if (_aboutButton != null)

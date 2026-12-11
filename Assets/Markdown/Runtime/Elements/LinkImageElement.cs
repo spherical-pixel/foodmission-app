@@ -8,7 +8,7 @@ namespace BrewedInk.MarkdownSupport
     public class LinkImageElement : VisualElement
     {
         private VisualElement _line;
-        private Sprite _sprite;
+        private Texture2D _texture;
         private UMarkdownContext _context;
         private MarkdownLinkUri _uri;
         public LinkImageElement(UMarkdownContext context, VisualElement line, string title, MarkdownLinkUri uri)
@@ -26,10 +26,14 @@ namespace BrewedInk.MarkdownSupport
                 }
                 catch (Exception ex)
                 {
-                    Add(new Label("Texture error. " + ex.Message));
+                    // Foodmission: no hardcoded English text in the UI; hide the image and log instead
+                    Fail("texture error: " + ex.Message);
                 }
             });
         }
+
+        /// <summary>Image description from the Markdown alt text, for accessibility.</summary>
+        public string AltText => tooltip;
         
         MarkdownVisualElement FindRoot()
         {
@@ -63,21 +67,26 @@ namespace BrewedInk.MarkdownSupport
 
         void Size()
         {
-            var maxWidth = _line.localBound.width;
+            if (_texture == null)
+            {
+                return;
+            }
 
-            var x = Mathf.Min(maxWidth, _sprite.texture.width);
-            var aspect = _sprite.texture.width / (float)_sprite.texture.height;
+            // Foodmission: the line has no width before its first layout; wait for its GeometryChangedEvent
+            var maxWidth = _line.contentRect.width;
+            if (float.IsNaN(maxWidth) || maxWidth <= 0f)
+            {
+                return;
+            }
 
-            
-            var y = x / aspect;
-            this.style.width = x;
-            this.style.height = y;
+            var x = Mathf.Min(maxWidth, _texture.width);
+            var aspect = _texture.width / (float)_texture.height;
+            style.width = x;
+            style.height = x / aspect;
         }
 
         void GetImage()
         {
-            Debug.Log(_uri.type);
-            Debug.Log(_uri.qualifiedLink);
             switch (_uri.type)
             {
                 case MarkdownLinkType.Web:
@@ -87,7 +96,7 @@ namespace BrewedInk.MarkdownSupport
                     LoadImage();
                     break;
                 case MarkdownLinkType.Local:
-                    Add(new Label("invalid image link format. Must be a file path or url; cannot be a document anchor."));
+                    Fail("an image link cannot be a document anchor");
                     break;
             }
         }
@@ -104,24 +113,35 @@ namespace BrewedInk.MarkdownSupport
 
             op.completed += (_) =>
             {
-                if (www.result != UnityWebRequest.Result.Success) {
-                    Add(new Label("failed to get image"));
+                if (www.result != UnityWebRequest.Result.Success)
+                {
+                    Fail("download failed: " + www.error);
                 }
-                else {
-                    var tex = ((DownloadHandlerTexture)www.downloadHandler).texture;
-                    ApplyTexture(tex);
+                else
+                {
+                    ApplyTexture(((DownloadHandlerTexture)www.downloadHandler).texture);
                 }
+                www.Dispose();
             };
-            
         }
 
         void ApplyTexture(Texture2D tex)
         {
-            if (tex == null) throw new Exception("No texture available");
-            _sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.zero);
-            this.style.backgroundImage = new StyleBackground(_sprite);
+            if (tex == null)
+            {
+                Fail("no texture available");
+                return;
+            }
+            _texture = tex;
+            style.backgroundImage = new StyleBackground(tex);
             Size();
-            RegisterCallback<GeometryChangedEvent>(evt => Size());
+            _line.RegisterCallback<GeometryChangedEvent>(_ => Size());
+        }
+
+        void Fail(string reason)
+        {
+            style.display = DisplayStyle.None;
+            Debug.LogWarning($"[LinkImageElement] Image '{_uri?.qualifiedLink}' not shown: {reason}");
         }
     }
 }
