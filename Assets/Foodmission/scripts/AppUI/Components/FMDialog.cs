@@ -94,6 +94,16 @@ namespace eu.foodmission.platform.Components
             modal.Show();
         }
 
+        // Mobile scrolling is by touch: no visible scrollbars (same as NavigationScreenBase)
+        private static ScrollView CreateMobileScrollView()
+        {
+            return new ScrollView
+            {
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden
+            };
+        }
+
         public static void ShowScrollable(
             VisualElement anchor,
             string title,
@@ -116,7 +126,7 @@ namespace eu.foodmission.platform.Components
                 dialog.contentContainer.style.height = Length.Percent(100);
             }
 
-            var scrollView = new ScrollView();
+            var scrollView = CreateMobileScrollView();
             scrollView.AddToClassList("fm-dialog-scroll");
             scrollView.style.flexGrow = 1;
             scrollView.style.flexShrink = 1;
@@ -202,7 +212,7 @@ namespace eu.foodmission.platform.Components
 
             }
 
-            var scrollView = new ScrollView();
+            var scrollView = CreateMobileScrollView();
             scrollView.AddToClassList("fm-dialog-scroll");
             scrollView.style.flexGrow = 1;
             scrollView.style.flexShrink = 1;
@@ -433,7 +443,7 @@ namespace eu.foodmission.platform.Components
             heading.AddToClassList("fm-info-dialog__heading");
             root.Add(heading);
 
-            var scrollView = new ScrollView();
+            var scrollView = CreateMobileScrollView();
             scrollView.AddToClassList("fm-info-dialog__scroll");
 
             var bodyText = new Unity.AppUI.UI.Text(body ?? "") { size = TextSize.M };

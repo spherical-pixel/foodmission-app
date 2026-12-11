@@ -553,6 +553,10 @@
     --box-shadow-color: rgba(0, 0, 0, 0.65);
 }
 
+.appui-dialog{
+    padding: var(--appui-spacing-200);
+}
+
 .appui-dialog__content {
     margin-top: var(--appui-spacing-100);
 }
