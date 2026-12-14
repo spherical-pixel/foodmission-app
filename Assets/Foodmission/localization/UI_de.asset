@@ -4725,12 +4725,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Hier tr\xE4gst du ein, was du isst. Daf\xFCr gibt es zwei Wege:
-      Beim ausf\xFChrlichen Eintrag f\xFCgst du jedes Lebensmittel einzeln hinzu.
-      Mit dem Schnelleintrag h\xE4ltst du die wichtigsten Punkte deiner Mahlzeit
-      mit ein paar Fingertipps fest.\n\nDas ist freiwillig \u2013 du kannst mir auch
-      in deinen Missionen von deinen Mahlzeiten erz\xE4hlen. Wenn du sie aber hier
-      eintr\xE4gst, kommen deine Missionen mit diesen Daten von selbst voran."
+    m_Localized: "Hier tr\xE4gst du ein, was du isst, und f\xFCgst dabei jedes Lebensmittel
+      einzeln hinzu.\n\nDas ist freiwillig \u2013 du kannst mir auch in deinen Missionen
+      von deinen Mahlzeiten erz\xE4hlen. Wenn du sie aber hier eintr\xE4gst, kommen
+      deine Missionen mit diesen Daten von selbst voran."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

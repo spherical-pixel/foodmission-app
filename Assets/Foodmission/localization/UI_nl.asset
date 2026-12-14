@@ -4749,12 +4749,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: Hier leg je vast wat je hebt gegeten. Dit kun je op twee manieren
-      doen. In het volledige eetdagboek voeg je elk voedingsmiddel een voor een toe.
-      In het vereenvoudigde eetdagboek voeg je in een paar tikken alleen de belangrijkste
-      kenmerken van je maaltijd toe. Dit is niet verplicht (je kunt het me ook vertellen
-      tijdens je missies), maar als je het hier vastlegt, boek je automatisch voortgang
-      in je missies.
+    m_Localized: Hier leg je vast wat je hebt gegeten. Je voegt elk voedingsmiddel
+      een voor een toe. Dit is niet verplicht (je kunt het me ook vertellen tijdens
+      je missies), maar als je het hier vastlegt, boek je automatisch voortgang in
+      je missies.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

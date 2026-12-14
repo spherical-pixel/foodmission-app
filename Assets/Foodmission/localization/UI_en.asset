@@ -4713,11 +4713,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: 'Here you log what you eat. There are two ways: the full log, where
-      you add food by food, and the simplified log, to record the key points of your
-      meal in a few taps. It''s not required (you can also tell me about your meals
-      in your missions), but if you log them here, your missions will progress on
-      their own with that data.'
+    m_Localized: Here you log what you eat, adding food by food. It's not required
+      (you can also tell me about your meals in your missions), but if you log them
+      here, your missions will progress on their own with that data.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

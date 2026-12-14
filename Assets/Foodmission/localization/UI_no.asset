@@ -4718,12 +4718,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Her loggf\xF8rer du det du spiser. Dette kan gj\xF8res p\xE5 to
-      m\xE5ter: den komplette loggen, der du legger til \xE9n matvare om gangen,
-      og den forenklede loggen, der du registrerer det viktigste ved m\xE5ltidet
-      med noen f\xE5 trykk. Dette er ikke obligatorisk \u2013 du kan ogs\xE5 fortelle
-      meg om m\xE5ltider under oppdrag. Men hvis du loggf\xF8rer dem her, hentes
-      dataene, s\xE5nn at du automatisk f\xE5r fremgang i oppdrag."
+    m_Localized: "Her loggf\xF8rer du det du spiser, \xE9n matvare om gangen. Dette
+      er ikke obligatorisk \u2013 du kan ogs\xE5 fortelle meg om m\xE5ltider under
+      oppdrag. Men hvis du loggf\xF8rer dem her, hentes dataene, s\xE5nn at du automatisk
+      f\xE5r fremgang i oppdrag."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704
