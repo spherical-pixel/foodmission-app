@@ -595,6 +595,7 @@ namespace eu.foodmission.platform
         /// <summary>
         /// The switch to the simplified log is only offered on step 1: once a meal is under way the user carries on
         /// here. A meal is edited in the log it was made with, so no switching while editing either.
+        /// Never while <see cref="QuickMealLogFeature"/> is off.
         /// </summary>
         private void UpdateQuickMealBannerVisibility()
         {
@@ -602,7 +603,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            bool offer = !_viewModel.IsEditing && _viewModel.CurrentStep == MealLogStep.SelectingTypeOfMeal;
+            bool offer = QuickMealLogFeature.Enabled && !_viewModel.IsEditing && _viewModel.CurrentStep == MealLogStep.SelectingTypeOfMeal;
             _quickMealBanner?.EnableInClassList("fm-meal-log-switch--hidden", !offer);
         }
 

@@ -533,7 +533,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            RaiseNavigationRequested(module.Action);
+            RaiseNavigationRequested(QuickMealLogFeature.Route(module.Action));
         }
 
         public void NavigateToPilotSurvey(string slugOrId)
@@ -650,7 +650,7 @@ namespace eu.foodmission.platform
                 CurrentQuestCode = quest.questCode ?? "";
                 CurrentQuestId = quest.questId ?? questId;
                 CurrentQuestActivityStates = CurrentQuestView.TimelineStates(quest);
-                ShowQuickMealLog = CurrentQuestView.NeedsQuickMealLog(quest);
+                ShowQuickMealLog = QuickMealLogFeature.Enabled && CurrentQuestView.NeedsQuickMealLog(quest);
                 HasActiveQuest = true;
             }
             catch (System.Exception ex)

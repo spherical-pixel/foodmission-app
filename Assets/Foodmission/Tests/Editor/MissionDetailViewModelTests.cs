@@ -235,9 +235,27 @@ namespace eu.foodmission.platform.Tests
         {
             await LoadAsync("M.B1.4");
 
-            _vm.OpenModule(_vm.AutoModules[0]);
+            QuickMealLogFeature.Enabled = true;
+            try
+            {
+                _vm.OpenModule(_vm.AutoModules[0]);
+            }
+            finally
+            {
+                QuickMealLogFeature.Enabled = false;
+            }
 
             Assert.AreEqual(Actions.open_quick_meal_log, _navAction);
+        }
+
+        [Test]
+        public async Task OpenModule_QuickMealLogSwitchedOff_OpensTheFullMealLog()
+        {
+            await LoadAsync("M.B1.4");
+
+            _vm.OpenModule(_vm.AutoModules[0]);
+
+            Assert.AreEqual(Actions.go_to_meallog, _navAction);
         }
 
         [Test]

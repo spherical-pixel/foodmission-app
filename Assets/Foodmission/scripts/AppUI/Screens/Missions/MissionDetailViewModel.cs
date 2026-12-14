@@ -201,7 +201,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            RaiseNavigationRequested(module.Action);
+            RaiseNavigationRequested(QuickMealLogFeature.Route(module.Action));
         }
 
         public void OpenCheckIn()

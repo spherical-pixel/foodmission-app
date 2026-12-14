@@ -4,7 +4,7 @@
     <ui:VisualElement name="back" data-source-type="eu.foodmission.platform.ShoppingListViewModel, Foodmission" class="fm-back-screen-transparent" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0;"/>
     <ui:VisualElement name="root" class="fm-root">
         <appui:ExVisualElement name="log-meal-zone">
-            <ui:VisualElement name="quick-meal-banner" class="fm-meal-log-switch">
+            <ui:VisualElement name="quick-meal-banner" class="fm-meal-log-switch fm-meal-log-switch--hidden">
                 <appui:Toggle name="toggle-simplified" label="@UI:MEAL_LOG_SIMPLIFIED_SWITCH" value="false" class="fm-meal-log-switch-toggle"/>
             </ui:VisualElement>
             <ui:VisualElement name="edit-mode-banner" class="fm-ml-edit-banner">
