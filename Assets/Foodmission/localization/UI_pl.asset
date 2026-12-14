@@ -4794,12 +4794,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Tutaj zapisujesz, co jesz. Mo\u017Cesz to zrobi\u0107 na dwa sposoby:
-      w pe\u0142nym dzienniku, dodaj\u0105c produkt po produkcie, albo w uproszczonym,
-      zapisuj\u0105c kilkoma dotkni\u0119ciami najwa\u017Cniejsze cechy posi\u0142ku.
-      Nie jest to obowi\u0105zkowe \u2014 mo\u017Cesz te\u017C opowiedzie\u0107 mi
-      o posi\u0142kach w misjach \u2014 ale je\u015Bli zapiszesz je tutaj, twoje
-      misje b\u0119d\u0105 post\u0119powa\u0107 same na podstawie tych danych."
+    m_Localized: "Tutaj zapisujesz, co jesz, dodaj\u0105c produkt po produkcie. Nie
+      jest to obowi\u0105zkowe \u2014 mo\u017Cesz te\u017C opowiedzie\u0107 mi o
+      posi\u0142kach w misjach \u2014 ale je\u015Bli zapiszesz je tutaj, twoje misje
+      b\u0119d\u0105 post\u0119powa\u0107 same na podstawie tych danych."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

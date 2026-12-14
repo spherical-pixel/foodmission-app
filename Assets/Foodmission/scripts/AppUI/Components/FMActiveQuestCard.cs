@@ -134,6 +134,8 @@ namespace eu.foodmission.platform.Components
                 variant = ButtonVariant.Accent
             };
             _btnQuickMeal.AddToClassList("fm-active-quest-cart-quick-meal-btn");
+            // Hidden until a screen asks for it (the Quests banner never does)
+            _btnQuickMeal.AddToClassList("fm-active-quest-card-btn--hidden");
             if (_btnQuickMeal.clickable != null)
             {
                 _btnQuickMeal.clickable.keepEventPropagation = false;
@@ -169,7 +171,7 @@ namespace eu.foodmission.platform.Components
         /// <summary>Shows the quick meal log button only when a running mission of the quest is reported with meal logs.</summary>
         public void SetQuickMealVisible(bool visible)
         {
-            _btnQuickMeal.EnableInClassList("fm-active-quest-card-btn--hidden", !visible);
+            _btnQuickMeal.EnableInClassList("fm-active-quest-card-btn--hidden", !(visible && QuickMealLogFeature.Enabled));
         }
 
         private void RebuildTimeline(bool[] activityCompletedStates)

@@ -4736,12 +4736,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Tukaj bele\u017Ei\u0161, kaj je\u0161. To lahko naredi\u0161 na
-      dva na\u010Dina: s polnim dnevnikom, kamor dodaja\u0161 \u017Eivilo za \u017Eivilom,
-      ali s poenostavljenim, s katerim v nekaj korakih zabele\u017Ei\u0161 najpomembnej\u0161e
-      o obroku. Ni obvezno \u2014 o obrokih mi lahko pove\u0161 tudi v misijah \u2014
-      a \u010De jih zabele\u017Ei\u0161 tukaj, bodo tvoje misije s temi podatki napredovale
-      same."
+    m_Localized: "Tukaj bele\u017Ei\u0161, kaj je\u0161, tako da dodaja\u0161 \u017Eivilo
+      za \u017Eivilom. Ni obvezno \u2014 o obrokih mi lahko pove\u0161 tudi v misijah
+      \u2014 a \u010De jih zabele\u017Ei\u0161 tukaj, bodo tvoje misije s temi podatki
+      napredovale same."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

@@ -178,6 +178,17 @@ namespace eu.foodmission.platform.Tests
                 },
             };
             await vm.LoadActiveQuestAsync();
+            Assert.IsFalse(vm.ShowQuickMealLog, "quick meal log switched off");
+
+            QuickMealLogFeature.Enabled = true;
+            try
+            {
+                await vm.LoadActiveQuestAsync();
+            }
+            finally
+            {
+                QuickMealLogFeature.Enabled = false;
+            }
             Assert.IsTrue(vm.ShowQuickMealLog, "running meal mission");
 
             current = new CurrentQuest
@@ -922,6 +933,17 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(0, args.Length, "all-missions mode has no code");
 
             _vm.OpenMissionModule(MissionInteractionCatalog.QuickMealLog);
+            Assert.AreEqual(Actions.go_to_meallog, action, "quick meal log switched off: full meal log");
+
+            QuickMealLogFeature.Enabled = true;
+            try
+            {
+                _vm.OpenMissionModule(MissionInteractionCatalog.QuickMealLog);
+            }
+            finally
+            {
+                QuickMealLogFeature.Enabled = false;
+            }
             Assert.AreEqual(Actions.open_quick_meal_log, action);
         }
 

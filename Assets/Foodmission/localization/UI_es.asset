@@ -4722,11 +4722,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Aqu\xED registras lo que comes. Tienes dos formas: el registro
-      completo, donde a\xF1ades alimento por alimento, y el registro simplificado,
-      para contar en pocos toques lo m\xE1s importante de tu comida. No es obligatorio
-      \u2014tambi\xE9n puedes contarme tus comidas en las misiones\u2014, pero si
-      las registras aqu\xED, tus misiones avanzar\xE1n solas con esos datos."
+    m_Localized: "Aqu\xED registras lo que comes, a\xF1adiendo alimento por alimento.
+      No es obligatorio \u2014tambi\xE9n puedes contarme tus comidas en las misiones\u2014,
+      pero si las registras aqu\xED, tus misiones avanzar\xE1n solas con esos datos."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704

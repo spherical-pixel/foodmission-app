@@ -4723,11 +4723,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
-    m_Localized: "Qui registri quello che mangi. Puoi farlo in due modi: il registro
-      completo, dove aggiungi un alimento alla volta, e il registro semplificato,
-      per annotare in pochi tocchi gli aspetti principali del pasto. Non \xE8 obbligatorio
-      \u2014 puoi anche raccontarmi i tuoi pasti nelle missioni \u2014 ma se li registri
-      qui, le tue missioni avanzeranno da sole con questi dati."
+    m_Localized: "Qui registri quello che mangi, aggiungendo un alimento alla volta.
+      Non \xE8 obbligatorio \u2014 puoi anche raccontarmi i tuoi pasti nelle missioni
+      \u2014 ma se li registri qui, le tue missioni avanzeranno da sole con questi
+      dati."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203704
