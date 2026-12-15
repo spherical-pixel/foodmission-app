@@ -128,6 +128,40 @@ namespace eu.foodmission.platform
                    (!day.Pending.HasFlag(CheckInPending.Meals) || TellsAMeal(day, answer));
         }
 
+        /// <summary>
+        /// Option shown as chosen. On a day answered before, what isn't in its logs was a "No" (always the last option);
+        /// null while the question is open.
+        /// </summary>
+        public static int? ShownOption(CheckInDayQuestion question, CheckInMealDayAnswer answer) =>
+            answer.DayAnswers.TryGetValue(question.MissionCode, out int chosen) ? chosen
+            : question.LoggedUnits > 0 ? question.Step.DayQuestion.CountedOption
+            : question.IsDecided ? question.Step.Options.Count - 1
+            : (int?)null;
+
+        /// <summary>"Nothing to add" shown as chosen: now, or on a day answered before while no counter is raised.</summary>
+        public static bool ShowsNothingToAdd(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            if (answer.NothingToAdd)
+            {
+                return true;
+            }
+            CheckInDayQuestion counted = CountedQuestion(plan, answers, dayIndex);
+            bool countedByChip = counted != null && counted.LoggedUnits > 0;
+            return !plan.MealDays[dayIndex].Pending.HasFlag(CheckInPending.Counters) &&
+                   (!countedByChip || (counted.IsDecided && !answer.Counters.ContainsKey(counted.CountedFlag))) &&
+                   !CheckInCounterRules.Visible(plan, answers, dayIndex).Any(c => CheckInCounterRules.Units(c, answer) > 0);
+        }
+
+        /// <summary>"No" shown as chosen on the swap question: now, or on a day answered before with no swap.</summary>
+        public static bool ShowsNoSwaps(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            CheckInMealDay day = plan.MealDays[dayIndex];
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            return answer.NoSwaps || (day.SwapQuestion != null && !day.Pending.HasFlag(CheckInPending.Swaps) &&
+                                      day.SwapQuestion.Logged.Count == 0 && answer.Swaps.Count == 0);
+        }
+
         /// <summary>At least one open meal of the day is told: that answers its per-meal missions.</summary>
         public static bool TellsAMeal(CheckInMealDay day, CheckInMealDayAnswer answer) =>
             answer.Meals.Any(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.CanSendMeal(day, m.Key, m.Value));

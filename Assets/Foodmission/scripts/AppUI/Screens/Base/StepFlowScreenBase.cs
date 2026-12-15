@@ -378,6 +378,8 @@ namespace eu.foodmission.platform
             _shownStepIndex = index;
 
             FitSwipeViewToStep(index);
+            // A step can have its own button label even when no navigation state changes
+            UpdateNavigationControls();
             OnStepChanged(index);
         }
 

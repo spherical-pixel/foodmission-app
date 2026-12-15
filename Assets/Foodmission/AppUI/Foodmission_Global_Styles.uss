@@ -2776,6 +2776,69 @@
     margin: 4px 0 8px 0;
 }
 
+/* Check-in day strip: weekday initial over a circle (day number, or a check when nothing is left to ask) */
+.fm-checkin-strip {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.fm-checkin-strip__day {
+    flex-basis: 0;
+    flex-grow: 1;
+    max-width: 14.2%;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.fm-checkin-strip__initial {
+    color: var(--appui-foregrounds-100);
+    font-size: var(--appui-font-sizes-body-sm);
+    margin-bottom: 4px;
+}
+
+.fm-checkin-strip__mark {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    border-width: 3px;
+    border-color: rgba(128, 128, 128, 0.35);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fm-checkin-strip__number {
+    color: var(--appui-foregrounds-100);
+    font-size: var(--appui-font-sizes-body-sm);
+}
+
+.fm-checkin-strip__day--open > .fm-checkin-strip__mark {
+    border-color: var(--appui-accent-100);
+}
+
+.fm-checkin-strip__day--done > .fm-checkin-strip__mark {
+    background-color: var(--appui-primary-1000);
+    border-color: var(--appui-primary-1000);
+}
+
+.fm-checkin-strip__day--done .appui-icon {
+    --unity-image-tint-color: #024639;
+}
+
+.fm-checkin-strip__day--current > .fm-checkin-strip__mark {
+    border-width: 6px;
+    border-color: var(--appui-accent-100);
+}
+
+.fm-checkin-strip__day--current > .fm-checkin-strip__initial {
+    -unity-font-style: bold;
+}
+
+.fm-checkin-strip__day--outside {
+    opacity: 0.35;
+}
+
 /* Long answers ("Fleischlose / vegetarische Gerichte") wrap inside the chip instead of widening it past the card */
 .fm-mission-report-chip {
     margin: 4px;
