@@ -369,11 +369,11 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SingleMission_SwapsStayPerMeal_WhenTheQuestAsksPerMeal()
         {
-            // Opened from M.B1.5's detail in DIET_CHANGES.BEGINNER.2: B1.3 still asks meat per meal
-            SetQuest("M.B1.3", "M.B1.5");
+            // Opened from M.B1.5's detail in DIET_CHANGES.BEGINNER.2: B1.1 still asks meat per meal
+            SetQuest("M.B1.1", "M.B1.5");
             _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync((new[]
             {
-                new MissionProgress { missionCode = "M.B1.3", missionTitle = "Less meat", progress = 0, status = ProgressStatus.InProgress, startedAt = Now.Date.ToUniversalTime() },
+                new MissionProgress { missionCode = "M.B1.1", missionTitle = "Log your food", progress = 0, status = ProgressStatus.InProgress, startedAt = Now.Date.ToUniversalTime() },
                 new MissionProgress { missionCode = "M.B1.5", missionTitle = "Beef swaps", progress = 0, status = ProgressStatus.InProgress, startedAt = Now.Date.ToUniversalTime() }
             }, (ApiErrorResponse)null));
 

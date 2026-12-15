@@ -69,7 +69,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Visible_DerivedMeatQuestion_HiddenOnceAMealWithMeatChipIsChosen()
         {
-            var (plan, answers) = Make(CheckInPlannerTests.MP("M.I1.3", 0f), CheckInPlannerTests.MP("M.B1.3", 0f));
+            var (plan, answers) = Make(CheckInPlannerTests.MP("M.I1.3", 0f), CheckInPlannerTests.MP("M.B1.1", 0f));
             Assert.IsTrue(Asks(plan, answers, 0, "M.I1.3"));
 
             answers.MealDays[0].Meals["LUNCH"] = new System.Collections.Generic.HashSet<string>();

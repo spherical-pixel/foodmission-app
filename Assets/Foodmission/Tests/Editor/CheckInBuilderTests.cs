@@ -14,7 +14,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_GroupsAllMissionFlagsAndSwapsInOneMealLog()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.2", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.4", Now.Date.AddDays(-1))));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.4", Now.Date.AddDays(-1))));
             var answers = CheckInAnswers.For(plan);
             int yesterday = plan.MealDays.FindIndex(d => d.Day == Now.Date.AddDays(-1));
             answers.MealDays[yesterday].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealMeatFree, ClientEventTypes.SwapBeefToLegumes };
@@ -149,7 +149,7 @@ namespace eu.foodmission.platform.Tests
         public void Build_ChosenMealWithMeatQuestionUnchecked_IsSentAsMeatFree()
         {
             // The user saw "had meat?" for this meal and left it unchecked: the meal had no meat
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string>();
 
@@ -187,7 +187,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_SwapThatEndsInMeat_NeverInfersMeatFree()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.3", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.SwapBeefToChicken, ClientEventTypes.MealMeatFree };
 
@@ -281,7 +281,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_MealLevelQuestionsNeverUseOther()
         {
-            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B1.3", 0f));
+            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B1.1", 0f));
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealMeatConsumed };
 
             var items = CheckInBuilder.Build(plan, answers, "r1", Now);

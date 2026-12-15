@@ -123,10 +123,25 @@ namespace eu.foodmission.platform
         public int? Remaining { get; }
         /// <summary>"Had meat?" is also asked per meal that day: shown only while no such meal is chosen.</summary>
         public bool DerivedFromMeals { get; }
+        /// <summary>Counted questions: meal logs of that day that already carry the counted flag (shown as "Yes" from there up).</summary>
+        public int LoggedUnits { get; }
+        /// <summary>Counted questions: new meals that can still be told.</summary>
+        public int MaxUnits => Math.Max(0, CheckInCounterRules.MaxPerDay - LoggedUnits);
+        /// <summary>The day already has a meal log, so it counts as logged without this answer.</summary>
+        public bool DayHasLog { get; }
+        /// <summary>Not pending: it only shows so the answer can be raised.</summary>
+        public bool IsDecided { get; }
+        /// <summary>Its counted option asks "in how many meals?".</summary>
+        public bool IsCounted => Step.DayQuestion?.CountedOption != null;
+        /// <summary>Flag counted by the counted option, null when the question has none.</summary>
+        public string CountedFlag => IsCounted ? Step.Options[Step.DayQuestion.CountedOption.Value].EventType : null;
 
         public CheckInDayQuestion(string missionCode, string missionTitle, MissionReportStep step, DateTime? startLocal, int? remaining,
-            bool derivedFromMeals = false)
+            bool derivedFromMeals = false, int loggedUnits = 0, bool dayHasLog = false, bool isDecided = false)
         {
+            LoggedUnits = loggedUnits;
+            DayHasLog = dayHasLog;
+            IsDecided = isDecided;
             DerivedFromMeals = derivedFromMeals;
             MissionCode = missionCode;
             MissionTitle = missionTitle;

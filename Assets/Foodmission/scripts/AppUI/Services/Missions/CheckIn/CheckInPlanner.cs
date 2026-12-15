@@ -51,12 +51,18 @@ namespace eu.foodmission.platform
                 .Concat(inputs.QuestMissions.Where(m => IsAskable(m, inputs.NowLocal) && !MissionProgressState.IsSecured(m.Interaction, m.Progress * 100f)))
                 .Any(m => m.Interaction.Steps.Any(s => s.Type == MissionStepType.MealReport));
 
+            // With meat asked per meal in this check-in (M.B1.1), those answers count for the meat questions too
+            MissionReportStep mealMeat = askable.SelectMany(m => m.Interaction.Steps)
+                .FirstOrDefault(s => s.Type == MissionStepType.MealReport && s.Options.Any(o => o.EventType == ClientEventTypes.MealMeatConsumed));
+
             foreach (CheckInMission mission in askable)
             {
                 IReadOnlyList<DateTime> window = MissionReportDays.Allowed(mission.StartLocal, inputs.NowLocal);
                 foreach (MissionReportStep catalogStep in mission.Interaction.Steps)
                 {
-                    MissionReportStep step = catalogStep.Type == MissionStepType.DaySwaps && mealsAsked ? MissionSwaps.AsMealReport(catalogStep) : catalogStep;
+                    MissionReportStep step = catalogStep.Type == MissionStepType.DaySwaps && mealsAsked ? MissionSwaps.AsMealReport(catalogStep)
+                        : catalogStep.DayQuestion?.CountedOption != null && mealMeat != null ? mealMeat
+                        : catalogStep;
                     switch (step.Type)
                     {
                         case MissionStepType.MealReport:
@@ -196,7 +202,7 @@ namespace eu.foodmission.platform
                         .Where(t => !logged.Contains(t) && (!isToday || MissionReportDays.IsOfferedToday(t, inputs.NowLocal)) && questions.Any(q => q.AppliesTo(t)))
                         .ToArray();
                 List<CheckInCounter> counters = CountersFor(counterSteps, dayQuestions, entry.Key, inputs, out HashSet<string> joined);
-                List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions, joined);
+                List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions, joined, !isToday && mealsClosed);
                 CheckInSwapQuestion swapQuestion = SwapQuestionFor(swapMissions, entry.Key, inputs);
                 if (open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null && counters.Count == 0)
                 {
@@ -215,7 +221,7 @@ namespace eu.foodmission.platform
                     .ToArray();
                 // Nothing to add to a past day with its three main meals logged, unless the user opens it from the strip
                 bool countersPending = counters.Count > 0 && (isToday || !mealsClosed);
-                bool isDecided = open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null && !countersPending;
+                bool isDecided = open.Length == 0 && dayAsked.All(q => q.IsDecided) && swapQuestion == null && !countersPending;
                 List<CheckInMissionRef> counterMissions = counters.SelectMany(c => c.Missions).ToList();
                 // A day with a meal log was told about (Home nudge): only empty days are waiting
                 var waiting = new List<CheckInMissionRef>();
@@ -321,7 +327,7 @@ namespace eu.foodmission.platform
         private static List<CheckInDayQuestion> DayQuestionsFor(
             List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window, int? Remaining)> dayQuestions,
             DateTime day, CheckInInputs inputs, HashSet<string> logged, string[] openMeals, List<CheckInMealQuestion> mealQuestions,
-            HashSet<string> answeredByCounters)
+            HashSet<string> answeredByCounters, bool pastMealsClosed)
         {
             var asked = new List<CheckInDayQuestion>();
             foreach (var (mission, step, window, remaining) in dayQuestions)
@@ -333,8 +339,14 @@ namespace eu.foodmission.platform
                 }
 
                 DayQuestionSpec spec = step.DayQuestion;
+                int loggedUnits = spec.CountedOption.HasValue ? inputs.LoggedCount(day, step.Options[spec.CountedOption.Value].EventType) : 0;
                 bool open;
-                if (spec.Coverage == DayCoverage.FlagDay)
+                if (spec.CountedOption.HasValue)
+                {
+                    // One logged meal says nothing about the others: asked until the day is decided
+                    open = true;
+                }
+                else if (spec.Coverage == DayCoverage.FlagDay)
                 {
                     open = !spec.CountingOptions
                         .Select(i => step.Options[i].EventType)
@@ -351,7 +363,8 @@ namespace eu.foodmission.platform
                     mealQuestions.Any(q => q.EventType == ClientEventTypes.MealMeatConsumed);
                 if (open)
                 {
-                    asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals));
+                    asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals,
+                        loggedUnits, logged.Count > 0, spec.CountedOption.HasValue && pastMealsClosed));
                 }
             }
             return asked;

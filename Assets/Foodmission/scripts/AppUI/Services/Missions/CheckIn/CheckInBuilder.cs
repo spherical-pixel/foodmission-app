@@ -92,7 +92,7 @@ namespace eu.foodmission.platform
                 string flag = CheckInDayRules.EventOf(question, answer);
                 if (flag != null)
                 {
-                    AddUnits(flagUnits, flag, 1);
+                    AddUnits(flagUnits, flag, CheckInDayRules.UnitsOf(question, answer));
                     starts.Add(question.StartLocal);
                 }
             }

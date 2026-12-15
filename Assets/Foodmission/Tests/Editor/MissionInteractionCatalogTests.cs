@@ -325,13 +325,28 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("MISSION_QDAY_NONE", step.Options[3].LabelKey);
         }
 
-        [TestCase("M.B1.1")]
-        [TestCase("M.B1.2")]
-        [TestCase("M.B1.3")]
-        [TestCase("M.A1.1")]
-        public void MealCountingMissions_StayMealReports(string code)
+        [Test]
+        public void LearnToLog_StaysPerMeal()
         {
-            Assert.AreEqual(MissionStepType.MealReport, MissionInteractionCatalog.Get(code).Steps.Single().Type);
+            Assert.AreEqual(MissionStepType.MealReport, MissionInteractionCatalog.Get("M.B1.1").Steps.Single().Type);
+        }
+
+        [TestCase("M.B1.2", false)]
+        [TestCase("M.B1.3", true)]
+        [TestCase("M.A1.1", true)]
+        public void MeatMissions_AskOncePerDay_WithACount(string code, bool hasLimit)
+        {
+            var step = MissionInteractionCatalog.Get(code).Steps.Single();
+
+            Assert.AreEqual(MissionStepType.DayQuestion, step.Type);
+            Assert.AreEqual("MISSION_QDAY_MEAT", step.PromptKey);
+            Assert.AreEqual(7, step.MaxCount);
+            Assert.AreEqual(DayCoverage.LoggedDay, step.DayQuestion.Coverage);
+            Assert.AreEqual(hasLimit, step.DayQuestion.HasLimit);
+            Assert.AreEqual(0, step.DayQuestion.CountedOption);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, step.DayQuestion.CountingOptions.ToArray());
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatConsumed, ClientEventTypes.MealMeatFree }, step.Options.Select(o => o.EventType).ToArray());
+            Assert.IsNull(MissionInteractionCatalog.Get("M.I1.3").Steps.Single().DayQuestion.CountedOption);
         }
 
         [TestCase("M.A1.2", 10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)]

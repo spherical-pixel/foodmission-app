@@ -452,7 +452,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMealEvent_MeatFree_UnchecksSwapsThatEndInMeat()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.3", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.SwapBeefToChicken);
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.SwapBeefToLegumes);
@@ -467,7 +467,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMealEvent_SwapThatEndsInMeat_UnchecksMeatFree_AndChecksMeat()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.3", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
 

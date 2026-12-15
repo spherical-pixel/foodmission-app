@@ -223,16 +223,76 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            Dictionary<string, int> dayAnswers = Answers.MealDays[ItemIndexOf(stepIndex)].DayAnswers;
-            if (dayAnswers.TryGetValue(question.MissionCode, out int current) && current == optionIndex)
+            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
+            CheckInDayQuestion counted = CountedQuestion(stepIndex, question.Step.PromptKey);
+            if (counted != null && counted.LoggedUnits > 0)
             {
-                dayAnswers.Remove(question.MissionCode);
+                // Already "Yes" from the day's logs: only its counter and "Nothing to add" answer it
+                return;
+            }
+
+            bool unset = answer.DayAnswers.TryGetValue(question.MissionCode, out int current) && current == optionIndex;
+            SetSharedAnswer(stepIndex, question.Step.PromptKey, unset ? (int?)null : optionIndex);
+            if (counted != null)
+            {
+                if (!unset && optionIndex == counted.Step.DayQuestion.CountedOption)
+                {
+                    answer.Counters[counted.CountedFlag] = CheckInDayRules.ClampUnits(counted, 1);
+                }
+                else
+                {
+                    answer.Counters.Remove(counted.CountedFlag);
+                }
+            }
+            // Answers on later days may no longer be needed
+            CheckInDayRules.ClearHidden(Plan, Answers);
+            Changed();
+        }
+
+        /// <summary>Missions asking the same thing on a page are one question: they all get the answer (null = unset).</summary>
+        private void SetSharedAnswer(int stepIndex, string promptKey, int? optionIndex)
+        {
+            Dictionary<string, int> dayAnswers = Answers.MealDays[ItemIndexOf(stepIndex)].DayAnswers;
+            foreach (CheckInDayQuestion question in VisibleDayQuestions(stepIndex).Where(q => q.Step.PromptKey == promptKey))
+            {
+                if (optionIndex.HasValue)
+                {
+                    dayAnswers[question.MissionCode] = optionIndex.Value;
+                }
+                else
+                {
+                    dayAnswers.Remove(question.MissionCode);
+                }
+            }
+        }
+
+        private CheckInDayQuestion CountedQuestion(int stepIndex, string promptKey = null) =>
+            VisibleDayQuestions(stepIndex).FirstOrDefault(q => q.IsCounted && (promptKey == null || q.Step.PromptKey == promptKey));
+
+        /// <summary>Counter under a counted "Yes". With meals already logged it answers the question by itself.</summary>
+        private void SetCountedUnits(int stepIndex, CheckInDayQuestion question, int newUnits)
+        {
+            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
+            int yes = question.Step.DayQuestion.CountedOption.Value;
+            if (question.LoggedUnits == 0 && !(answer.DayAnswers.TryGetValue(question.MissionCode, out int option) && option == yes))
+            {
+                return;
+            }
+
+            int units = CheckInDayRules.ClampUnits(question, newUnits);
+            if (units > 0)
+            {
+                answer.Counters[question.CountedFlag] = units;
+                answer.NothingToAdd = answer.NothingToAdd && question.LoggedUnits == 0;
             }
             else
             {
-                dayAnswers[question.MissionCode] = optionIndex;
+                answer.Counters.Remove(question.CountedFlag);
             }
-            // Answers on later days may no longer be needed
+            if (question.LoggedUnits > 0)
+            {
+                SetSharedAnswer(stepIndex, question.Step.PromptKey, units > 0 ? yes : (int?)null);
+            }
             CheckInDayRules.ClearHidden(Plan, Answers);
             Changed();
         }
@@ -298,6 +358,13 @@ namespace eu.foodmission.platform
         /// <summary>Counter of a day: new meals told (over those already logged), up to the room left that day.</summary>
         public void SetCounterUnits(int stepIndex, string eventType, int newUnits)
         {
+            CheckInDayQuestion counted = CanEdit(stepIndex, CheckInStepKind.MealDay) ? CountedQuestion(stepIndex) : null;
+            if (counted != null && counted.CountedFlag == eventType)
+            {
+                SetCountedUnits(stepIndex, counted, newUnits);
+                return;
+            }
+
             CheckInCounter counter = CanEdit(stepIndex, CheckInStepKind.MealDay)
                 ? VisibleCounters(stepIndex).FirstOrDefault(c => c.EventType == eventType)
                 : null;
@@ -320,10 +387,13 @@ namespace eu.foodmission.platform
             Changed();
         }
 
+        /// <summary>"Nothing to add" is offered next to counters and to a counted question that starts from logged meals.</summary>
+        public bool CanAddNothing(int stepIndex) => VisibleCounters(stepIndex).Count > 0 || CountedQuestion(stepIndex)?.LoggedUnits > 0;
+
         /// <summary>"Nothing to add" next to the counters; again unsets it.</summary>
         public void ToggleNothingToAdd(int stepIndex)
         {
-            if (!CanEdit(stepIndex, CheckInStepKind.MealDay) || VisibleCounters(stepIndex).Count == 0)
+            if (!CanEdit(stepIndex, CheckInStepKind.MealDay) || !CanAddNothing(stepIndex))
             {
                 return;
             }
@@ -332,7 +402,17 @@ namespace eu.foodmission.platform
             answer.NothingToAdd = !answer.NothingToAdd;
             if (answer.NothingToAdd)
             {
-                answer.Counters.Clear();
+                foreach (CheckInCounter counter in VisibleCounters(stepIndex))
+                {
+                    answer.Counters.Remove(counter.EventType);
+                }
+            }
+            CheckInDayQuestion counted = CountedQuestion(stepIndex);
+            if (counted != null && counted.LoggedUnits > 0)
+            {
+                answer.Counters.Remove(counted.CountedFlag);
+                SetSharedAnswer(stepIndex, counted.Step.PromptKey, answer.NothingToAdd ? counted.Step.DayQuestion.CountedOption : null);
+                CheckInDayRules.ClearHidden(Plan, Answers);
             }
             Changed();
         }

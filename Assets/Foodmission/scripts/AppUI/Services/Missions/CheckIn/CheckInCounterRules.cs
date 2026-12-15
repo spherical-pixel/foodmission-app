@@ -10,11 +10,18 @@ namespace eu.foodmission.platform
         /// <summary>Most meals of one day that can carry the same flag, counting those already logged.</summary>
         public const int MaxPerDay = 6;
 
-        /// <summary>The counters shown on a day page.</summary>
-        public static IReadOnlyList<CheckInCounter> Visible(CheckInPlan plan, CheckInAnswers answers, int dayIndex) =>
-            plan == null || answers == null || dayIndex < 0 || dayIndex >= plan.MealDays.Count
-                ? Array.Empty<CheckInCounter>()
-                : plan.MealDays[dayIndex].Counters;
+        /// <summary>The counters shown on a day page: a flag counted by a question of the page has no row of its own.</summary>
+        public static IReadOnlyList<CheckInCounter> Visible(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            if (plan == null || answers == null || dayIndex < 0 || dayIndex >= plan.MealDays.Count)
+            {
+                return Array.Empty<CheckInCounter>();
+            }
+            string countedFlag = CheckInDayRules.CountedQuestion(plan, answers, dayIndex)?.CountedFlag;
+            return countedFlag == null
+                ? plan.MealDays[dayIndex].Counters
+                : plan.MealDays[dayIndex].Counters.Where(c => c.EventType != countedFlag).ToList();
+        }
 
         /// <summary>New meals told for a counter, never over the room left that day.</summary>
         public static int Units(CheckInCounter counter, CheckInMealDayAnswer answer) =>

@@ -52,8 +52,12 @@ namespace eu.foodmission.platform
         /// <summary>Option indexes that make the day count for the mission.</summary>
         public IReadOnlyList<int> CountingOptions { get; }
 
-        public DayQuestionSpec(DayCoverage coverage, bool hasLimit, bool allMeals, IReadOnlyList<int> countingOptions)
+        /// <summary>Option that opens a counter ("in how many meals?"); null for a plain question.</summary>
+        public int? CountedOption { get; }
+
+        public DayQuestionSpec(DayCoverage coverage, bool hasLimit, bool allMeals, IReadOnlyList<int> countingOptions, int? countedOption = null)
         {
+            CountedOption = countedOption;
             Coverage = coverage;
             HasLimit = hasLimit;
             AllMeals = allMeals;

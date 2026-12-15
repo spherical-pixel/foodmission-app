@@ -56,7 +56,7 @@ namespace eu.foodmission.platform
         private static readonly Dictionary<string, MissionInteraction> s_Entries = new(StringComparer.OrdinalIgnoreCase)
         {
             // A1 — Diet (advanced)
-            { "M.A1.1", Auto(MealChoice("MISSION_Q_MEAL_MEAT", 7, false, ClientEventTypes.MealMeatFree, ClientEventTypes.MealMeatConsumed)) },
+            { "M.A1.1", Auto(MeatCount(7, true)) },
             { "M.A1.2", Auto(Counters(10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)) },
             { "M.A1.3", Auto(Counters(5, ClientEventTypes.MealLegumeConsumed)) },
             { "M.A1.4", Auto(Counters(5, ClientEventTypes.MealAlternativeStaple)) },
@@ -111,8 +111,8 @@ namespace eu.foodmission.platform
             { "M.A6.5", Manual(Products(ClientEventTypes.NutritionPlantDiversityCount, 20, null, "genericFoodId")) },
             // B1 — Diet (beginner)
             { "M.B1.1", Auto(MealChoice("MISSION_Q_MEAL_MEAT", 7, true, ClientEventTypes.MealMeatFree, ClientEventTypes.MealMeatConsumed)) },
-            { "M.B1.2", Auto(MealChoice("MISSION_Q_MEAL_MEAT", 7, true, ClientEventTypes.MealMeatFree, ClientEventTypes.MealMeatConsumed)) },
-            { "M.B1.3", Auto(MealChoice("MISSION_Q_MEAL_MEAT", 7, false, ClientEventTypes.MealMeatFree, ClientEventTypes.MealMeatConsumed)) },
+            { "M.B1.2", Auto(MeatCount(7, false)) },
+            { "M.B1.3", Auto(MeatCount(7, true)) },
             { "M.B1.4", Auto(DaySwaps(2, ProteinSwaps)) },
             { "M.B1.5", Auto(DaySwaps(2, ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes)) },
             // B2 — Product choices (beginner)
@@ -300,6 +300,11 @@ namespace eu.foodmission.platform
         /// <summary>"Did you eat meat?": a logged day without meat counts, so only No counts.</summary>
         private static MissionReportStep MeatFreeDays(int targetDays) =>
             DayQuestion("MISSION_QDAY_MEAT", targetDays, new DayQuestionSpec(DayCoverage.LoggedDay, false, false, new[] { 1 }),
+                Yes(ClientEventTypes.MealMeatConsumed), No(ClientEventTypes.MealMeatFree));
+
+        /// <summary>"Did you eat meat?" and, on Yes, in how many meals. Any answer makes the day count as logged.</summary>
+        private static MissionReportStep MeatCount(int targetDays, bool hasLimit) =>
+            DayQuestion("MISSION_QDAY_MEAT", targetDays, new DayQuestionSpec(DayCoverage.LoggedDay, hasLimit, false, new[] { 0, 1 }, 0),
                 Yes(ClientEventTypes.MealMeatConsumed), No(ClientEventTypes.MealMeatFree));
 
         /// <summary>Every meal must carry the flag: Yes flags every meal log of that day, and the mission is never pruned.</summary>

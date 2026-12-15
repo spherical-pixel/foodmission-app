@@ -93,7 +93,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealQuestions_AreDeduplicated()
         {
-            var plan = CheckInPlanner.Plan(Inputs(M("M.A1.1", Now.Date), M("M.B1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(Inputs(M("M.B1.1", Now.Date), M("M.B1.3", Now.Date)));
 
             Assert.AreEqual(1, plan.MealDays.Single().Questions.Count(q => q.EventType == ClientEventTypes.MealMeatConsumed));
         }
@@ -117,9 +117,8 @@ namespace eu.foodmission.platform.Tests
             Assert.IsEmpty(CheckInPlanner.Plan(Inputs(PerMeal(Now.Date))).MealDays.Single().HintKeys);
         }
 
-        [TestCase("M.A1.1")]
-        [TestCase("M.B1.3")]
-        public void MeatCountingMissions_AskMeatFreeAndMeat(string code)
+        [TestCase("M.B1.1")]
+        public void MealByMealMeat_AsksMeatFreeAndMeat(string code)
         {
             // Only "had meat?" left users unsure what an unchecked meal meant
             var day = CheckInPlanner.Plan(Inputs(M(code, Now.Date))).MealDays.Single();
@@ -437,7 +436,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Plan_MeatDayQuestion_DerivedWhenMealBlockAsksMeat()
         {
-            var plan = CheckInPlanner.Plan(Inputs(MP("M.I1.3", 0f), MP("M.B1.3", 0f)));
+            var plan = CheckInPlanner.Plan(Inputs(MP("M.I1.3", 0f), MP("M.B1.1", 0f)));
 
             var meatQuestions = plan.MealDays.SelectMany(d => d.DayQuestions).Where(q => q.MissionCode == "M.I1.3").ToList();
             Assert.IsNotEmpty(meatQuestions);
@@ -619,7 +618,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void SwapMission_WithPerMealMission_StaysInMealBlock()
         {
-            var plan = CheckInPlanner.Plan(Inputs(M("M.B1.3", Now.Date), M("M.B1.5", Now.Date)));
+            var plan = CheckInPlanner.Plan(Inputs(M("M.B1.1", Now.Date), M("M.B1.5", Now.Date)));
 
             Assert.IsTrue(plan.MealDays.All(d => d.SwapQuestion == null));
             CollectionAssert.IsSupersetOf(plan.MealDays.Single().Questions.Select(q => q.EventType).ToArray(),
@@ -629,8 +628,8 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void SwapMission_WithResolvedPerMealMissions_IsAskedPerDay()
         {
-            // B1.3 started 8 days ago: past its deadline, so nothing is asked per meal any more
-            var plan = CheckInPlanner.Plan(Inputs(M("M.B1.3", Now.Date.AddDays(-8)), M("M.B1.5", Now.Date)));
+            // B1.1 started 8 days ago: past its deadline, so nothing is asked per meal any more
+            var plan = CheckInPlanner.Plan(Inputs(M("M.B1.1", Now.Date.AddDays(-8)), M("M.B1.5", Now.Date)));
 
             Assert.IsNotNull(SwapsOn(plan, Now.Date));
             Assert.IsTrue(plan.MealDays.All(d => d.Questions.Count == 0));
@@ -640,7 +639,7 @@ namespace eu.foodmission.platform.Tests
         public void SwapMission_WithPerMealMissionOutsideTheCheckIn_StaysInMealBlock()
         {
             var inputs = Inputs(M("M.B1.5", Now.Date));
-            inputs.QuestMissions.Add(M("M.B1.3", Now.Date));
+            inputs.QuestMissions.Add(M("M.B1.1", Now.Date));
 
             var plan = CheckInPlanner.Plan(inputs);
 
