@@ -5255,6 +5255,42 @@ MonoBehaviour:
     m_Key: QUICK_MEAL_LOG_FEATURES_HINT
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Key: MISSION_QDAY_COUNTERS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Key: MISSION_QDAY_MEAT_COUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Key: MISSION_QDAY_FIBRE_BREAKFAST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Key: MISSION_QDAY_FIBRE_MAIN_MEALS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Key: MISSION_QDAY_NOTHING_TO_ADD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Key: MISSION_HINT_FULL_PLATE_SAVED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Key: MISSION_CHECKIN_CATCH_UP_Q
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123790
+    m_Key: MISSION_CHECKIN_CATCH_UP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Key: MISSION_CHECKIN_CHANGE_ANSWERS
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

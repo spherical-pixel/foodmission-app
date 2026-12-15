@@ -2654,7 +2654,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Fleischlos / vegetarisch
+    m_Localized: Ohne Fleisch und Fisch (vegetarisch)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2666,7 +2666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Eine Portion H\xFClsenfr\xFCchte"
+    m_Localized: "H\xFClsenfr\xFCchte gegessen"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2686,7 +2686,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: Fleischportion bewusst bemessen
+    m_Localized: Portion Fleisch oder Fisch
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3548,11 +3548,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Weniger genommen und den Rest aufgehoben
+    m_Localized: Eine kleinere Portion genommen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Es waren Reste
+    m_Localized: Reste aufgehoben oder gegessen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4337,9 +4337,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: Beginne jede Mahlzeit mit einer kleineren Portion und nimm nur nach,
-      wenn du noch Hunger hast. Hake es ab, wenn du so Lebensmittel vor dem Wegwerfen
-      gerettet hast.
+    m_Localized: Beginne mit einer kleineren Portion und nimm nur nach, wenn du noch
+      Hunger hast.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4401,12 +4400,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: 'Bevor wir loslegen: Wie viele deiner Mahlzeiten hatten letzte Woche
-      Fleisch?'
+      Fleisch oder Fisch?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gl\xFCckwunsch! Du hast letzte Woche kein Fleisch gegessen. Dein
-      Ziel ist jetzt, das auch die n\xE4chsten 7 Tage durchzuhalten."
+    m_Localized: "Gl\xFCckwunsch! Du hast letzte Woche weder Fleisch noch Fisch gegessen.
+      Dein Ziel ist jetzt, das auch die n\xE4chsten 7 Tage durchzuhalten."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5260,7 +5259,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Hast du Fleisch gegessen?
+    m_Localized: Hast du Fleisch oder Fisch gegessen?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5674,6 +5673,47 @@ MonoBehaviour:
     m_Localized: "Hake alles an, was passt. Es z\xE4hlt f\xFCr deine Missionen."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: Bei wie vielen Mahlzeiten war das so?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: Bei wie vielen Mahlzeiten hattest du Fleisch oder Fisch?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "War bei deinem Fr\xFChst\xFCck ein ballaststoffreiches Lebensmittel
+      dabei?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: War bei allen deinen Hauptmahlzeiten ein ballaststoffreiches Lebensmittel
+      dabei?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Nichts hinzuzuf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Z\xE4hl es, wenn du Reste f\xFCr eine andere Mahlzeit aufhebst
+      und wenn du sie isst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Von {} Tag hast du mir noch nichts erz\xE4hlt.|Von {}
+      Tagen hast du mir noch nichts erz\xE4hlt.} Wollen wir das nachholen?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 71273129698123790
+    m_Localized: Nachholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "Meine Antworten \xE4ndern"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5714,3 +5754,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

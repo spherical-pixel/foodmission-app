@@ -2683,7 +2683,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: "Potrawy bezmi\u0119sne / wegetaria\u0144skie"
+    m_Localized: "Bez mi\u0119sa i ryb (wegetaria\u0144skie)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2695,7 +2695,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Ilo\u015B\u0107 spo\u017Cywanych ro\u015Blin str\u0105czkowych"
+    m_Localized: "Posi\u0142ek z ro\u015Blinami str\u0105czkowymi"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2717,7 +2717,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Zliczona porcja mi\u0119sa"
+    m_Localized: "Porcja mi\u0119sa lub ryby"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3598,11 +3598,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: "Na\u0142o\u017Cy\u0142em mniej i zachowa\u0142em reszt\u0119"
+    m_Localized: Mniejsza porcja na talerzu
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: "To by\u0142y resztki"
+    m_Localized: Resztki zachowane lub zjedzone
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4374,7 +4374,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203622
-    m_Localized: "Licz tylko to, o czym {global.PET_NAME} jeszcze nie wie."
+    m_Localized: Licz tylko to, o czym {global.PET_NAME} jeszcze nie wie.
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411
@@ -4395,9 +4395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Zaczynaj ka\u017Cdy posi\u0142ek od mniejszej porcji i dok\u0142adaj
-      tylko wtedy, gdy potrzebujesz. Zaznacz to, gdy w ten spos\xF3b unikn\u0105\u0142e\u015B
-      wyrzucania jedzenia."
+    m_Localized: "Zacznij od mniejszej porcji i dok\u0142adaj tylko wtedy, gdy potrzebujesz."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4459,12 +4457,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Zanim zaczniemy: ile twoich posi\u0142k\xF3w w zesz\u0142ym tygodniu
-      zawiera\u0142o mi\u0119so?"
+      zawiera\u0142o mi\u0119so lub ryb\u0119?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gratulacje! W zesz\u0142ym tygodniu nie jad\u0142e\u015B mi\u0119sa.
-      Twoim celem jest teraz utrzyma\u0107 to przez kolejne 7 dni."
+    m_Localized: "Gratulacje! W zesz\u0142ym tygodniu nie jad\u0142e\u015B mi\u0119sa
+      ani ryb. Twoim celem jest teraz utrzyma\u0107 to przez kolejne 7 dni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5346,7 +5344,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "Czy w Twoich posi\u0142kach by\u0142o mi\u0119so?"
+    m_Localized: "Czy w Twoich posi\u0142kach by\u0142o mi\u0119so lub ryba?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5775,6 +5773,48 @@ MonoBehaviour:
     m_Localized: "Zaznacz wszystko, co pasuje. To liczy si\u0119 do Twoich misji."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "W ilu posi\u0142kach tak by\u0142o?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "W ilu posi\u0142kach by\u0142o mi\u0119so lub ryba?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "Czy w Twoim \u015Bniadaniu by\u0142 produkt bogaty w b\u0142onnik?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "Czy we wszystkich Twoich g\u0142\xF3wnych posi\u0142kach by\u0142
+      produkt bogaty w b\u0142onnik?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nic do dodania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Policz to, gdy zachowujesz resztki na inny posi\u0142ek i gdy je
+      zjadasz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Zosta\u0142 {} dzie\u0144, o kt\xF3rym jeszcze nic nie
+      wiem.|Zosta\u0142y {} dni, o kt\xF3rych jeszcze nic nie wiem.|Zosta\u0142o
+      {} dni, o kt\xF3rych jeszcze nic nie wiem.|Zosta\u0142o {} dnia, o kt\xF3rych
+      jeszcze nic nie wiem.} Uzupe\u0142nimy to?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 71273129698123790
+    m_Localized: "Uzupe\u0142nij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "Zmie\u0144 moje odpowiedzi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5815,3 +5855,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

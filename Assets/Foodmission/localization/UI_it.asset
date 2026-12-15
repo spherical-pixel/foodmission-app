@@ -2664,7 +2664,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Cibi senza carne / vegetariani
+    m_Localized: "Senza carne n\xE9 pesce (vegetariano)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2676,7 +2676,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Quantit\xE0 di legumi consumata"
+    m_Localized: Ho mangiato legumi
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2696,7 +2696,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Quantit\xE0 di carne conteggiata"
+    m_Localized: Porzione di carne o pesce
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3557,11 +3557,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Mi sono servito di meno e ho conservato il resto
+    m_Localized: "Mi sono servito una porzione pi\xF9 piccola"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Erano avanzi
+    m_Localized: Ho conservato o mangiato avanzi
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4342,8 +4342,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Inizia ogni pasto con una porzione pi\xF9 piccola e aggiungine
-      solo se ne hai bisogno. Segnalalo quando  hai evitato di sprecare cibo."
+    m_Localized: "Inizia con una porzione pi\xF9 piccola e aggiungine solo se ne
+      hai bisogno."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4404,12 +4404,13 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: 'Prima di iniziare: quanti dei tuoi pasti della settimana scorsa
-      contenevano carne?'
+      contenevano carne o pesce?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Congratulazioni! La settimana scorsa non hai mangiato carne. Ora
-      il tuo obiettivo \xE8 continuare cos\xEC per i prossimi 7 giorni."
+    m_Localized: "Congratulazioni! La settimana scorsa non hai mangiato n\xE9 carne
+      n\xE9 pesce. Ora il tuo obiettivo \xE8 continuare cos\xEC per i prossimi 7
+      giorni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5253,7 +5254,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Hai mangiato carne?
+    m_Localized: Hai mangiato carne o pesce?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5666,6 +5667,45 @@ MonoBehaviour:
     m_Localized: "Spunta tutto ci\xF2 che corrisponde. Conta per le tue missioni."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "In quanti pasti \xE8 successo?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: In quanti pasti hai mangiato carne o pesce?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: La tua colazione conteneva un alimento ricco di fibre?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: Tutti i tuoi pasti principali contenevano un alimento ricco di fibre?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Niente da aggiungere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: Contalo quando conservi gli avanzi per un altro pasto e quando li
+      mangi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:C'\xE8 {} giorno di cui non mi hai ancora parlato.|Ci
+      sono {} giorni di cui non mi hai ancora parlato.} Completiamo?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 71273129698123790
+    m_Localized: Recupera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Modifica le mie risposte
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5706,3 +5746,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

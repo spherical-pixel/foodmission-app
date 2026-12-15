@@ -2665,7 +2665,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Meat-free / vegetarian food
+    m_Localized: No meat or fish (vegetarian)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2677,7 +2677,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: Portion of legumes consumed
+    m_Localized: Ate legumes
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2697,7 +2697,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: Portion of meat counted
+    m_Localized: Portion of meat or fish
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3551,11 +3551,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Served myself less and saved the rest
+    m_Localized: Served myself a smaller portion
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: It was leftovers
+    m_Localized: Saved or ate leftovers
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4334,8 +4334,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: Start each meal with a smaller serving and only add more if you
-      need it. Tick it when this saved food from going to waste.
+    m_Localized: Start with a smaller serving and only add more if you need it.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4393,12 +4392,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203641
-    m_Localized: 'Before we start: how many of your meals last week had meat?'
+    m_Localized: 'Before we start: how many of your meals last week had meat or fish?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: Congratulations! You didn't eat meat last week. Your goal now is
-      to keep it that way for the next 7 days.
+    m_Localized: Congratulations! You didn't eat meat or fish last week. Your goal
+      now is to keep it that way for the next 7 days.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5232,7 +5231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Did you eat any meat?
+    m_Localized: Did you eat any meat or fish?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5634,6 +5633,45 @@ MonoBehaviour:
     m_Localized: Tick all that fit. They count towards your missions.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: In how many meals did this happen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: In how many meals did you have meat or fish?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: Did your breakfast include a fibre-rich food?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: Did all your main meals include a fibre-rich food?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nothing to add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: Count it when you save leftovers for another meal, and when you
+      eat them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: '{0:plural:There is {} day you haven''t told me about.|There are
+      {} days you haven''t told me about.} Shall we fill in the gaps?'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 71273129698123790
+    m_Localized: Catch up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Change my answers
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5674,3 +5712,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

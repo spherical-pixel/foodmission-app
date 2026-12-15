@@ -2657,7 +2657,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Brezmesna/vegetarijanska hrana
+    m_Localized: Brez mesa in rib (vegetarijansko)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2669,7 +2669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Zau\u017Eita porcija stro\u010Dnic"
+    m_Localized: "Obrok s stro\u010Dnicami"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2690,7 +2690,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Zau\u017Eita porcija mesa"
+    m_Localized: Porcija mesa ali ribe
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3561,11 +3561,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Postregel/postregla sem si manj in preostanek shranil/-a
+    m_Localized: "Manj\u0161a porcija na kro\u017Eniku"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Bili so ostanki hrane
+    m_Localized: Ostanki shranjeni ali pojedeni
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4350,9 +4350,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Vsak obrok za\u010Dni z manj\u0161o porcijo in dodaj ve\u010D le,
-      \u010De to potrebuje\u0161. Ozna\u010Di, ko je to prepre\u010Dilo, da bi hrana
-      postala zavr\u017Eena."
+    m_Localized: "Za\u010Dni z manj\u0161o porcijo in dodaj ve\u010D le, \u010De
+      to potrebuje\u0161."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4414,12 +4413,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Preden za\u010Dneva: koliko tvojih obrokov prej\u0161nji teden
-      je vsebovalo meso?"
+      je vsebovalo meso ali ribe?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "\u010Cestitke! Prej\u0161nji teden nisi jedel/-la mesa. Tvoj cilj
-      zdaj je, da tako ostane naslednjih 7 dni."
+    m_Localized: "\u010Cestitke! Prej\u0161nji teden nisi jedel/-la mesa ali rib.
+      Tvoj cilj zdaj je, da tako ostane naslednjih 7 dni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5268,7 +5267,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Si jedel meso?
+    m_Localized: Si jedel/-la meso ali ribe?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5682,6 +5681,46 @@ MonoBehaviour:
     m_Localized: "Ozna\u010Di vse, kar ustreza. \u0160teje za tvoje misije."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: Pri koliko obrokih se je to zgodilo?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "Pri koliko obrokih je bilo na kro\u017Eniku meso ali riba?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "Je tvoj zajtrk vseboval \u017Eivilo, bogato z vlakninami?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "So vsi tvoji glavni obroki vsebovali \u017Eivilo, bogato z vlakninami?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nimam kaj dodati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Upo\u0161tevaj, ko ostanke shrani\u0161 za drug obrok in ko jih
+      poje\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Manjka \u0161e {} dan. Ga dopolniva?|Manjkata \u0161e
+      {} dneva. Ju dopolniva?|Manjkajo \u0161e {} dnevi. Jih dopolniva?|Manjka \u0161e
+      {} dni. Jih dopolniva?}"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 71273129698123790
+    m_Localized: Dopolni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Spremeni moje odgovore
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5722,3 +5761,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

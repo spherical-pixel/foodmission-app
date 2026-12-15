@@ -2654,7 +2654,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: "Kj\xF8ttfri/vegetarisk mat"
+    m_Localized: "Uten kj\xF8tt og fisk (vegetarisk)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2666,7 +2666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: Spist en porsjon med belgfrukter
+    m_Localized: Spiste belgfrukter
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2686,7 +2686,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Porsjon kj\xF8tt registrert"
+    m_Localized: "Porsjon kj\xF8tt eller fisk"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3549,11 +3549,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Forsynte meg med mindre og sparte resten
+    m_Localized: Forsynte meg med en mindre porsjon
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Det ble rester
+    m_Localized: "Tok vare p\xE5 eller spiste rester"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4336,8 +4336,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Start hvert m\xE5ltid med en mindre porsjon, og forsyn deg bare
-      med mer hvis du trenger det. Kryss av n\xE5r dette hindret matsvinn."
+    m_Localized: Start med en mindre porsjon, og forsyn deg bare med mer hvis du
+      trenger det.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4398,12 +4398,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "F\xF8r vi begynner: Hvor mange av m\xE5ltidene dine forrige uke
-      inneholdt kj\xF8tt?"
+      inneholdt kj\xF8tt eller fisk?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gratulerer! Du spiste ikke kj\xF8tt forrige uke. M\xE5let ditt
-      n\xE5 er \xE5 fortsette slik de neste 7 dagene."
+    m_Localized: "Gratulerer! Du spiste verken kj\xF8tt eller fisk forrige uke. M\xE5let
+      ditt n\xE5 er \xE5 fortsette slik de neste 7 dagene."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5249,7 +5249,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "Spiste du kj\xF8tt?"
+    m_Localized: "Spiste du kj\xF8tt eller fisk?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5664,6 +5664,45 @@ MonoBehaviour:
     m_Localized: Kryss av for alt som passer. Det teller for oppdragene dine.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "I hvor mange m\xE5ltider skjedde dette?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "I hvor mange m\xE5ltider spiste du kj\xF8tt eller fisk?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: Inneholdt frokosten din en fiberrik matvare?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "Inneholdt alle hovedm\xE5ltidene dine en fiberrik matvare?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Ingenting \xE5 legge til"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Tell det n\xE5r du tar vare p\xE5 rester til et annet m\xE5ltid,
+      og n\xE5r du spiser dem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: '{0:plural:Det er {} dag du ikke har fortalt meg om.|Det er {} dager
+      du ikke har fortalt meg om.} Skal vi fylle inn resten?'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 71273129698123790
+    m_Localized: Ta igjen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Endre svarene mine
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5704,3 +5743,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

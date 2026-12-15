@@ -2674,7 +2674,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Geen vlees/vegetarisch
+    m_Localized: Geen vlees of vis (vegetarisch)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2686,7 +2686,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: Portie peulvruchten gegeten
+    m_Localized: Peulvruchten gegeten
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2706,7 +2706,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: Porties vlees geteld
+    m_Localized: Portie vlees of vis
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3573,11 +3573,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Minder opgeschept en de rest bewaard
+    m_Localized: Een kleinere portie opgeschept
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Het waren kliekjes
+    m_Localized: Restjes bewaard of gegeten
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4363,9 +4363,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: Begin elke maaltijd met een kleinere portie en voeg alleen meer
-      toe als je niet genoeg hebt. Vink dit aan als je zo voedselverspilling hebt
-      voorkomen.
+    m_Localized: Begin met een kleinere portie en schep alleen bij als je meer nodig
+      hebt.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4426,12 +4425,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: 'Voordat we beginnen: hoeveel van je maaltijden vorige week bevatten
-      vlees?'
+      vlees of vis?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: Gefeliciteerd! Je hebt de afgelopen week geen vlees gegeten. Je
-      doel is om dat de komende 7 dagen vol te houden.
+    m_Localized: Gefeliciteerd! Je hebt de afgelopen week geen vlees of vis gegeten.
+      Je doel is om dat de komende 7 dagen vol te houden.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5278,7 +5277,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Heb je vlees gegeten?
+    m_Localized: Heb je vlees of vis gegeten?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5696,6 +5695,45 @@ MonoBehaviour:
     m_Localized: Vink alles aan wat past. Het telt mee voor je missies.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: Bij hoeveel maaltijden gebeurde dit?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: Bij hoeveel maaltijden at je vlees of vis?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: Zat er een vezelrijk product in je ontbijt?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: Zat er in al je hoofdmaaltijden een vezelrijk product?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Niets toe te voegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: Tel het mee als je restjes bewaart voor een andere maaltijd, en
+      als je ze opeet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: '{0:plural:Er is nog {} dag waarover je me niets hebt verteld.|Er
+      zijn nog {} dagen waarover je me niets hebt verteld.} Zullen we die invullen?'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690405
+  - m_Id: 71273129698123790
+    m_Localized: Bijwerken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Mijn antwoorden wijzigen
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5736,3 +5774,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

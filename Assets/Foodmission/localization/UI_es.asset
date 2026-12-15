@@ -2659,7 +2659,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Comida sin carne / vegetariana
+    m_Localized: Sin carne ni pescado (vegetariana)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2671,7 +2671,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Raci\xF3n de legumbres consumida"
+    m_Localized: "Com\xED legumbres"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2691,7 +2691,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Raci\xF3n de carne contabilizada"
+    m_Localized: "Raci\xF3n de carne o pescado"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -3555,11 +3555,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: "Me serv\xED menos y guard\xE9 el resto"
+    m_Localized: "Me serv\xED una raci\xF3n m\xE1s peque\xF1a"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Eran sobras
+    m_Localized: "Guard\xE9 o com\xED sobras"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -4340,8 +4340,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Empieza cada comida con una raci\xF3n peque\xF1a y repite solo
-      si te hace falta. M\xE1rcalo cuando as\xED hayas evitado tirar comida."
+    m_Localized: "Empieza con una raci\xF3n m\xE1s peque\xF1a y s\xEDrvete m\xE1s
+      solo si lo necesitas."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4402,12 +4402,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Antes de empezar: \xBFcu\xE1ntas de tus comidas de la semana pasada
-      llevaban carne?"
+      llevaban carne o pescado?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "\xA1Enhorabuena! La semana pasada no comiste carne. Ahora tu objetivo
-      es seguir as\xED los pr\xF3ximos 7 d\xEDas."
+    m_Localized: "\xA1Enhorabuena! La semana pasada no comiste carne ni pescado.
+      Ahora tu objetivo es seguir as\xED los pr\xF3ximos 7 d\xEDas."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5254,7 +5254,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "\xBFComiste carne?"
+    m_Localized: "\xBFComiste carne o pescado?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5668,6 +5668,46 @@ MonoBehaviour:
     m_Localized: Marca todos los que encajen. Cuentan para tus misiones.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "\xBFEn cu\xE1ntas comidas pas\xF3 esto?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "\xBFEn cu\xE1ntas comidas hubo carne o pescado?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "\xBFTu desayuno incluy\xF3 alg\xFAn alimento rico en fibra?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "\xBFTodas tus comidas principales incluyeron alg\xFAn alimento
+      rico en fibra?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Nada que a\xF1adir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Cu\xE9ntalo cuando guardes sobras para otra comida y cuando te
+      las comas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Te falta {} d\xEDa por contarme.|Te faltan {} d\xEDas
+      por contarme.} \xBFLo completamos?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 71273129698123790
+    m_Localized: "Ponerme al d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Cambiar mis respuestas
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5708,3 +5748,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789
