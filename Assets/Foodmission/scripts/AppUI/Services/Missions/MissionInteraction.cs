@@ -25,7 +25,9 @@ namespace eu.foodmission.platform
         ProductChecklist,
         DayChecklist,
         DayQuestion,
-        DaySwaps
+        DaySwaps,
+        /// <summary>"In how many meals did this happen?": one counter per flag and day (options = flags).</summary>
+        DayCounter
     }
 
     /// <summary>When a day is decided for a <see cref="MissionStepType.DayQuestion"/>.</summary>

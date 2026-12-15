@@ -57,10 +57,10 @@ namespace eu.foodmission.platform
         {
             // A1 — Diet (advanced)
             { "M.A1.1", Auto(MealChoice("MISSION_Q_MEAL_MEAT", 7, false, ClientEventTypes.MealMeatFree, ClientEventTypes.MealMeatConsumed)) },
-            { "M.A1.2", Auto(MealChoice("MISSION_Q_MEAL_PROTEIN", 10, false, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)) },
-            { "M.A1.3", Auto(Meals(ClientEventTypes.MealLegumeConsumed, 5)) },
-            { "M.A1.4", Auto(Meals(ClientEventTypes.MealAlternativeStaple, 5)) },
-            { "M.A1.5", Auto(Meals(ClientEventTypes.MealSustainablePlate, 10)) },
+            { "M.A1.2", Auto(Counters(10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)) },
+            { "M.A1.3", Auto(Counters(5, ClientEventTypes.MealLegumeConsumed)) },
+            { "M.A1.4", Auto(Counters(5, ClientEventTypes.MealAlternativeStaple)) },
+            { "M.A1.5", Auto(Counters(10, ClientEventTypes.MealSustainablePlate)) },
             // A2 — Product choices (advanced)
             { "M.A2.1", Manual(ProductFacts("MISSION_Q_ORIGIN_PLUS_ONE", Meal, 3, 2,
                 new[] { ClientEventTypes.ShoppingOriginChecked, ClientEventTypes.ShoppingCertificationChosen,
@@ -69,7 +69,7 @@ namespace eu.foodmission.platform
             { "M.A2.2", Manual(ProductValues("MISSION_Q_DOUBLE_LABEL", 1, ClientEventTypes.ShoppingDoubleLabelChosen, "labels",
                 "MISSION_OPT_LABEL_", 2, SustainabilityLabels)) },
             { "M.A2.3", Manual(Products(ClientEventTypes.ShoppingMulticriteriaPurchase, 3)) },
-            { "M.A2.4", Auto(Meals(ClientEventTypes.MealSeasonalProduce, 4)) },
+            { "M.A2.4", Auto(Counters(4, ClientEventTypes.MealSeasonalProduce)) },
             { "M.A2.5", Manual(ProductFacts("MISSION_Q_THREE_ASPECTS", Purchase, 4, 3,
                 new[] { ClientEventTypes.ShoppingOriginChecked, ClientEventTypes.ProcessingProductionMethodChecked,
                     ClientEventTypes.ShoppingCertificationChosen, ClientEventTypes.ShoppingSeasonalChosen })) },
@@ -95,9 +95,9 @@ namespace eu.foodmission.platform
             { "M.A4.4", Manual(Products(ClientEventTypes.PackagingSmartObserved, 2)) },
             { "M.A4.5", Manual(Products(ClientEventTypes.ShoppingPackagingInfoChecked, 5)) },
             // A5 — Food waste (advanced)
-            { "M.A5.1", Auto(Meals(ClientEventTypes.FoodWasteHalfPlateSaved, 7)) },
-            { "M.A5.2", Auto(Meals(ClientEventTypes.FoodWasteFullPlateSaved, 7)) },
-            { "M.A5.3", Auto(Meals(ClientEventTypes.FoodWasteExpiredConsumed, 4)) },
+            { "M.A5.1", Auto(Counters(7, ClientEventTypes.FoodWasteHalfPlateSaved)) },
+            { "M.A5.2", Auto(Counters(7, ClientEventTypes.FoodWasteFullPlateSaved)) },
+            { "M.A5.3", Auto(Counters(4, ClientEventTypes.FoodWasteExpiredConsumed)) },
             { "M.A5.4", Manual(Days(ClientEventTypes.FoodWasteFifoOrganized, 3)) },
             { "M.A5.5", Manual(Confirm(ClientEventTypes.FoodWasteMealPlanned, "MISSION_Q_M_A5_5_WEEK_PLANNED"), Confirm(ClientEventTypes.FoodWasteFridgePantryChecked)) },
             // A6 — Nutrition (advanced)
@@ -117,9 +117,9 @@ namespace eu.foodmission.platform
             { "M.B1.5", Auto(DaySwaps(2, ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes)) },
             // B2 — Product choices (beginner)
             { "M.B2.1", Manual(Products(ClientEventTypes.ShoppingOriginChecked, 5)) },
-            { "M.B2.2", Auto(Meals(ClientEventTypes.MealSeasonalProduce, 5)) },
+            { "M.B2.2", Auto(Counters(5, ClientEventTypes.MealSeasonalProduce)) },
             { "M.B2.3", Manual(Times(ClientEventTypes.ShoppingCertificationChosen, 3)) },
-            { "M.B2.4", Auto(Meals(ClientEventTypes.MealLocalProduce, 3)) },
+            { "M.B2.4", Auto(Counters(3, ClientEventTypes.MealLocalProduce)) },
             { "M.B2.5", Manual(Products(ClientEventTypes.ShoppingPackagingInfoChecked, 5, promptKey: "MISSION_Q_M_B2_5_SUSTAINABILITY_INFO")) },
             // B3 — Processing (beginner)
             { "M.B3.1", Manual(Products(ClientEventTypes.ProcessingProductionMethodChecked, 5)) },
@@ -135,9 +135,9 @@ namespace eu.foodmission.platform
             { "M.B4.5", Manual(ProductChoice("MISSION_Q_PACKAGING_CHECKS", 10,
                 ClientEventTypes.PackagingMaterialObserved, ClientEventTypes.PackagingRecyclingLabelRead, ClientEventTypes.PackagingReusableSpotChosen)) },
             // B5 — Food waste (beginner)
-            { "M.B5.1", Auto(Meals(ClientEventTypes.FoodWasteHalfPlateSaved, 5)) },
-            { "M.B5.2", Auto(Meals(ClientEventTypes.FoodWasteFullPlateSaved, 3)) },
-            { "M.B5.3", Auto(Meals(ClientEventTypes.FoodWasteExpiredConsumed, 1)) },
+            { "M.B5.1", Auto(Counters(5, ClientEventTypes.FoodWasteHalfPlateSaved)) },
+            { "M.B5.2", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
+            { "M.B5.3", Auto(Counters(1, ClientEventTypes.FoodWasteExpiredConsumed)) },
             { "M.B5.4", Manual(Products(ClientEventTypes.FoodWasteStorageInstructionsRead, 5)) },
             { "M.B5.5", Auto(FlagDays("MISSION_QDAY_FOOD_SAVED", 4,
                 ClientEventTypes.FoodWasteHalfPlateSaved, ClientEventTypes.FoodWasteFullPlateSaved, ClientEventTypes.FoodWasteExpiredConsumed)) },
@@ -154,12 +154,12 @@ namespace eu.foodmission.platform
                 new[] { ClientEventTypes.SwapBeefToLegumes },
                 new[] { ClientEventTypes.SwapPorkToLegumes, ClientEventTypes.SwapChickenToLegumes })) },
             { "M.I1.3", Auto(MeatFreeDays(2)) },
-            { "M.I1.4", Auto(Meals(ClientEventTypes.MealLegumeConsumed, 4)) },
+            { "M.I1.4", Auto(Counters(4, ClientEventTypes.MealLegumeConsumed)) },
             { "M.I1.5", Manual(ProteinSourceChoice()) },
             // I2 — Product choices (intermediate)
-            { "M.I2.1", Auto(Meals(ClientEventTypes.MealLocalProduce, 3)) },
-            { "M.I2.2", Auto(Meals(ClientEventTypes.MealSeasonalProduce, 8)) },
-            { "M.I2.3", Auto(Meals(ClientEventTypes.MealCertifiedProduct, 3)) },
+            { "M.I2.1", Auto(Counters(3, ClientEventTypes.MealLocalProduce)) },
+            { "M.I2.2", Auto(Counters(8, ClientEventTypes.MealSeasonalProduce)) },
+            { "M.I2.3", Auto(Counters(3, ClientEventTypes.MealCertifiedProduct)) },
             { "M.I2.4", Manual(ProductFacts("MISSION_Q_TWO_FACTS", null, 5, 2,
                 new[] { ClientEventTypes.ShoppingOriginChecked, ClientEventTypes.ShoppingCertificationChosen,
                     ClientEventTypes.ShoppingSeasonalChosen, ClientEventTypes.ShoppingLocalChosen })) },
@@ -181,17 +181,17 @@ namespace eu.foodmission.platform
                 ClientEventTypes.PackagingReusableSpotChosen, ClientEventTypes.PackagingRecyclabilityEvaluated)) },
             // I5 — Food waste (intermediate)
             { "M.I5.1", Manual(Confirm(ClientEventTypes.FoodWasteMealPlanned)) },
-            { "M.I5.2", Auto(Meals(ClientEventTypes.FoodWasteFullPlateSaved, 3)) },
+            { "M.I5.2", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
             { "M.I5.3", Auto(
                 Confirm(ClientEventTypes.FoodWasteFridgePantryChecked),
-                MealChoice("MISSION_Q_FOOD_RESCUE", 3, false, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)) },
-            { "M.I5.4", Auto(Meals(ClientEventTypes.FoodWasteHalfPlateSaved, 3)) },
-            { "M.I5.5", Auto(Meals(ClientEventTypes.FoodWasteFullPlateSaved, 3)) },
+                Counters(3, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)) },
+            { "M.I5.4", Auto(Counters(3, ClientEventTypes.FoodWasteHalfPlateSaved)) },
+            { "M.I5.5", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
             // I6 — Nutrition (intermediate)
             { "M.I6.1", Auto(DaySwaps(2, ClientEventTypes.SwapProcessedMeatToLegumes)) },
             { "M.I6.2", Auto(Meals(ClientEventTypes.NutritionHighFibreMeal, 21, CheckInMealTypes.Main)) },
             { "M.I6.3", Auto(AllMealsDays("MISSION_QDAY_NO_SALT", ClientEventTypes.NutritionSaltFreeTable)) },
-            { "M.I6.4", Auto(Meals(ClientEventTypes.NutritionHealthyFatChosen, 5)) },
+            { "M.I6.4", Auto(Counters(5, ClientEventTypes.NutritionHealthyFatChosen)) },
             { "M.I6.5", Manual(ProteinSourceChoice()) },
         };
 
@@ -260,6 +260,11 @@ namespace eu.foodmission.platform
         /// <summary>Main meals (breakfast, lunch, dinner) whose flags are chosen per meal; flags of one meal share its meal log.</summary>
         private static MissionReportStep MainMealChoice(string promptKey, int max, params string[] flags) =>
             new MissionReportStep(MissionStepType.MealReport, promptKey, null, null, NoMetadata, flags.Select(Option).ToArray(), max, false, CheckInMealTypes.Main);
+
+        /// <summary>Meals of a day with each flag, counted per day: N counted meals are N OTHER meal logs.</summary>
+        private static MissionReportStep Counters(int target, params string[] flags) =>
+            new MissionReportStep(MissionStepType.DayCounter, "MISSION_QDAY_COUNTERS", null, null, NoMetadata,
+                flags.Select(f => new MissionStepOption(MealFlagLabels.KeyFor(f), f, NoMetadata)).ToArray(), target, false, null);
 
         // ── Swaps asked per day (OTHER meal logs; per meal next to meal missions, see MissionSwaps) ──
 

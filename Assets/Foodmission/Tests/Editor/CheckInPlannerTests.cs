@@ -14,6 +14,12 @@ namespace eu.foodmission.platform.Tests
         internal static CheckInMission M(string code, DateTime? start = null) =>
             new CheckInMission(code, "T " + code, MissionInteractionCatalog.Get(code), start);
 
+        /// <summary>A mission asked meal by meal with one flag (the real ones, B1.1 and A6.4, ask several).</summary>
+        internal static CheckInMission PerMeal(DateTime? start = null, string flag = ClientEventTypes.MealLegumeConsumed, float progress = 0f) =>
+            new CheckInMission("M.T0.1", "T M.T0.1", new MissionInteraction(MissionInteractionStatus.Available, MissionInteractionType.Report,
+                new[] { MissionInteractionCatalog.QuickMealLog },
+                new[] { new MissionReportStep(MissionStepType.MealReport, "MISSION_Q_" + flag, flag, null, null, null, 5, false, null) }), start, progress);
+
         internal static CheckInInputs Inputs(params CheckInMission[] missions)
         {
             var inputs = new CheckInInputs { NowLocal = Now };
@@ -24,7 +30,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDays_CoverMissionWindow_AndSkipFullyLoggedDays()
         {
-            var inputs = Inputs(M("M.A1.3", Now.Date.AddDays(-2)));
+            var inputs = Inputs(PerMeal(Now.Date.AddDays(-2)));
             inputs.LoggedMealTypes[Now.Date.AddDays(-1)] = new HashSet<string> { "BREAKFAST", "LUNCH", "DINNER" };
 
             var plan = CheckInPlanner.Plan(inputs);
@@ -60,7 +66,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDay_OpenTypes_AreTheUnloggedOnes()
         {
-            var inputs = Inputs(M("M.A1.3", Now.Date.AddDays(-1)));
+            var inputs = Inputs(PerMeal(Now.Date.AddDays(-1)));
             inputs.LoggedMealTypes[Now.Date.AddDays(-1)] = new HashSet<string> { "LUNCH" };
 
             var day = CheckInPlanner.Plan(inputs).MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
@@ -73,7 +79,7 @@ namespace eu.foodmission.platform.Tests
         public void MealQuestions_AreTheUnionOfActiveMealMissions_PerDayWindow()
         {
             // A1.3 legumes since 2 days ago; B1.4 protein swaps since today
-            var plan = CheckInPlanner.Plan(Inputs(M("M.A1.3", Now.Date.AddDays(-2)), M("M.B1.4", Now.Date)));
+            var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-2)), M("M.B1.4", Now.Date)));
 
             var older = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-2));
             CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, older.Questions.Select(q => q.EventType).ToArray());
@@ -108,7 +114,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDay_Hints_AreEmptyForMissionsWithoutOne()
         {
-            Assert.IsEmpty(CheckInPlanner.Plan(Inputs(M("M.A1.3", Now.Date))).MealDays.Single().HintKeys);
+            Assert.IsEmpty(CheckInPlanner.Plan(Inputs(PerMeal(Now.Date))).MealDays.Single().HintKeys);
         }
 
         [TestCase("M.A1.1")]
@@ -153,8 +159,8 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MainMealFlag_SharedWithAnAnyMealMission_IsAskedForEveryMeal()
         {
-            // M.I6.4 (healthy fat, any meal) and M.A6.4 (main meals) ask the same flag
-            var day = CheckInPlanner.Plan(Inputs(M("M.A6.4", Now.Date), M("M.I6.4", Now.Date))).MealDays.Single();
+            // A healthy-fat mission for any meal and M.A6.4 (main meals) ask the same flag
+            var day = CheckInPlanner.Plan(Inputs(M("M.A6.4", Now.Date), PerMeal(Now.Date, ClientEventTypes.NutritionHealthyFatChosen))).MealDays.Single();
 
             var fat = day.Questions.Single(q => q.EventType == ClientEventTypes.NutritionHealthyFatChosen);
             CollectionAssert.AreEquivalent(CheckInMealTypes.All, fat.MealTypes.ToArray());
@@ -165,7 +171,7 @@ namespace eu.foodmission.platform.Tests
         public void MealDays_StartDay_OffersOnlyMealsDatedAfterTheStart()
         {
             // Rules ignore events before startedAt: a 13:00 lunch can't count for a mission started at 14:00
-            var plan = CheckInPlanner.Plan(Inputs(M("M.A1.3", Now.Date.AddDays(-1).AddHours(14))));
+            var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(14))));
 
             CheckInMealDay startDay = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
             CollectionAssert.AreEqual(new[] { "SNACK", "DINNER" }, startDay.OpenMealTypes.ToArray());
@@ -176,7 +182,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDays_StartDay_KeepsQuestionsOfMissionsStartedEarlier()
         {
-            var plan = CheckInPlanner.Plan(Inputs(M("M.A1.3", Now.Date.AddDays(-1).AddHours(14)), M("M.B1.4", Now.Date.AddDays(-3))));
+            var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(14)), M("M.B1.4", Now.Date.AddDays(-3))));
 
             CheckInMealDay day = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
             Assert.AreEqual(CheckInMealTypes.All.Length, day.OpenMealTypes.Count);
@@ -188,7 +194,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDays_StartedAfterTheLastMeal_OffersNothingThatDay()
         {
-            var inputs = Inputs(M("M.A1.3", Now.Date.AddDays(-1).AddHours(21)));
+            var inputs = Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(21)));
 
             var plan = CheckInPlanner.Plan(inputs);
 
@@ -248,7 +254,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void PendingPastDays_CountsPastDaysWithoutAnyLog_OrWithOpenDayEvents()
         {
-            var inputs = Inputs(M("M.A1.3", Now.Date.AddDays(-3)), M("M.A5.4", Now.AddDays(-1)));
+            var inputs = Inputs(PerMeal(Now.Date.AddDays(-3)), M("M.A5.4", Now.AddDays(-1)));
             inputs.LoggedMealTypes[Now.Date.AddDays(-3)] = new HashSet<string> { "LUNCH" }; // partially logged: not "missing"
             inputs.CoveredEventDays[ClientEventTypes.FoodWasteFifoOrganized] = new HashSet<DateTime>();
 
@@ -261,7 +267,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDays_Today_OffersMealTypesFromTwoHoursBeforeTheirTypicalHour()
         {
-            var inputs = Inputs(M("M.A1.3", Now.Date.AddDays(-1)));
+            var inputs = Inputs(PerMeal(Now.Date.AddDays(-1)));
             inputs.NowLocal = Now.Date.AddHours(10);
 
             var plan = CheckInPlanner.Plan(inputs);
@@ -278,7 +284,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDays_TodayWithEveryOfferedMealLogged_IsSkipped()
         {
-            var inputs = Inputs(M("M.A1.3"));
+            var inputs = Inputs(PerMeal());
             inputs.NowLocal = Now.Date.AddHours(10);
             inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "BREAKFAST" };
 
@@ -450,30 +456,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Plan_FlagDayQuestion_JoinsTheMealBlockWhenItsFlagsAreAskedPerMeal()
-        {
-            // B5.1 / B5.2 ask the plate flags per meal: B5.5 is answered there, with its missing flag added to the meals
-            var plan = CheckInPlanner.Plan(Inputs(MP("M.B5.5", 0f), MP("M.B5.1", 0f), MP("M.B5.2", 0f)));
-
-            Assert.IsEmpty(DaysAsking(plan, "M.B5.5"));
-            var day = plan.MealDays.First();
-            CollectionAssert.IsSupersetOf(day.Questions.Select(q => q.EventType).ToArray(), new[]
-            {
-                ClientEventTypes.FoodWasteHalfPlateSaved, ClientEventTypes.FoodWasteFullPlateSaved, ClientEventTypes.FoodWasteExpiredConsumed
-            });
-            Assert.AreEqual(1, day.Questions.Count(q => q.EventType == ClientEventTypes.FoodWasteHalfPlateSaved), "no duplicate chips");
-        }
-
-        [Test]
-        public void Plan_FlagDayQuestion_StaysOnADayWithoutMealBlock()
-        {
-            var inputs = Inputs(MP("M.B5.5", 0f), MP("M.B5.1", 0f));
-            inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "BREAKFAST", "LUNCH", "DINNER" };
-
-            CollectionAssert.Contains(DaysAsking(CheckInPlanner.Plan(inputs), "M.B5.5").ToArray(), Now.Date.AddDays(-2));
-        }
-
-        [Test]
         public void Plan_DecidedDay_NotAskedAgain()
         {
             var inputs = Inputs(MP("M.B6.2", 0f));
@@ -510,7 +492,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Plan_AllMealsQuestion_OnLoggedDayWithOpenMeals()
         {
-            var inputs = Inputs(MP("M.A6.3", 0f), MP("M.A1.3", 0f));
+            var inputs = Inputs(MP("M.A6.3", 0f), PerMeal(DayStart));
             inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "BREAKFAST" };
 
             var plan = CheckInPlanner.Plan(inputs);
@@ -553,7 +535,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Plan_FullyLoggedDay_KeepsItsDayQuestions()
         {
-            var inputs = Inputs(MP("M.B6.2", 0f), MP("M.A1.3", 0f));
+            var inputs = Inputs(MP("M.B6.2", 0f), PerMeal(DayStart));
             inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "BREAKFAST", "LUNCH", "DINNER" };
 
             var day = CheckInPlanner.Plan(inputs).MealDays.Single(d => d.Day == Now.Date.AddDays(-2));
@@ -594,7 +576,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void WaitingMissions_MealMissionsOnlyOnDaysWithoutLogs()
         {
-            var inputs = Inputs(MP("M.A1.3", 0f));
+            var inputs = Inputs(PerMeal(DayStart));
             inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "LUNCH" };
 
             var waiting = CheckInPlanner.Plan(inputs).WaitingMissions(Now).Single();

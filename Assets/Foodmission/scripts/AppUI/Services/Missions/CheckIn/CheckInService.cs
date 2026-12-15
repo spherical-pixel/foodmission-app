@@ -85,7 +85,7 @@ namespace eu.foodmission.platform
 
                 // Day questions need the logged days too (a logged day is already decided); day swaps, the swaps already logged
                 if (inputs.Missions.Any(m => HasStep(m, MissionStepType.MealReport) || HasStep(m, MissionStepType.DayQuestion) ||
-                    HasStep(m, MissionStepType.DaySwaps)))
+                    HasStep(m, MissionStepType.DaySwaps) || HasStep(m, MissionStepType.DayCounter)))
                 {
                     string from = now.Date.AddDays(-(MissionReportDays.WindowDays - 1)).ToUniversalTime().ToString("o");
                     string to = now.ToUniversalTime().ToString("o");

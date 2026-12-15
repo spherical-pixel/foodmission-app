@@ -182,6 +182,30 @@ namespace eu.foodmission.platform
         public int LoggedCount(string swap) => swap != null && Logged.TryGetValue(swap, out int count) ? count : 0;
     }
 
+    /// <summary>"In how many meals did this happen?" for one flag and day, shared by every mission that counts it.</summary>
+    public sealed class CheckInCounter
+    {
+        public string EventType { get; }
+        public string LabelKey { get; }
+        /// <summary>UI.csv key of the line under the counter, null when none.</summary>
+        public string HintKey { get; }
+        /// <summary>Meal logs of that day that already carry the flag: the counter starts there.</summary>
+        public int Logged { get; }
+        /// <summary>New meals that can still be told.</summary>
+        public int Max { get; }
+        public IReadOnlyList<CheckInMissionRef> Missions { get; }
+
+        public CheckInCounter(string eventType, int logged, IReadOnlyList<CheckInMissionRef> missions)
+        {
+            EventType = eventType;
+            LabelKey = MealFlagLabels.KeyFor(eventType);
+            HintKey = MealStepHints.ForFlag(eventType);
+            Logged = logged;
+            Max = Math.Max(0, CheckInCounterRules.MaxPerDay - logged);
+            Missions = missions;
+        }
+    }
+
     public sealed class CheckInMissionRef
     {
         public string Code { get; }
@@ -228,14 +252,17 @@ namespace eu.foodmission.platform
         public IReadOnlyList<CheckInMissionRef> Waiting { get; }
         /// <summary>The day's swap question, null when no swap mission is asked per day that day.</summary>
         public CheckInSwapQuestion SwapQuestion { get; }
+        /// <summary>The day's counters, in mission order.</summary>
+        public IReadOnlyList<CheckInCounter> Counters { get; }
         /// <summary>Nothing on the page is pending: a past day like this is only reached from the day strip.</summary>
         public bool IsDecided { get; }
 
         public CheckInMealDay(DateTime day, bool hasAnyLog, IReadOnlyList<string> openMealTypes, IReadOnlyList<CheckInMealQuestion> questions,
             IReadOnlyList<string> hintKeys = null, IReadOnlyList<CheckInDayQuestion> dayQuestions = null, IReadOnlyList<CheckInMissionRef> waiting = null,
-            CheckInSwapQuestion swapQuestion = null, bool isDecided = false)
+            CheckInSwapQuestion swapQuestion = null, bool isDecided = false, IReadOnlyList<CheckInCounter> counters = null)
         {
             SwapQuestion = swapQuestion;
+            Counters = counters ?? Array.Empty<CheckInCounter>();
             IsDecided = isDecided;
             Day = day;
             HasAnyLog = hasAnyLog;
@@ -394,7 +421,7 @@ namespace eu.foodmission.platform
         {
             DateTime today = nowLocal.Date;
             DateTime first = notBeforeLocal?.Date ?? DateTime.MinValue;
-            return MealDays.Where(d => !d.HasAnyLog && (d.Questions.Count > 0 || d.DayQuestions.Count > 0)).Select(d => d.Day)
+            return MealDays.Where(d => !d.HasAnyLog && !d.IsDecided && (d.Questions.Count > 0 || d.DayQuestions.Count > 0 || d.Counters.Count > 0)).Select(d => d.Day)
                 .Concat(DayEvents.SelectMany(e => e.OpenDays))
                 .Concat(MissionSteps.Where(s => s.Step.Type == MissionStepType.DayChecklist)
                     .SelectMany(s => s.OpenDays.Where(d => s.RecordedValuesFor(d).Count == 0)))
@@ -443,6 +470,10 @@ namespace eu.foodmission.platform
         public readonly Dictionary<string, int> Swaps = new Dictionary<string, int>(StringComparer.Ordinal);
         /// <summary>Swap question answered "No".</summary>
         public bool NoSwaps;
+        /// <summary>Counters: flag → new meals told.</summary>
+        public readonly Dictionary<string, int> Counters = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>Counters answered "Nothing to add".</summary>
+        public bool NothingToAdd;
     }
 
     public sealed class CheckInAnswers

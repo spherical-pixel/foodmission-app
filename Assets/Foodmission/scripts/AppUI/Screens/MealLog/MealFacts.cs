@@ -225,9 +225,10 @@ namespace eu.foodmission.platform
             var events = new HashSet<string>(StringComparer.Ordinal);
             foreach (string code in missionCodes)
             {
-                // Day questions and day swaps are sent as meal-log flags/swaps too, so a logged meal can answer them
+                // Day questions, counters and day swaps are sent as meal-log flags/swaps too, so a logged meal can answer them
                 foreach (MissionReportStep step in MissionInteractionCatalog.Get(code).Steps
-                    .Where(s => s.Type == MissionStepType.MealReport || s.Type == MissionStepType.DayQuestion || s.Type == MissionStepType.DaySwaps))
+                    .Where(s => s.Type == MissionStepType.MealReport || s.Type == MissionStepType.DayQuestion ||
+                                s.Type == MissionStepType.DaySwaps || s.Type == MissionStepType.DayCounter))
                 {
                     if (step.EventType != null)
                     {

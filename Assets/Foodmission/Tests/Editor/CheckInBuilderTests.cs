@@ -32,7 +32,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_OneLogPerChosenMeal_AndSkipsMealsWithNothingChecked()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
             answers.MealDays[0].Meals["DINNER"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
@@ -72,7 +72,7 @@ namespace eu.foodmission.platform.Tests
         public void Build_DayEventsAndMissionSteps_UseRunningIndexes()
         {
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(
-                CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.A5.4", Now.AddDays(-1)), CheckInPlannerTests.M("M.B2.1")));
+                CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.A5.4", Now.AddDays(-1)), CheckInPlannerTests.M("M.B2.1")));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[plan.MealDays.Count - 1].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
             answers.DayEvents[0].Add(Now.Date);
@@ -118,7 +118,7 @@ namespace eu.foodmission.platform.Tests
         public void Build_SwapOnlyMeal_IsSentWithSwapsOnly()
         {
             // Next to a per-meal mission (A1.3) the protein swaps stay per meal
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.B1.4", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B1.4", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.SwapBeefToChicken };
 
@@ -131,7 +131,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_MealLogsKeepDayAndMealOrder_BeforeEvents()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B5.1", Now.Date), CheckInPlannerTests.M("M.B6.3", Now.Date), CheckInPlannerTests.M("M.B2.1")));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date, ClientEventTypes.FoodWasteHalfPlateSaved), CheckInPlannerTests.M("M.B6.3", Now.Date), CheckInPlannerTests.M("M.B2.1")));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.FoodWasteHalfPlateSaved };
             answers.MealDays[0].Meals["DINNER"] = new HashSet<string> { ClientEventTypes.SwapSugaryDrinkToWater };
@@ -161,7 +161,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_ChosenMealWithoutMeatQuestionAndNothingChecked_IsNotSent()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string>();
 
@@ -266,7 +266,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_AllMealsYes_FlagsEveryMealOfThatDay()
         {
-            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.A1.3", 0f));
+            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.PerMeal(Now.Date.AddDays(-3)));
             int day = plan.MealDays.FindIndex(d => d.Day == Now.Date.AddDays(-1));
             answers.MealDays[day].DayAnswers["M.A6.3"] = 0;
             answers.MealDays[day].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };

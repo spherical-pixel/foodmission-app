@@ -74,7 +74,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task LoadAsync_StepsAreTodayThenWeekThenCatchUpThenPastDaysThenSummary()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A1.3", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.A5.4", Now), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.A5.4", Now), CheckInPlannerTests.M("M.B2.1"));
 
             Assert.AreEqual(1 + 1 + 1 + 1 + 1 + 1, _vm.StepCount);
             CollectionAssert.AreEqual(
@@ -103,7 +103,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMeal_OnlyOpenTypes()
         {
-            var inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date));
+            var inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date));
             inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "LUNCH" };
             _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
             await _vm.LoadAsync(null);
@@ -178,7 +178,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Complete_SendsGroupedItems_AndRaisesOutcome()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
             _vm.ToggleMeal(0, "DINNER");
             _vm.ToggleMealEvent(0, "DINNER", ClientEventTypes.MealLegumeConsumed);
             _vm.SetCount(1, 1);
@@ -267,7 +267,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task BuildSummary_HasOneLinePerStepWithSomethingToSend()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealLegumeConsumed);
 
@@ -548,7 +548,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task MealDayToday_UsesTodayPrompt_OtherDaysTheDayPrompt()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A1.3", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.1", Now.Date));
+            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.1", Now.Date));
             Assert.AreEqual("MISSION_CHECKIN_Q_MEALS_TODAY", _vm.NutriPromptKey);
 
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
@@ -832,6 +832,48 @@ namespace eu.foodmission.platform.Tests
 
             await _vm.GoToDayAsync(days[2].Day);
             Assert.AreEqual(DayStep(2), _vm.CurrentStepIndex);
+        }
+
+        // ── Counters (spec 2026-12-10 §4.1) ───────────────────
+
+        [Test]
+        public async Task SetCounterUnits_ClampsToTheRoomLeft_AndZeroRemovesIt()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 9);
+            Assert.AreEqual(6, _vm.Answers.MealDays[0].Counters[ClientEventTypes.FoodWasteHalfPlateSaved]);
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 0);
+            Assert.IsEmpty(_vm.Answers.MealDays[0].Counters);
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteFullPlateSaved, 1);
+            Assert.IsEmpty(_vm.Answers.MealDays[0].Counters, "not asked that day");
+        }
+
+        [Test]
+        public async Task NothingToAdd_AndMovedCounters_ExcludeEachOther()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 2);
+
+            _vm.ToggleNothingToAdd(0);
+            Assert.IsTrue(_vm.Answers.MealDays[0].NothingToAdd);
+            Assert.IsEmpty(_vm.Answers.MealDays[0].Counters);
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 1);
+            Assert.IsFalse(_vm.Answers.MealDays[0].NothingToAdd);
+        }
+
+        [Test]
+        public async Task CounterPage_UsesTheDayPrompt_AndItsSummaryCountsTheLogs()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+            Assert.AreEqual("MISSION_CHECKIN_Q_DAY", _vm.NutriPromptKey);
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 2);
+
+            Assert.AreEqual(2, _vm.BuildSummary().Single().Count);
         }
     }
 }

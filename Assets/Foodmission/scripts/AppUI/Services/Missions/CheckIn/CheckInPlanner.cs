@@ -23,6 +23,7 @@ namespace eu.foodmission.platform
             var mealByDay = new SortedDictionary<DateTime, List<MealContribution>>();
             var dayEvents = new List<(string Code, string Title, MissionReportStep Step, SortedSet<DateTime> Days, DateTime? Start)>();
             var dayQuestions = new List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window, int? Remaining)>();
+            var counterSteps = new List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window)>();
             var missionSteps = new List<CheckInMissionStep>();
             var swapMissions = new List<(CheckInSwapMission Mission, IReadOnlyList<DateTime> Window)>();
             var asked = new List<CheckInMissionRef>();
@@ -118,6 +119,10 @@ namespace eu.foodmission.platform
                             dayQuestions.Add((mission, step, window, remaining));
                             break;
 
+                        case MissionStepType.DayCounter:
+                            counterSteps.Add((mission, step, window));
+                            break;
+
                         case MissionStepType.DaySwaps:
                             CheckInSwapMission swapMission = SwapMissionFor(mission, step, inputs);
                             if (swapMission != null)
@@ -156,6 +161,7 @@ namespace eu.foodmission.platform
             var allDays = new SortedSet<DateTime>(mealByDay.Keys);
             allDays.UnionWith(dayQuestions.SelectMany(q => q.Window));
             allDays.UnionWith(swapMissions.SelectMany(m => m.Window));
+            allDays.UnionWith(counterSteps.SelectMany(m => m.Window));
             var mealDays = new List<CheckInMealDay>();
             // Today first, then most recent first (spec 2026-12-10 §5.1)
             foreach (DateTime dayKey in allDays.Reverse())
@@ -189,9 +195,10 @@ namespace eu.foodmission.platform
                     : CheckInMealTypes.All
                         .Where(t => !logged.Contains(t) && (!isToday || MissionReportDays.IsOfferedToday(t, inputs.NowLocal)) && questions.Any(q => q.AppliesTo(t)))
                         .ToArray();
-                List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions);
+                List<CheckInCounter> counters = CountersFor(counterSteps, dayQuestions, entry.Key, inputs, out HashSet<string> joined);
+                List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions, joined);
                 CheckInSwapQuestion swapQuestion = SwapQuestionFor(swapMissions, entry.Key, inputs);
-                if (open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null)
+                if (open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null && counters.Count == 0)
                 {
                     continue;
                 }
@@ -206,6 +213,10 @@ namespace eu.foodmission.platform
                     .Select(c => c.HintKey)
                     .Distinct()
                     .ToArray();
+                // Nothing to add to a past day with its three main meals logged, unless the user opens it from the strip
+                bool countersPending = counters.Count > 0 && (isToday || !mealsClosed);
+                bool isDecided = open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null && !countersPending;
+                List<CheckInMissionRef> counterMissions = counters.SelectMany(c => c.Missions).ToList();
                 // A day with a meal log was told about (Home nudge): only empty days are waiting
                 var waiting = new List<CheckInMissionRef>();
                 if (logged.Count == 0)
@@ -215,14 +226,16 @@ namespace eu.foodmission.platform
                         .Where(c => open.Any(t => Counts(c, entry.Key, t, inputs.NowLocal)))
                         .OrderBy(c => c.Order)
                         .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start)));
+                    waiting.AddRange(counterMissions);
                 }
                 waiting = waiting.GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
                 AddAsked(asked, entry.Value.Where(c => open.Any(t => Counts(c, entry.Key, t, inputs.NowLocal))).OrderBy(c => c.Order)
                     .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start)));
                 AddAsked(asked, dayAsked.Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
+                AddAsked(asked, counterMissions);
                 AddAsked(asked, swapQuestion?.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)));
                 // Swaps are optional: a day with only the swap question is neither pending nor waiting
-                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion));
+                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, isDecided, counters));
             }
 
             var openDayEvents = new List<CheckInDayEvent>();
@@ -259,25 +272,67 @@ namespace eu.foodmission.platform
             }
         }
 
+        /// <summary>
+        /// Counters of a day, one per flag whatever the missions behind it (spec 2026-12-10 §4.1). A flag-day question that
+        /// shares a flag with them (M.B5.5 next to B5.1 / B5.2) is answered by them: its missing flags get a counter too,
+        /// and its mission is returned in <paramref name="joined"/>. Empty when no counter has room left.
+        /// </summary>
+        private static List<CheckInCounter> CountersFor(
+            List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window)> counterSteps,
+            List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window, int? Remaining)> dayQuestions,
+            DateTime day, CheckInInputs inputs, out HashSet<string> joined)
+        {
+            joined = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var rows = new List<(string Flag, List<CheckInMissionRef> Missions)>();
+            void Add(string flag, CheckInMission mission)
+            {
+                int row = rows.FindIndex(r => r.Flag == flag);
+                if (row < 0)
+                {
+                    rows.Add((flag, new List<CheckInMissionRef>()));
+                    row = rows.Count - 1;
+                }
+                rows[row].Missions.Add(new CheckInMissionRef(mission.Code, mission.Title, mission.StartLocal));
+            }
+
+            foreach (var (mission, step, _) in counterSteps.Where(c => c.Window.Contains(day)))
+            {
+                foreach (MissionStepOption option in step.Options)
+                {
+                    Add(option.EventType, mission);
+                }
+            }
+            foreach (var (mission, step, window, _) in dayQuestions)
+            {
+                DayQuestionSpec spec = step.DayQuestion;
+                List<string> flags = spec.CountingOptions.Select(i => step.Options[i].EventType).ToList();
+                if (window.Contains(day) && spec.Coverage == DayCoverage.FlagDay && !spec.HasLimit && rows.Any(r => flags.Contains(r.Flag)))
+                {
+                    flags.ForEach(flag => Add(flag, mission));
+                    joined.Add(mission.Code);
+                }
+            }
+
+            List<CheckInCounter> counters = rows.Select(r => new CheckInCounter(r.Flag, inputs.LoggedCount(day, r.Flag), r.Missions)).ToList();
+            return counters.Any(c => c.Max > 0) ? counters : new List<CheckInCounter>();
+        }
+
         /// <summary>Day questions still open on this day (spec 2026-10-27 §6), in mission order.</summary>
         private static List<CheckInDayQuestion> DayQuestionsFor(
             List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window, int? Remaining)> dayQuestions,
-            DateTime day, CheckInInputs inputs, HashSet<string> logged, string[] openMeals, List<CheckInMealQuestion> mealQuestions)
+            DateTime day, CheckInInputs inputs, HashSet<string> logged, string[] openMeals, List<CheckInMealQuestion> mealQuestions,
+            HashSet<string> answeredByCounters)
         {
             var asked = new List<CheckInDayQuestion>();
             foreach (var (mission, step, window, remaining) in dayQuestions)
             {
-                if (!window.Contains(day) ||
+                if (!window.Contains(day) || answeredByCounters.Contains(mission.Code) ||
                     (inputs.DecidedDays.TryGetValue(mission.Code, out HashSet<DateTime> decided) && decided.Contains(day)))
                 {
                     continue;
                 }
 
                 DayQuestionSpec spec = step.DayQuestion;
-                if (JoinsMealBlock(step, openMeals, mealQuestions))
-                {
-                    continue;
-                }
                 bool open;
                 if (spec.Coverage == DayCoverage.FlagDay)
                 {
@@ -349,30 +404,6 @@ namespace eu.foodmission.platform
                 }
             }
             return new CheckInSwapQuestion(missions, swaps, logged);
-        }
-
-        /// <summary>
-        /// A day question whose flags are already asked per meal that day would ask the same thing twice: it is answered
-        /// on the meals instead, with its missing flags added to them (e.g. M.B5.5 next to the plate missions B5.1 / B5.2).
-        /// </summary>
-        private static bool JoinsMealBlock(MissionReportStep step, string[] openMeals, List<CheckInMealQuestion> mealQuestions)
-        {
-            DayQuestionSpec spec = step.DayQuestion;
-            if (spec.Coverage != DayCoverage.FlagDay || spec.HasLimit || openMeals.Length == 0)
-            {
-                return false;
-            }
-            List<string> flags = spec.CountingOptions.Select(i => step.Options[i].EventType).ToList();
-            CheckInMealQuestion shared = mealQuestions.FirstOrDefault(q => flags.Contains(q.EventType));
-            if (shared == null)
-            {
-                return false;
-            }
-            foreach (string flag in flags.Where(f => mealQuestions.All(q => q.EventType != f)))
-            {
-                mealQuestions.Add(new CheckInMealQuestion(flag, shared.OnlyMealType, shared.MealTypes));
-            }
-            return true;
         }
 
         /// <summary>

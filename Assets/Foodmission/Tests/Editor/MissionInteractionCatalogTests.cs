@@ -132,6 +132,10 @@ namespace eu.foodmission.platform.Tests
                                 $"{code} counting options need an event");
                             Assert.IsTrue(step.Options.All(o => !o.IsSwap), $"{code} day questions send flags");
                             break;
+                        case MissionStepType.DayCounter:
+                            Assert.Greater(step.Options.Count, 0, code);
+                            Assert.IsTrue(step.Options.All(o => !o.IsSwap && o.EventType != null && o.LabelKey != null), $"{code} counters send flags");
+                            break;
                         case MissionStepType.DaySwaps:
                             Assert.IsNotNull(step.DaySwaps, code);
                             Assert.Greater(step.Options.Count, 0, code);
@@ -328,6 +332,39 @@ namespace eu.foodmission.platform.Tests
         public void MealCountingMissions_StayMealReports(string code)
         {
             Assert.AreEqual(MissionStepType.MealReport, MissionInteractionCatalog.Get(code).Steps.Single().Type);
+        }
+
+        [TestCase("M.A1.2", 10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)]
+        [TestCase("M.A1.3", 5, ClientEventTypes.MealLegumeConsumed)]
+        [TestCase("M.A1.4", 5, ClientEventTypes.MealAlternativeStaple)]
+        [TestCase("M.A1.5", 10, ClientEventTypes.MealSustainablePlate)]
+        [TestCase("M.A2.4", 4, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.A5.1", 7, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.A5.2", 7, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.A5.3", 4, ClientEventTypes.FoodWasteExpiredConsumed)]
+        [TestCase("M.B2.2", 5, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.B2.4", 3, ClientEventTypes.MealLocalProduce)]
+        [TestCase("M.B5.1", 5, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.B5.2", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.B5.3", 1, ClientEventTypes.FoodWasteExpiredConsumed)]
+        [TestCase("M.I1.4", 4, ClientEventTypes.MealLegumeConsumed)]
+        [TestCase("M.I2.1", 3, ClientEventTypes.MealLocalProduce)]
+        [TestCase("M.I2.2", 8, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.I2.3", 3, ClientEventTypes.MealCertifiedProduct)]
+        [TestCase("M.I5.2", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I5.3", 3, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I5.4", 3, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.I5.5", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I6.4", 5, ClientEventTypes.NutritionHealthyFatChosen)]
+        public void FlagMissions_AreDayCounters(string code, int target, params string[] flags)
+        {
+            var step = MissionInteractionCatalog.Get(code).Steps.Last();
+
+            Assert.AreEqual(MissionStepType.DayCounter, step.Type);
+            Assert.AreEqual("MISSION_QDAY_COUNTERS", step.PromptKey);
+            Assert.AreEqual(target, step.MaxCount);
+            CollectionAssert.AreEqual(flags, step.Options.Select(o => o.EventType).ToArray());
+            Assert.IsTrue(step.Options.All(o => o.LabelKey == MealFlagLabels.KeyFor(o.EventType)));
         }
 
         [Test]

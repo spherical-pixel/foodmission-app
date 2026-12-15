@@ -53,39 +53,7 @@ namespace eu.foodmission.platform
                     }));
                 }
 
-                // Every day answer of the day in one OTHER meal log: no food, only flags and swaps, never claiming which meal it was
-                List<CheckInDayQuestion> answered = dayQuestions.Where(q => CheckInDayRules.EventOf(q, dayAnswer) != null).ToList();
-                List<(string Swap, int Units)> swapUnits = CheckInSwapRules.Visible(plan, answers, i)
-                    .Select(o => (o.Swap, Units: dayAnswer.Swaps.TryGetValue(o.Swap, out int units) ? Math.Min(units, o.Max) : 0))
-                    .Where(s => s.Units > 0)
-                    .ToList();
-                if (answered.Count > 0 || swapUnits.Count > 0)
-                {
-                    DateTime? latestStart = answered.Select(q => q.StartLocal)
-                        .Concat(swapUnits.Count > 0 ? day.SwapQuestion.Missions.Select(m => m.StartLocal) : Enumerable.Empty<DateTime?>())
-                        .Where(start => start.HasValue).DefaultIfEmpty(null).Max();
-                    string timestamp = MissionReportDays.EventTimestampFor(day.Day, latestStart, nowLocal).ToUniversalTime().ToString("o");
-                    items.Add(new PendingReportItem(new CreateMealLogRequest
-                    {
-                        typeOfMeal = OtherMealType,
-                        flags = answered.Count > 0 ? answered.Select(q => CheckInDayRules.EventOf(q, dayAnswer)).Distinct().ToArray() : null,
-                        swaps = swapUnits.Count > 0 ? swapUnits.Select(s => s.Swap).ToArray() : null,
-                        timestamp = timestamp
-                    }));
-                    // A meal log carries a swap once (backend @ArrayUnique): each further unit is its own OTHER log
-                    foreach (var (swap, units) in swapUnits)
-                    {
-                        for (int extra = 1; extra < units; extra++)
-                        {
-                            items.Add(new PendingReportItem(new CreateMealLogRequest
-                            {
-                                typeOfMeal = OtherMealType,
-                                swaps = new[] { swap },
-                                timestamp = timestamp
-                            }));
-                        }
-                    }
-                }
+                AddDayLogs(items, plan, answers, i, dayQuestions, allMealsFlags, nowLocal);
             }
 
             for (int i = 0; i < plan.DayEvents.Count && i < answers.DayEvents.Count; i++)
@@ -103,6 +71,78 @@ namespace eu.foodmission.platform
             }
 
             return items;
+        }
+
+        /// <summary>
+        /// Day answers, counters and swaps of one day in OTHER meal logs: no food, only flags and swaps, never claiming which
+        /// meal it was. A log carries a flag or swap once (backend @ArrayUnique), so N meals are N logs; what is told together
+        /// shares them (log i carries everything counted at least i times).
+        /// </summary>
+        private static void AddDayLogs(List<PendingReportItem> items, CheckInPlan plan, CheckInAnswers answers, int dayIndex,
+            IReadOnlyList<CheckInDayQuestion> dayQuestions, List<string> allMealsFlags, DateTime nowLocal)
+        {
+            CheckInMealDay day = plan.MealDays[dayIndex];
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            var flagUnits = new List<(string Type, int Units)>();
+            var swapUnits = new List<(string Type, int Units)>();
+            var starts = new List<DateTime?>();
+
+            foreach (CheckInDayQuestion question in dayQuestions)
+            {
+                string flag = CheckInDayRules.EventOf(question, answer);
+                if (flag != null)
+                {
+                    AddUnits(flagUnits, flag, 1);
+                    starts.Add(question.StartLocal);
+                }
+            }
+            foreach (CheckInCounter counter in CheckInCounterRules.Visible(plan, answers, dayIndex))
+            {
+                int units = CheckInCounterRules.Units(counter, answer);
+                if (units > 0)
+                {
+                    AddUnits(flagUnits, counter.EventType, units);
+                    starts.AddRange(counter.Missions.Select(m => m.StartLocal));
+                }
+            }
+            foreach (CheckInSwapOption option in CheckInSwapRules.Visible(plan, answers, dayIndex))
+            {
+                int units = answer.Swaps.TryGetValue(option.Swap, out int told) ? Math.Min(told, option.Max) : 0;
+                if (units > 0)
+                {
+                    AddUnits(swapUnits, option.Swap, units);
+                    starts.AddRange(day.SwapQuestion.Missions.Select(m => m.StartLocal));
+                }
+            }
+
+            int logs = flagUnits.Concat(swapUnits).Select(u => u.Units).DefaultIfEmpty(0).Max();
+            string timestamp = MissionReportDays.EventTimestampFor(day.Day, starts.Where(s => s.HasValue).DefaultIfEmpty(null).Max(), nowLocal)
+                .ToUniversalTime().ToString("o");
+            for (int log = 0; log < logs; log++)
+            {
+                string[] flags = flagUnits.Where(u => u.Units > log).Select(u => u.Type).Union(allMealsFlags).ToArray();
+                string[] swaps = swapUnits.Where(u => u.Units > log).Select(u => u.Type).ToArray();
+                items.Add(new PendingReportItem(new CreateMealLogRequest
+                {
+                    typeOfMeal = OtherMealType,
+                    flags = flags.Length > 0 ? flags : null,
+                    swaps = swaps.Length > 0 ? swaps : null,
+                    timestamp = timestamp
+                }));
+            }
+        }
+
+        private static void AddUnits(List<(string Type, int Units)> list, string type, int units)
+        {
+            int index = list.FindIndex(u => u.Type == type);
+            if (index < 0)
+            {
+                list.Add((type, units));
+            }
+            else if (units > list[index].Units)
+            {
+                list[index] = (type, units);
+            }
         }
 
         /// <summary>Whether a chosen meal would produce a meal log (otherwise the screen tells the user to mark something).</summary>

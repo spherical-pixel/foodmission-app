@@ -131,6 +131,13 @@ namespace eu.foodmission.platform.Tests
                             list.Add(MealSignature(flag, new[] { "OTHER" }));
                         }
                         break;
+                    case MissionStepType.DayCounter:
+                        // One OTHER meal log per counted meal
+                        foreach (string flag in step.Options.Select(o => o.EventType).Append(ClientEventTypes.MealLogged))
+                        {
+                            list.Add(MealSignature(flag, new[] { "OTHER" }));
+                        }
+                        break;
                     case MissionStepType.DaySwaps:
                         // Swaps of the day go in OTHER meal logs, like day questions
                         foreach (MissionStepOption option in step.Options)

@@ -295,6 +295,52 @@ namespace eu.foodmission.platform
             SwapsChanged();
         }
 
+        /// <summary>Counter of a day: new meals told (over those already logged), up to the room left that day.</summary>
+        public void SetCounterUnits(int stepIndex, string eventType, int newUnits)
+        {
+            CheckInCounter counter = CanEdit(stepIndex, CheckInStepKind.MealDay)
+                ? VisibleCounters(stepIndex).FirstOrDefault(c => c.EventType == eventType)
+                : null;
+            if (counter == null)
+            {
+                return;
+            }
+
+            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
+            int units = Math.Max(0, Math.Min(newUnits, counter.Max));
+            if (units == 0)
+            {
+                answer.Counters.Remove(eventType);
+            }
+            else
+            {
+                answer.Counters[eventType] = units;
+                answer.NothingToAdd = false;
+            }
+            Changed();
+        }
+
+        /// <summary>"Nothing to add" next to the counters; again unsets it.</summary>
+        public void ToggleNothingToAdd(int stepIndex)
+        {
+            if (!CanEdit(stepIndex, CheckInStepKind.MealDay) || VisibleCounters(stepIndex).Count == 0)
+            {
+                return;
+            }
+
+            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
+            answer.NothingToAdd = !answer.NothingToAdd;
+            if (answer.NothingToAdd)
+            {
+                answer.Counters.Clear();
+            }
+            Changed();
+        }
+
+        /// <summary>Counters shown on this day page.</summary>
+        public IReadOnlyList<CheckInCounter> VisibleCounters(int stepIndex) =>
+            KindOf(stepIndex) == CheckInStepKind.MealDay ? CheckInCounterRules.Visible(Plan, Answers, ItemIndexOf(stepIndex)) : Array.Empty<CheckInCounter>();
+
         /// <summary>Chips and counters of the day swap question, given the answers of earlier days.</summary>
         public IReadOnlyList<CheckInSwapOption> VisibleSwapOptions(int stepIndex) =>
             KindOf(stepIndex) == CheckInStepKind.MealDay ? CheckInSwapRules.Visible(Plan, Answers, ItemIndexOf(stepIndex)) : Array.Empty<CheckInSwapOption>();
