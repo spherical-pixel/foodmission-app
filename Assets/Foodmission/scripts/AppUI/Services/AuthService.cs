@@ -638,7 +638,8 @@ namespace eu.foodmission.platform
                     // Only a pending local change is sent, so other settings syncs don't overwrite a list chosen on another device.
                     hiddenProgressWheels = state.hiddenProgressWheelsPendingSync ? (state.hiddenProgressWheels ?? new string[0]) : null,
                     // Same rule: a sync from a device that hasn't loaded the profile must not replace the server list
-                    seenTutorials = state.seenTutorialsPendingSync ? (state.seenTutorials ?? new string[0]) : null
+                    seenTutorials = state.seenTutorialsPendingSync ? (state.seenTutorials ?? new string[0]) : null,
+                    checkInAnswers = state.checkInAnswersPendingSync ? (state.checkInAnswers ?? new string[0]) : null
                 }
             };
         }
@@ -670,6 +671,10 @@ namespace eu.foodmission.platform
                     if (request.settings?.seenTutorials != null)
                     {
                         _storeService.store.Dispatch(AppActions.markSeenTutorialsSynced.Invoke(request.settings.seenTutorials));
+                    }
+                    if (request.settings?.checkInAnswers != null)
+                    {
+                        _storeService.store.Dispatch(AppActions.markCheckInAnswersSynced.Invoke(request.settings.checkInAnswers));
                     }
                 }
             }

@@ -15,9 +15,8 @@ namespace eu.foodmission.platform
     {
         public const int EventsLimit = 100;
         public const int MealLogsLimit = 100;
-        private const string DecidedDaysKeyPrefix = "checkin_day_answers_";
-        /// <summary>Older answers can't be in any 7-day window any more.</summary>
-        private const int DecidedDaysKept = 14;
+        /// <summary>Where answered days were kept per user before they were synced in the settings.</summary>
+        private const string LegacyAnswersKeyPrefix = "checkin_day_answers_";
 
         private readonly IStoreService _storeService;
         private readonly IQuestService _questService;
@@ -25,6 +24,7 @@ namespace eu.foodmission.platform
         private readonly IMealLogService _mealLogService;
         private readonly IGamificationService _gamificationService;
         private readonly ILocalStorageService _storage;
+        private readonly IAuthService _auth;
 
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
 
@@ -34,8 +34,10 @@ namespace eu.foodmission.platform
             IMissionService missionService,
             IMealLogService mealLogService,
             IGamificationService gamificationService,
-            ILocalStorageService storage)
+            ILocalStorageService storage,
+            IAuthService auth)
         {
+            _auth = auth;
             _storage = storage;
             _storeService = storeService;
             _questService = questService;
@@ -63,7 +65,7 @@ namespace eu.foodmission.platform
                     (covered ? inputs.Missions : inputs.QuestMissions).Add(mission);
                 }
                 // Only answers of each mission's current attempt
-                var attempts = new HashSet<string>(inputs.Missions.Select(m => Attempt(m.Code, m.StartLocal)), StringComparer.OrdinalIgnoreCase);
+                var attempts = new HashSet<string>(inputs.Missions.Select(m => Attempt(m.Code, CheckInDayEntries.StartKey(m.StartLocal))), StringComparer.OrdinalIgnoreCase);
                 foreach (var (code, start, day) in ReadDecidedDays())
                 {
                     if (!attempts.Contains(Attempt(code, start)))
@@ -207,18 +209,18 @@ namespace eu.foodmission.platform
 
         public void RememberDayAnswers(IEnumerable<(string MissionCode, DateTime? StartLocal, DateTime Day)> answered)
         {
-            string key = DecidedDaysKey();
-            if (_storage == null || key == null || answered == null)
-            {
-                return;
-            }
-
             try
             {
-                DateTime oldest = Clock().Date.AddDays(-DecidedDaysKept);
-                var entries = new HashSet<string>(ReadDecidedDays().Where(d => d.Day >= oldest).Select(d => Entry(d.MissionCode, d.Start, d.Day)), StringComparer.OrdinalIgnoreCase);
-                entries.UnionWith(answered.Where(a => !string.IsNullOrEmpty(a.MissionCode)).Select(a => Entry(a.MissionCode, a.StartLocal, a.Day)));
-                _storage.SetValue(key, string.Join(";", entries));
+                string[] entries = answered?.Where(a => !string.IsNullOrEmpty(a.MissionCode))
+                    .Select(a => CheckInDayEntries.For(a.MissionCode, a.StartLocal, a.Day)).ToArray();
+                if (entries == null || entries.Length == 0 || string.IsNullOrEmpty(_storeService?.GetAppState()?.userId))
+                {
+                    return;
+                }
+
+                MigrateLegacyAnswers();
+                Remember(entries);
+                _ = SyncAnswersAsync();
             }
             catch (Exception ex)
             {
@@ -226,41 +228,48 @@ namespace eu.foodmission.platform
             }
         }
 
-        // Per user: several accounts can share a device
-        private string DecidedDaysKey()
+        private void Remember(IEnumerable<string> entries) => _storeService.store.Dispatch(AppActions.rememberCheckInAnswers.Invoke(
+            CheckInDayEntries.Merge(_storeService.GetAppState().checkInAnswers, entries, Clock())));
+
+        /// <summary>A failure leaves the answers pending: they go with the next settings sync.</summary>
+        private async Task SyncAnswersAsync()
         {
-            string userId = _storeService?.GetAppState()?.userId;
-            return string.IsNullOrEmpty(userId) ? null : DecidedDaysKeyPrefix + userId;
+            try
+            {
+                if (_auth != null)
+                {
+                    await _auth.SyncSettingsAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[CheckInService] Answered days not synced yet: {ex.Message}");
+            }
         }
 
-        // Entry: CODE|attempt start (UTC, "-" when unknown)|day
-        private static string StartKey(DateTime? startLocal) =>
-            startLocal.HasValue ? startLocal.Value.ToUniversalTime().ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) : "-";
-
-        private static string Attempt(string missionCode, DateTime? startLocal) => missionCode + "|" + StartKey(startLocal);
+        private void MigrateLegacyAnswers()
+        {
+            string userId = _storeService?.GetAppState()?.userId;
+            string key = LegacyAnswersKeyPrefix + userId;
+            if (_storage == null || string.IsNullOrEmpty(userId) || !_storage.HasValue(key))
+            {
+                return;
+            }
+            Remember((_storage.GetValue<string>(key, null) ?? string.Empty).Split(';'));
+            _storage.DeleteValue(key);
+        }
 
         private static string Attempt(string missionCode, string startKey) => missionCode + "|" + startKey;
 
-        private static string Entry(string missionCode, string startKey, DateTime day) =>
-            Attempt(missionCode, startKey) + "|" + day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-        private static string Entry(string missionCode, DateTime? startLocal, DateTime day) => Entry(missionCode, StartKey(startLocal), day);
-
         private List<(string MissionCode, string Start, DateTime Day)> ReadDecidedDays()
         {
+            MigrateLegacyAnswers();
             var result = new List<(string, string, DateTime)>();
-            string key = DecidedDaysKey();
-            string stored = key == null ? null : _storage?.GetValue<string>(key, null);
-            if (string.IsNullOrEmpty(stored))
+            foreach (string entry in _storeService?.GetAppState()?.checkInAnswers ?? Array.Empty<string>())
             {
-                return result;
-            }
-            foreach (string entry in stored.Split(';'))
-            {
-                string[] parts = entry.Split('|');
-                if (parts.Length == 3 && DateTime.TryParseExact(parts[2], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime day))
+                if (CheckInDayEntries.TryParse(entry, out string code, out string start, out DateTime day))
                 {
-                    result.Add((parts[0], parts[1], day));
+                    result.Add((code, start, day));
                 }
             }
             return result;

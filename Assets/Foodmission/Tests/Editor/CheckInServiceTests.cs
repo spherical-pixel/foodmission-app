@@ -21,6 +21,7 @@ namespace eu.foodmission.platform.Tests
         private Mock<IGamificationService> _gamification;
         private CheckInService _service;
         private TestLocalStorageService _storage;
+        private Mock<IAuthService> _auth;
         private string _dateFrom;
         private string _dateTo;
         private string[] _requestedTypes;
@@ -59,7 +60,9 @@ namespace eu.foodmission.platform.Tests
                 .ReturnsAsync(() => (_recentEvents, (ApiErrorResponse)null));
 
             _storage = new TestLocalStorageService();
-            _service = new CheckInService(_store, _quests.Object, _missions.Object, _mealLogs.Object, _gamification.Object, _storage) { Clock = () => Now };
+            _auth = new Mock<IAuthService>();
+            _auth.Setup(a => a.SyncSettingsAsync()).Returns(Task.CompletedTask);
+            _service = new CheckInService(_store, _quests.Object, _missions.Object, _mealLogs.Object, _gamification.Object, _storage, _auth.Object) { Clock = () => Now };
         }
 
         private void StartMissionToo(string code, DateTime startedLocal)
@@ -492,6 +495,50 @@ namespace eu.foodmission.platform.Tests
 
             Assert.AreEqual(1, inputs.LoggedMeals.Count);
             Assert.IsEmpty(inputs.LoggedMeals[0].Flags);
+        }
+
+        [Test]
+        public void RememberDayAnswers_SyncsSettings()
+        {
+            _service.RememberDayAnswers(new[] { ("M.B6.2", (DateTime?)null, Now.Date) });
+
+            CollectionAssert.AreEqual(new[] { "M.B6.2|-|" + Now.Date.ToString("yyyy-MM-dd") }, _store.GetAppState().checkInAnswers);
+            Assert.IsTrue(_store.GetAppState().checkInAnswersPendingSync);
+            _auth.Verify(a => a.SyncSettingsAsync(), Times.Once);
+        }
+
+        [Test]
+        public void RememberDayAnswers_NothingAnswered_DoesNotSync()
+        {
+            _service.RememberDayAnswers(Array.Empty<(string, DateTime?, DateTime)>());
+
+            _auth.Verify(a => a.SyncSettingsAsync(), Times.Never);
+        }
+
+        [Test]
+        public void RememberDayAnswers_SyncThrows_KeepsTheLocalAnswer()
+        {
+            _auth.Setup(a => a.SyncSettingsAsync()).ThrowsAsync(new InvalidOperationException("offline"));
+
+            Assert.DoesNotThrow(() => _service.RememberDayAnswers(new[] { ("M.B6.2", (DateTime?)null, Now.Date) }));
+
+            Assert.AreEqual(1, _store.GetAppState().checkInAnswers.Length);
+            Assert.IsTrue(_store.GetAppState().checkInAnswersPendingSync);
+        }
+
+        [Test]
+        public async Task LegacyStorage_IsMigratedOnce()
+        {
+            OnlyDayMission("M.B6.2", 0f);
+            string start = DayMissionStart.ToUniversalTime().ToString("yyyyMMddHHmmss");
+            _storage.SetValue("checkin_day_answers_u1", $"M.B6.2|{start}|{Now.Date.AddDays(-2):yyyy-MM-dd}");
+
+            var (plan, _) = await _service.LoadPlanAsync();
+
+            Assert.IsTrue(plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-2)).IsDecided);
+            Assert.IsFalse(_storage.HasValue("checkin_day_answers_u1"));
+            Assert.AreEqual(1, _store.GetAppState().checkInAnswers.Length);
+            Assert.IsTrue(_store.GetAppState().checkInAnswersPendingSync);
         }
     }
 }
