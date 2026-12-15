@@ -2713,18 +2713,6 @@ MonoBehaviour:
     m_Localized: "Ikke noe tilsatt sukker eller industrielle s\xF8tningsmidler"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "100 % plantebasert eller kj\xF8ttfritt m\xE5ltid?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Inneholdt det ferske gr\xF8nnsaker eller belgfrukter?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "B\xE6rekraftig tallerken eller alternativ kornsort?"
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: 'Velg utskiftningen du gjorde:'
     m_Metadata:

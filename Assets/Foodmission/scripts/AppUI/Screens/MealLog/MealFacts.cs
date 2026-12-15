@@ -374,7 +374,6 @@ namespace eu.foodmission.platform
             return item.EventType == ClientEventTypes.MealMeatFree ||
                    item.EventType == ClientEventTypes.MealVegan ||
                    item.Id == "q_meat_free" ||
-                   item.Id == "q_plant_based" ||
                    item.Id == "q_vegan";
         }
 

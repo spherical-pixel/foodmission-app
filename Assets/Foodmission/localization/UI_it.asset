@@ -2723,18 +2723,6 @@ MonoBehaviour:
     m_Localized: "Senza zuccheri aggiunti n\xE9 dolcificanti industriali"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: Pasto 100% vegetale o senza carne?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: C'erano verdure fresche o legumi?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Piatto sostenibile o cereali alternativi?
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: 'Seleziona la sostituzione effettuata:'
     m_Metadata:

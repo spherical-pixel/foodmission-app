@@ -2733,18 +2733,6 @@ MonoBehaviour:
     m_Localized: "Geen toegevoegde suikers of industri\xEBle zoetstoffen"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100% plantaardige maaltijd of geen vlees?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: Heb je verse groenten of peulvruchten gegeten?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Duurzame maaltijd of alternatieve graansoort?
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: 'Selecteer de vervanging:'
     m_Metadata:

@@ -2717,18 +2717,6 @@ MonoBehaviour:
     m_Localized: Brez dodanih sladkorjev ali industrijskih sladic
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100-% rastlinski ali brezmesni obrok?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Ali je vklju\u010Deval sve\u017Eo zelenjavo ali stro\u010Dnice?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "Trajnostni kro\u017Enik ali alternativna \u017Eita?"
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: 'Izberi opravljeno zamenjavo:'
     m_Metadata:

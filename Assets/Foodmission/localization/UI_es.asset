@@ -2718,18 +2718,6 @@ MonoBehaviour:
     m_Localized: "Sin az\xFAcares a\xF1adidos ni dulces industriales"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "\xBFComida 100% vegetal o sin carne?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "\xBFIncluy\xF3 verduras frescas o legumbres?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "\xBFPlato sostenible o cereal alternativo?"
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: "Selecciona la sustituci\xF3n realizada:"
     m_Metadata:

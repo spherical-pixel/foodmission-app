@@ -2744,18 +2744,6 @@ MonoBehaviour:
     m_Localized: "Bez dodatku cukr\xF3w i przemys\u0142owych substancji s\u0142odz\u0105cych"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "Posi\u0142ek w 100% ro\u015Blinny czy bezmi\u0119sny?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Czy zawiera\u0142o \u015Bwie\u017Ce warzywa lub ro\u015Bliny str\u0105czkowe?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "Ekologiczny talerz czy alternatywne zbo\u017Ca?"
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: "Wybierz dokonane zast\u0105pienie:"
     m_Metadata:

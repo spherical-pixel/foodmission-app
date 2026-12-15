@@ -2663,18 +2663,6 @@ MonoBehaviour:
     m_Key: EVENTS_ADDED_SUGAR_AVOIDED
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Key: EVENTS_Q_PLANT_BASED
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Key: EVENTS_Q_VEG_LEGUMES
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Key: EVENTS_Q_LOCAL_SEASON
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Key: QUICK_MEAL_SWAPS_SUBTITLE
     m_Metadata:

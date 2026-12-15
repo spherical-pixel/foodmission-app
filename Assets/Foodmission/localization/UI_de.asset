@@ -2713,18 +2713,6 @@ MonoBehaviour:
     m_Localized: "Kein zugesetzter Zucker, keine industriellen S\xFC\xDFwaren"
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100 % pflanzlich oder fleischfrei?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Mit frischem Gem\xFCse oder H\xFClsenfr\xFCchten?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Nachhaltiger Teller oder alternatives Getreide?
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: Was hast du getauscht?
     m_Metadata:

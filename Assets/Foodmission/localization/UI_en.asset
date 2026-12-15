@@ -2724,18 +2724,6 @@ MonoBehaviour:
     m_Localized: No added sugars or industrial sweeteners
     m_Metadata:
       m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100% plant-based or meat-free meal?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: Did it include fresh vegetables or legumes?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Sustainable plate or alternative grain?
-    m_Metadata:
-      m_Items: []
   - m_Id: 49269589232574467
     m_Localized: 'Select the substitution made:'
     m_Metadata:

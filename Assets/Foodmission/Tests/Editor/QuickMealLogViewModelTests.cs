@@ -77,16 +77,15 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task LoadActiveQuestQuestionsAsync_WhenNoActiveQuest_LoadsDefaultQuestions()
+        public async Task LoadActiveQuestQuestionsAsync_WhenNoActiveQuest_LoadsUncheckedSections()
         {
             _storeService.SetAppState(new AppState { userCurrentQuestId = "" });
 
             await _vm.LoadActiveQuestQuestionsAsync();
 
             Assert.IsFalse(_vm.IsLoading);
-            Assert.IsNotNull(_vm.Questions);
-            Assert.AreEqual(3, _vm.Questions.Count);
-            Assert.IsTrue(_vm.Questions.All(q => !q.IsChecked));
+            Assert.AreEqual(5, _vm.Sections.Count);
+            Assert.IsTrue(_vm.Sections.SelectMany(s => s.Items).All(q => !q.IsChecked));
         }
 
         [Test]
@@ -121,16 +120,16 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void ToggleQuestion_TogglesCheckedState()
         {
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem { Id = "q1", Prompt = "Q1", IsChecked = false }
-            };
+            });
 
             _vm.ToggleQuestion("q1");
-            Assert.IsTrue(_vm.Questions[0].IsChecked);
+            Assert.IsTrue(_vm.Sections[0].Items[0].IsChecked);
 
             _vm.ToggleQuestion("q1");
-            Assert.IsFalse(_vm.Questions[0].IsChecked);
+            Assert.IsFalse(_vm.Sections[0].Items[0].IsChecked);
         }
 
         [Test]
@@ -258,45 +257,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void ToggleQuestion_WhenPlantBasedInQuestionsSelected_UnchecksMeatConsumedInSections()
-        {
-            var plantBasedQuestion = new QuickMealCheckItem
-            {
-                Id = "q_plant_based",
-                EventType = ClientEventTypes.MealMeatFree,
-                IsChecked = false
-            };
-            var meatFreeSectionItem = new QuickMealCheckItem
-            {
-                Id = "q_meat_free",
-                EventType = ClientEventTypes.MealMeatFree,
-                IsChecked = false
-            };
-            var meatConsumedSectionItem = new QuickMealCheckItem
-            {
-                Id = "q_meat_consumed",
-                EventType = ClientEventTypes.MealMeatConsumed,
-                IsChecked = true
-            };
-
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem> { plantBasedQuestion };
-            _vm.Sections = new System.Collections.Generic.List<QuickMealSection>
-            {
-                new QuickMealSection
-                {
-                    Id = "sec_diet",
-                    Items = new System.Collections.Generic.List<QuickMealCheckItem> { meatFreeSectionItem, meatConsumedSectionItem }
-                }
-            };
-
-            _vm.ToggleQuestion("q_plant_based");
-
-            Assert.IsTrue(plantBasedQuestion.IsChecked);
-            Assert.IsTrue(meatFreeSectionItem.IsChecked);
-            Assert.IsFalse(meatConsumedSectionItem.IsChecked);
-        }
-
-        [Test]
         public void ToggleQuestion_WhenUncheckingMeatFree_DoesNotRecheckMeatConsumed()
         {
             var meatConsumedItem = new QuickMealCheckItem
@@ -333,11 +293,11 @@ namespace eu.foodmission.platform.Tests
             _vm.SelectedMealType = "LUNCH";
             _vm.MealName = "Lentejas caseras";
             _vm.ActiveQuestCode = "QUEST.LEGUMES";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem { Id = "q1", Prompt = "Q1", EventType = ClientEventTypes.MealLegumeConsumed, IsChecked = true, ActivityCode = "M1" },
                 new QuickMealCheckItem { Id = "q2", Prompt = "Q2", EventType = ClientEventTypes.MealMeatFree, IsChecked = false, ActivityCode = "M2" }
-            };
+            });
 
             _mockMealService.Setup(s => s.CreateMealAsync(It.IsAny<CreateMealRequest>()))
                 .ReturnsAsync((new Meal { id = "created-meal-1", name = "Lentejas caseras" }, null));
@@ -361,7 +321,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void ToggleQuestion_WhenSwapSelector_InitializesSelectedSwapOptionAndEventType()
         {
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -371,18 +331,18 @@ namespace eu.foodmission.platform.Tests
                     SwapOptions = new[] { "SWAP_BEEF_TO_LEGUMES", "SWAP_BEEF_TO_CHICKEN" },
                     IsChecked = false
                 }
-            };
+            });
 
             _vm.ToggleQuestion("q-swap");
-            Assert.IsTrue(_vm.Questions[0].IsChecked);
-            Assert.AreEqual("SWAP_BEEF_TO_LEGUMES", _vm.Questions[0].SelectedSwapOption);
-            Assert.AreEqual("SWAP_BEEF_TO_LEGUMES", _vm.Questions[0].EventType);
+            Assert.IsTrue(_vm.Sections[0].Items[0].IsChecked);
+            Assert.AreEqual("SWAP_BEEF_TO_LEGUMES", _vm.Sections[0].Items[0].SelectedSwapOption);
+            Assert.AreEqual("SWAP_BEEF_TO_LEGUMES", _vm.Sections[0].Items[0].EventType);
         }
 
         [Test]
         public void SelectSwapForQuestion_UpdatesSelectedSwapAndEventType()
         {
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -394,18 +354,18 @@ namespace eu.foodmission.platform.Tests
                     SelectedSwapOption = null,
                     EventType = null
                 }
-            };
+            });
 
             _vm.SelectSwapForQuestion("q-swap", "SWAP_BEEF_TO_CHICKEN");
-            Assert.IsTrue(_vm.Questions[0].IsChecked);
-            Assert.AreEqual("SWAP_BEEF_TO_CHICKEN", _vm.Questions[0].SelectedSwapOption);
-            Assert.AreEqual("SWAP_BEEF_TO_CHICKEN", _vm.Questions[0].EventType);
+            Assert.IsTrue(_vm.Sections[0].Items[0].IsChecked);
+            Assert.AreEqual("SWAP_BEEF_TO_CHICKEN", _vm.Sections[0].Items[0].SelectedSwapOption);
+            Assert.AreEqual("SWAP_BEEF_TO_CHICKEN", _vm.Sections[0].Items[0].EventType);
 
             // Clicking the same selected chip deselects it
             _vm.SelectSwapForQuestion("q-swap", "SWAP_BEEF_TO_CHICKEN");
-            Assert.IsFalse(_vm.Questions[0].IsChecked);
-            Assert.IsNull(_vm.Questions[0].SelectedSwapOption);
-            Assert.IsNull(_vm.Questions[0].EventType);
+            Assert.IsFalse(_vm.Sections[0].Items[0].IsChecked);
+            Assert.IsNull(_vm.Sections[0].Items[0].SelectedSwapOption);
+            Assert.IsNull(_vm.Sections[0].Items[0].EventType);
         }
 
         [Test]
@@ -413,7 +373,7 @@ namespace eu.foodmission.platform.Tests
         {
             _vm.SelectedMealType = "LUNCH";
             _vm.MealName = "Pollo a la plancha";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -432,7 +392,7 @@ namespace eu.foodmission.platform.Tests
                     EventType = ClientEventTypes.MealMeatFree,
                     IsChecked = true
                 }
-            };
+            });
 
             _mockMealLogService.Setup(s => s.CreateAsync(It.IsAny<CreateMealLogRequest>()))
                 .ReturnsAsync((new MealLog { id = "ml-1" }, null));
@@ -453,7 +413,7 @@ namespace eu.foodmission.platform.Tests
         public async Task SubmitQuickMealLogAsync_WhenNothingChecked_DoesNotSendRequestAndSetsErrorMessage()
         {
             _vm.SelectedMealType = "SNACK";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -467,7 +427,7 @@ namespace eu.foodmission.platform.Tests
                     EventType = ClientEventTypes.MealSustainablePlate,
                     IsChecked = false
                 }
-            };
+            });
 
             string toastRequested = null;
             _vm.ShowToastRequest += msg => toastRequested = msg;
@@ -485,7 +445,7 @@ namespace eu.foodmission.platform.Tests
         public async Task SubmitQuickMealLogAsync_WithFlags_SendsFlagsAndExcludesMeatConsumed()
         {
             _vm.SelectedMealType = "DINNER";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -505,7 +465,7 @@ namespace eu.foodmission.platform.Tests
                     EventType = ClientEventTypes.MealMeatConsumed,
                     IsChecked = true
                 }
-            };
+            });
 
             _mockMealLogService.Setup(s => s.CreateAsync(It.IsAny<CreateMealLogRequest>()))
                 .ReturnsAsync((new MealLog { id = "ml-2" }, null));
@@ -524,7 +484,7 @@ namespace eu.foodmission.platform.Tests
         public async Task SubmitQuickMealLogAsync_WhenBackendReturnsError_SetsErrorDetailAndReturnsFalse()
         {
             _vm.SelectedMealType = "LUNCH";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -532,7 +492,7 @@ namespace eu.foodmission.platform.Tests
                     EventType = ClientEventTypes.MealMeatFree,
                     IsChecked = true
                 }
-            };
+            });
 
             var expectedError = new ApiErrorResponse
             {
@@ -557,7 +517,7 @@ namespace eu.foodmission.platform.Tests
         public async Task SubmitQuickMealLogAsync_WhenBackendThrowsException_SetsErrorDetailAndReturnsFalse()
         {
             _vm.SelectedMealType = "LUNCH";
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem
                 {
@@ -565,7 +525,7 @@ namespace eu.foodmission.platform.Tests
                     EventType = ClientEventTypes.MealMeatFree,
                     IsChecked = true
                 }
-            };
+            });
 
             _mockMealLogService.Setup(s => s.CreateAsync(It.IsAny<CreateMealLogRequest>()))
                 .ThrowsAsync(new System.Exception("Connection refused"));
@@ -954,10 +914,10 @@ namespace eu.foodmission.platform.Tests
 
         private void CheckOneMealFlag()
         {
-            _vm.Questions = new System.Collections.Generic.List<QuickMealCheckItem>
+            _vm.Sections = OneSection(new System.Collections.Generic.List<QuickMealCheckItem>
             {
                 new QuickMealCheckItem { Id = "q-meat-free", EventType = ClientEventTypes.MealMeatFree, IsChecked = true }
-            };
+            });
         }
 
         [Test]
@@ -1068,5 +1028,8 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(DateTime.Today, _vm.SelectedLogDay);
             Assert.IsNotEmpty(_vm.SelectedMealType);
         }
+
+        private static System.Collections.Generic.List<QuickMealSection> OneSection(System.Collections.Generic.List<QuickMealCheckItem> items) =>
+            new System.Collections.Generic.List<QuickMealSection> { new QuickMealSection { Id = "sec_test", Items = items } };
     }
 }

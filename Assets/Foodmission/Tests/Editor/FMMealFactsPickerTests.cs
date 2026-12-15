@@ -45,19 +45,14 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void SetContent_WithoutSections_RendersFallbackCards_AndReplacesPreviousContent()
+        public void SetContent_WithoutSections_ClearsPreviousContent()
         {
             var picker = new FMMealFactsPicker();
             picker.SetContent(MealFacts.BuildStandardSections());
 
-            picker.SetContent(new List<QuickMealSection>(), new List<QuickMealCheckItem>
-            {
-                new QuickMealCheckItem { Id = "a", Prompt = "A" },
-                new QuickMealCheckItem { Id = "b", Prompt = "B" }
-            });
+            picker.SetContent(new List<QuickMealSection>());
 
-            Assert.AreEqual(0, picker.Query(className: "fm-quick-meal-accordion-section").ToList().Count);
-            Assert.AreEqual(2, picker.Query(className: "fm-quick-meal-question-card").ToList().Count);
+            Assert.AreEqual(0, picker.childCount);
         }
     }
 }
