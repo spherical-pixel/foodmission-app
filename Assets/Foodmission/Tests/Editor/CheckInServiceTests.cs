@@ -448,5 +448,50 @@ namespace eu.foodmission.platform.Tests
             CollectionAssert.DoesNotContain(plan.MealDays.Where(d => d.DayQuestions.Count > 0).Select(d => d.Day).ToArray(), Now.Date.AddDays(-1));
             Assert.AreEqual(3, plan.MealDays.Count(d => d.DayQuestions.Count > 0));
         }
+
+        // ── Flags already logged (spec 2026-12-10 §4.1) ───────
+
+        private static MealLog Log(DateTime atLocal, string type, string[] flags, string status = "CONFIRMED") =>
+            new MealLog { typeOfMeal = type, timestamp = atLocal.ToUniversalTime().ToString("o"), flags = flags, status = status };
+
+        [Test]
+        public void RecordMealLogs_CountsFlagsPerDay()
+        {
+            var inputs = new CheckInInputs { NowLocal = Now };
+            string[] legumes = { ClientEventTypes.MealLegumeConsumed };
+
+            CheckInService.RecordMealLogs(inputs, new[]
+            {
+                Log(Now.Date.AddHours(8), "BREAKFAST", legumes),
+                Log(Now.Date.AddHours(12), "OTHER", legumes),
+                Log(Now.Date.AddDays(-1).AddHours(13), "LUNCH", legumes)
+            });
+
+            Assert.AreEqual(2, inputs.LoggedCount(Now.Date, ClientEventTypes.MealLegumeConsumed));
+            Assert.AreEqual(1, inputs.LoggedCount(Now.Date.AddDays(-1), ClientEventTypes.MealLegumeConsumed));
+            Assert.AreEqual(0, inputs.LoggedCount(Now.Date, ClientEventTypes.MealMeatConsumed));
+        }
+
+        [Test]
+        public void RecordMealLogs_DraftLogs_DoNotCountFlags()
+        {
+            var inputs = new CheckInInputs { NowLocal = Now };
+
+            CheckInService.RecordMealLogs(inputs, new[] { Log(Now.Date.AddHours(13), "LUNCH", new[] { ClientEventTypes.MealLegumeConsumed }, "DRAFT") });
+
+            Assert.AreEqual(0, inputs.LoggedCount(Now.Date, ClientEventTypes.MealLegumeConsumed));
+            CollectionAssert.Contains(inputs.LoggedMealTypes[Now.Date], "LUNCH", "a draft still takes its meal");
+        }
+
+        [Test]
+        public void RecordMealLogs_NullFlags_AreIgnored()
+        {
+            var inputs = new CheckInInputs { NowLocal = Now };
+
+            CheckInService.RecordMealLogs(inputs, new[] { Log(Now.Date.AddHours(13), "LUNCH", null), null });
+
+            Assert.AreEqual(1, inputs.LoggedMeals.Count);
+            Assert.IsEmpty(inputs.LoggedMeals[0].Flags);
+        }
     }
 }

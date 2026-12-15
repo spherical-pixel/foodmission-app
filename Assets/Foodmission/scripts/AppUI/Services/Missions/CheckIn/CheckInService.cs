@@ -94,27 +94,7 @@ namespace eu.foodmission.platform
                     {
                         return (null, logsError);
                     }
-                    foreach (MealLog log in logs?.data ?? Array.Empty<MealLog>())
-                    {
-                        if (log == null || string.IsNullOrEmpty(log.typeOfMeal) || !TryParseLocal(log.timestamp, out DateTime atLocal))
-                        {
-                            continue;
-                        }
-                        DateTime day = atLocal.Date;
-                        foreach (string swap in log.swaps ?? Array.Empty<string>())
-                        {
-                            if (!string.IsNullOrEmpty(swap))
-                            {
-                                inputs.LoggedSwaps.Add((atLocal, swap));
-                            }
-                        }
-                        if (!inputs.LoggedMealTypes.TryGetValue(day, out HashSet<string> types))
-                        {
-                            types = new HashSet<string>();
-                            inputs.LoggedMealTypes[day] = types;
-                        }
-                        types.Add(log.typeOfMeal);
-                    }
+                    RecordMealLogs(inputs, logs?.data);
                 }
 
                 List<MissionReportStep> daySteps = inputs.Missions
@@ -195,6 +175,33 @@ namespace eu.foodmission.platform
             {
                 Debug.LogError($"[CheckInService] LoadPlanAsync failed: {ex.Message}");
                 return (null, new ApiErrorResponse { message = ex.Message });
+            }
+        }
+
+        /// <summary>Meal types, swaps and flags of the window's meal logs. A draft takes its meal type, but its flags count toward nothing.</summary>
+        public static void RecordMealLogs(CheckInInputs inputs, IEnumerable<MealLog> logs)
+        {
+            foreach (MealLog log in logs ?? Array.Empty<MealLog>())
+            {
+                if (log == null || string.IsNullOrEmpty(log.typeOfMeal) || !TryParseLocal(log.timestamp, out DateTime atLocal))
+                {
+                    continue;
+                }
+                foreach (string swap in log.swaps ?? Array.Empty<string>())
+                {
+                    if (!string.IsNullOrEmpty(swap))
+                    {
+                        inputs.LoggedSwaps.Add((atLocal, swap));
+                    }
+                }
+                if (!inputs.LoggedMealTypes.TryGetValue(atLocal.Date, out HashSet<string> types))
+                {
+                    types = new HashSet<string>();
+                    inputs.LoggedMealTypes[atLocal.Date] = types;
+                }
+                types.Add(log.typeOfMeal);
+                bool isDraft = string.Equals(log.status, "DRAFT", StringComparison.OrdinalIgnoreCase);
+                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags));
             }
         }
 

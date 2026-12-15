@@ -47,7 +47,28 @@ namespace eu.foodmission.platform
         public readonly List<(DateTime AtLocal, string Swap)> LoggedSwaps = new List<(DateTime AtLocal, string Swap)>();
         /// <summary>Events reported from the product detail (real food ids), for the "already counted" hint.</summary>
         public readonly List<CheckInProductReport> ProductReports = new List<CheckInProductReport>();
+        /// <summary>Meal logs of the window, with the flags that count for the rules.</summary>
+        public readonly List<CheckInLoggedMeal> LoggedMeals = new List<CheckInLoggedMeal>();
         public DateTime NowLocal;
+
+        /// <summary>How many of that day's meal logs carry the flag.</summary>
+        public int LoggedCount(DateTime day, string flag) => LoggedMeals.Count(m => m.AtLocal.Date == day.Date && m.Flags.Contains(flag));
+    }
+
+    /// <summary>A meal log of the window.</summary>
+    public sealed class CheckInLoggedMeal
+    {
+        public DateTime AtLocal { get; }
+        public string TypeOfMeal { get; }
+        /// <summary>Flags that count for the rules: none for a draft.</summary>
+        public IReadOnlyList<string> Flags { get; }
+
+        public CheckInLoggedMeal(DateTime atLocal, string typeOfMeal, IReadOnlyList<string> flags = null)
+        {
+            AtLocal = atLocal;
+            TypeOfMeal = typeOfMeal;
+            Flags = flags ?? Array.Empty<string>();
+        }
     }
 
     /// <summary>One product-detail event: its food, time, array values and string metadata (to match fixed metadata).</summary>
