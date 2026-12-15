@@ -38,12 +38,12 @@ namespace eu.foodmission.platform
         [ObservableProperty]
         private bool _isUpToDate;
 
-        [ObservableProperty]
-        private string _nutriPromptKey;
-
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
         public string OnlyMissionCode { get; private set; }
         public CheckInPlan Plan { get; private set; } = CheckInPlan.Empty;
+
+        /// <summary>Nutri's text for the current step. Read from the step, so it is already right when the step change is notified.</summary>
+        public string NutriPromptKey => PromptKeyFor(CurrentStepIndex);
         public CheckInAnswers Answers { get; private set; } = CheckInAnswers.For(CheckInPlan.Empty);
         public int SummaryStepIndex => Plan.StepCount;
         public bool HasPartialSend => _pendingItems != null && _pendingItems.Any(i => i.Sent);
@@ -120,7 +120,7 @@ namespace eu.foodmission.platform
                 CurrentStepIndex = Math.Max(0, first);
                 _enteredSteps.Clear();
                 _enteredSteps.Add(CurrentStepIndex);
-                NutriPromptKey = PromptKeyFor(CurrentStepIndex);
+                OnPropertyChanged(nameof(NutriPromptKey));
                 RefreshStepState();
                 RequestRebuildSteps();
             }
@@ -146,7 +146,7 @@ namespace eu.foodmission.platform
             IsUpToDate = false;
             // Day pages are sorted most recent first
             CurrentStepIndex = Plan.StepOfDay(Plan.MealDays.First(CanRaise).Day);
-            NutriPromptKey = PromptKeyFor(CurrentStepIndex);
+            OnPropertyChanged(nameof(NutriPromptKey));
             RefreshStepState();
             RequestRebuildSteps();
         }
@@ -774,7 +774,7 @@ namespace eu.foodmission.platform
             {
                 _catchUpSkipped = false;
             }
-            NutriPromptKey = PromptKeyFor(stepIndex);
+            OnPropertyChanged(nameof(NutriPromptKey));
             return Task.CompletedTask;
         }
 

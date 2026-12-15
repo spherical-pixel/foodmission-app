@@ -166,6 +166,10 @@
     --fm-table-row-alt-bg: rgba(255, 255, 255, 0.10);
     --fm-surface-bg-alt: #F5F5F5;
     --fm-card-bg: rgba(255, 255, 255, 0.90);
+    /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
+    --fm-checkin-card-bg: rgba(0, 25, 20, 0.45);
+    --fm-checkin-band-bg: #2A6B59;
+    --fm-checkin-border: rgba(214, 240, 234, 0.45);
     /* Progress wheels (ring >= 3:1 vs --fm-card-bg, checked by ProgressWheelThemeContrastTests) */
     --fm-wheel-co2: #2E7D32;
     --fm-wheel-energy: #B25E00;
@@ -313,6 +317,10 @@
     --fm-table-row-alt-bg: rgba(255, 255, 255, 0.06);
     --fm-surface-bg-alt: #0f1f1c;
     --fm-card-bg: rgba(15, 30, 26, 0.95);
+    /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
+    --fm-checkin-card-bg: rgba(10, 20, 18, 0.65);
+    --fm-checkin-band-bg: #1B5245;
+    --fm-checkin-border: rgba(168, 224, 211, 0.45);
     /* Progress wheels (ring >= 3:1 vs --fm-card-bg, checked by ProgressWheelThemeContrastTests) */
     --fm-wheel-co2: #66BB6A;
     --fm-wheel-energy: #FFB74D;

@@ -5714,6 +5714,14 @@ MonoBehaviour:
       bogatega z vlakninami, zato ta dan ne \u0161teje za misijo."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Misija: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Misije: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

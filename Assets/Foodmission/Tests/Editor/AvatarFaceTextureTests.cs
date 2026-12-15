@@ -1,10 +1,8 @@
 using NUnit.Framework;
 using System.Threading.Tasks;
 using UnityEngine;
-using eu.foodmission.platform;
-using eu.foodmission.platform.Tests;
 
-namespace eu.foodmission.tests
+namespace eu.foodmission.platform.Tests
 {
     [TestFixture]
     public class AvatarFaceTextureTests

@@ -32,7 +32,7 @@ namespace eu.foodmission.platform.Tests
             }
         }
 
-        private static string ThemeBlock(string selector)
+        internal static string ThemeBlock(string selector)
         {
             string uss = File.ReadAllText(Path.Combine(Application.dataPath, "Foodmission/AppUI/Foodmission_Theme.uss"));
             int start = uss.IndexOf(selector + " {", StringComparison.Ordinal);
@@ -41,14 +41,14 @@ namespace eu.foodmission.platform.Tests
             return uss.Substring(start, end - start);
         }
 
-        private static string Var(string block, string name)
+        internal static string Var(string block, string name)
         {
             Match m = Regex.Match(block, Regex.Escape(name) + @"\s*:\s*([^;]+);");
             Assert.IsTrue(m.Success, $"{name} not defined");
             return m.Groups[1].Value.Trim();
         }
 
-        private static Color ParseColor(string value)
+        internal static Color ParseColor(string value)
         {
             if (value.StartsWith("#", StringComparison.Ordinal))
             {
@@ -64,7 +64,7 @@ namespace eu.foodmission.platform.Tests
                 float.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture) / 255f, a);
         }
 
-        private static Color Composite(Color top, Color bottom)
+        internal static Color Composite(Color top, Color bottom)
         {
             return new Color(
                 top.r * top.a + bottom.r * (1 - top.a),
@@ -78,7 +78,7 @@ namespace eu.foodmission.platform.Tests
             return 0.2126 * Channel(c.r) + 0.7152 * Channel(c.g) + 0.0722 * Channel(c.b);
         }
 
-        private static double Contrast(Color a, Color b)
+        internal static double Contrast(Color a, Color b)
         {
             double la = Luminance(a), lb = Luminance(b);
             return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);

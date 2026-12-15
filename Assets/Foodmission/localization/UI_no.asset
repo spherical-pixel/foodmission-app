@@ -5696,6 +5696,14 @@ MonoBehaviour:
       s\xE5 denne dagen teller ikke for oppdraget."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Oppdrag: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Oppdrag: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

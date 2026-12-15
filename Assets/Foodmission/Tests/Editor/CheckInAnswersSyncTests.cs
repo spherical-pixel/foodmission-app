@@ -71,6 +71,20 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void UnsentAnswers_AreRetried_OnlyWhilePendingWithASession()
+        {
+            var state = new AppState { accessToken = "t", checkInAnswers = new[] { Entry("M.A5.1", 1) }, checkInAnswersPendingSync = true };
+            Assert.IsTrue(AuthService.HasUnsentCheckInAnswers(state));
+
+            state.accessToken = "";
+            Assert.IsFalse(AuthService.HasUnsentCheckInAnswers(state), "no session");
+
+            state.accessToken = "t";
+            state.checkInAnswersPendingSync = false;
+            Assert.IsFalse(AuthService.HasUnsentCheckInAnswers(state), "already sent");
+        }
+
+        [Test]
         public void Remember_SetsPending()
         {
             AppState state = AppReducers.RememberCheckInAnswersReducer(new AppState(), AppActions.rememberCheckInAnswers.Invoke(new[] { Entry("M.A5.1", 0) }));

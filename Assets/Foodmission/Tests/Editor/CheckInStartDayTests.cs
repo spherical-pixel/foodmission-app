@@ -101,6 +101,27 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void StepperRow_KeepsTheHintInTheTextColumn_AndTheStepperLast()
+        {
+            FMArrowStepper stepper = MissionCheckInScreen.Stepper(0, 6, _ => { });
+
+            var row = MissionCheckInScreen.StepperRow("Label", "Hint", stepper);
+
+            Assert.AreEqual(2, row.childCount);
+            Assert.AreEqual(2, row[0].childCount, "label and hint share the column");
+            Assert.AreSame(stepper, row[1]);
+            Assert.AreEqual(1, MissionCheckInScreen.StepperRow("Label", null, MissionCheckInScreen.Stepper(0, 6, _ => { }))[0].childCount);
+        }
+
+        [Test]
+        public void MissionHeader_NamesEachMissionOnce_AndIsLeftOutWithoutTitles()
+        {
+            Assert.AreEqual(("MISSION_CHECKIN_MISSION", "A"), MissionCheckInScreen.MissionHeader(new[] { "A", "A" }));
+            Assert.AreEqual(("MISSION_CHECKIN_MISSIONS", "A, B"), MissionCheckInScreen.MissionHeader(new[] { "A", null, "B" }));
+            Assert.IsNull(MissionCheckInScreen.MissionHeader(new string[] { null, "" }).Key);
+        }
+
+        [Test]
         public void Meat_LoggedBeforeTheStart_DoesNotFillTheCounter()
         {
             CheckInInputs inputs = Inputs("M.B1.2", "BREAKFAST", 8, ClientEventTypes.MealMeatConsumed);

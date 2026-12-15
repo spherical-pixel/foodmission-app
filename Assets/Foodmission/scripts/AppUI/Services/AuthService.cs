@@ -80,6 +80,33 @@ namespace eu.foodmission.platform
 
         private async Task<bool> CheckSessionCoreAsync()
         {
+            bool valid = await VerifySessionAsync();
+            if (valid && HasUnsentCheckInAnswers(_storeService.GetAppState()))
+            {
+                _ = SendPendingCheckInAnswersAsync();
+            }
+            return valid;
+        }
+
+        /// <summary>Answered check-in days whose PATCH failed: sent again when the app opens.</summary>
+        public static bool HasUnsentCheckInAnswers(AppState state) =>
+            state != null && state.checkInAnswersPendingSync && !string.IsNullOrEmpty(state.accessToken) && state.checkInAnswers?.Length > 0;
+
+        /// <summary>Loads the profile first: the PATCH replaces the server list and carries every setting, so both must be merged.</summary>
+        private async Task SendPendingCheckInAnswersAsync()
+        {
+            ProfileResponse profile = await FetchProfileAsync(_storeService.GetAppState().accessToken);
+            if (profile == null)
+            {
+                // Still offline: they stay pending
+                return;
+            }
+            DispatchProfileSynced(profile);
+            await SyncSettingsAsync();
+        }
+
+        private async Task<bool> VerifySessionAsync()
+        {
             AppState state = _storeService.GetAppState();
 
             // Check if there is a token and it has not expired

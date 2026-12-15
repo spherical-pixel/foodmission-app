@@ -48,6 +48,28 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void ByMissions_SharedCounter_IsApartFromTheOnesOfASingleMission()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.B5.1", Now.Date), M("M.B5.5", Now.Date))).MealDays.Single();
+
+            var groups = CheckInCounterRules.ByMissions(day.Counters);
+
+            Assert.AreEqual(2, groups.Count);
+            CollectionAssert.AreEqual(new[] { Half }, groups[0].Select(c => c.EventType).ToArray());
+            CollectionAssert.AreEqual(new[] { "M.B5.1", "M.B5.5" }, groups[0][0].Missions.Select(m => m.Code).ToArray());
+            CollectionAssert.AreEqual(new[] { Full, Expired }, groups[1].Select(c => c.EventType).ToArray());
+            CollectionAssert.AreEqual(new[] { "M.B5.5" }, groups[1][0].Missions.Select(m => m.Code).ToArray());
+        }
+
+        [Test]
+        public void ByMissions_OneMission_IsOneGroup()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.I5.3", Now.Date))).MealDays.Single();
+
+            Assert.AreEqual(1, CheckInCounterRules.ByMissions(day.Counters).Count);
+        }
+
+        [Test]
         public void Rows_FollowTheMissions_WithTheirLabelsAndHints()
         {
             CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.I5.3", Now.Date), M("M.I5.5", Now.Date))).MealDays.Single();

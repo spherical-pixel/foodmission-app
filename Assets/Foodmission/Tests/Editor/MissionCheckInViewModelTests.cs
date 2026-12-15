@@ -1053,6 +1053,33 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(CheckInStepKind.Summary, _vm.KindOf(_vm.CurrentStepIndex), "no past day is left: no catch-up step");
         }
 
+        // The screen renders Nutri's text as soon as the step changes: the previous step's text has other placeholders
+        [Test]
+        public async Task NutriPrompt_BelongsToTheNewStep_WhenTheStepChangeIsNotified()
+        {
+            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            var prompts = new List<string>();
+            // The base class raises the step changes through its own event
+            ((StepFlowViewModelBase)_vm).PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MissionCheckInViewModel.CurrentStepIndex))
+                {
+                    prompts.Add(_vm.NutriPromptKey);
+                }
+            };
+
+            await _vm.GoNextAsync();
+            await _vm.GoPreviousAsync();
+            await _vm.GoNextAsync();
+            await _vm.GoNextAsync();
+
+            Assert.AreEqual(4, prompts.Count);
+            Assert.AreEqual("MISSION_CHECKIN_CATCH_UP_Q", prompts[0], "to the catch-up step");
+            Assert.AreEqual("MISSION_CHECKIN_Q_DAY", prompts[1], "back to today");
+            Assert.AreEqual("MISSION_CHECKIN_CATCH_UP_Q", prompts[2], "to the catch-up step again");
+            Assert.AreEqual("MISSION_CHECKIN_Q_DAY", prompts[3], "on to the first missing day");
+        }
+
         [Test]
         public async Task PastDaysLeft_DropsAsDaysAreAnswered()
         {

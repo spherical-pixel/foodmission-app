@@ -146,6 +146,26 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(json, PilotSurveyService.ShiftStoredDates(json, 7));
         }
 
+        // ── Answered check-in days ───────────────────────────
+
+        [Test]
+        public void CheckInAnswers_AfterShift_StillBelongToTheMovedAttemptAndDay()
+        {
+            DateTime start = new DateTime(2026, 12, 15, 10, 0, 0, DateTimeKind.Local);
+            string unknownStart = CheckInDayEntries.For("M.A1.1", null, start);
+
+            string[] shifted = CheckInDayEntries.ShiftStoredDates(
+                new[] { CheckInDayEntries.For("M.B5.1", start, start), unknownStart, "broken" }, 3);
+
+            CollectionAssert.AreEqual(new[]
+            {
+                CheckInDayEntries.For("M.B5.1", start.AddDays(-3), start.AddDays(-3)),
+                CheckInDayEntries.For("M.A1.1", null, start.AddDays(-3)),
+                "broken"
+            }, shifted);
+            CollectionAssert.IsEmpty(CheckInDayEntries.ShiftStoredDates(null, 3));
+        }
+
         // ── Celebration cursor (Home) ────────────────────────
 
         [Test]

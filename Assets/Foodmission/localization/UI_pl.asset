@@ -5808,6 +5808,14 @@ MonoBehaviour:
       bogatego w b\u0142onnik, wi\u0119c ten dzie\u0144 nie liczy si\u0119 do misji."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Misja: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Misje: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

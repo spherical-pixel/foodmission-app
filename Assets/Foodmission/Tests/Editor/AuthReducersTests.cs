@@ -218,8 +218,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task AuthService_RefreshAsync_WithNoRefreshToken_ReturnsFalse()
         {
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var localStorageService = new LocalStorageService();
+            var localStorageService = new TestLocalStorageService();
             var storeService = new StoreService(localStorageService);
             // AppState starts with empty refreshToken (default)
             var authService = new AuthService(storeService);
@@ -233,8 +232,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task AuthService_HandleUnauthorizedAsync_WithNoRefreshToken_LogsOutAndFiresOnSessionExpired()
         {
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var localStorageService = new LocalStorageService();
+            var localStorageService = new TestLocalStorageService();
             var storeService = new StoreService(localStorageService);
             var authService = new AuthService(storeService);
 
@@ -252,8 +250,7 @@ namespace eu.foodmission.platform.Tests
         public async Task AuthService_HandleUnauthorizedAsync_RepeatedAfterSessionEnded_FiresOnSessionExpiredOnce()
         {
             // Several screens getting 401 one after another must not log out and navigate to login more than once
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var localStorageService = new LocalStorageService();
+            var localStorageService = new TestLocalStorageService();
             var storeService = new StoreService(localStorageService);
             var authService = new AuthService(storeService);
 
@@ -271,8 +268,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task AuthService_CheckSessionAsync_WithoutAccessToken_ReturnsFalse()
         {
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var localStorageService = new LocalStorageService();
+            var localStorageService = new TestLocalStorageService();
             var storeService = new StoreService(localStorageService);
             var authService = new AuthService(storeService);
 
@@ -285,8 +281,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task AuthService_EnsureFreshTokenAsync_SignedOut_ReturnsNull()
         {
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var storeService = new StoreService(new LocalStorageService());
+            var storeService = new StoreService(new TestLocalStorageService());
             var authService = new AuthService(storeService);
 
             var header = await authService.EnsureFreshTokenAsync();
@@ -298,8 +293,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task AuthService_EnsureFreshTokenAsync_ValidToken_ReturnsCurrentHeader()
         {
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var storeService = new StoreService(new LocalStorageService());
+            var storeService = new StoreService(new TestLocalStorageService());
             int expiresAt = (int)(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600);
             storeService.store.Dispatch(AppActions.tokenRefreshed.Invoke(
                 new AppActions.TokenRefreshPayload("access-1", "Bearer", expiresAt, "refresh-1")));
@@ -315,8 +309,7 @@ namespace eu.foodmission.platform.Tests
         public async Task AuthService_EnsureFreshTokenAsync_ExpiringWithoutRefreshToken_KeepsCurrentHeader()
         {
             // Nothing to refresh with: the request goes out as is and a 401 is handled by ApiErrorHelper
-            UnityEngine.PlayerPrefs.DeleteAll();
-            var storeService = new StoreService(new LocalStorageService());
+            var storeService = new StoreService(new TestLocalStorageService());
             int expiresAt = (int)(System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 10);
             storeService.store.Dispatch(AppActions.tokenRefreshed.Invoke(
                 new AppActions.TokenRefreshPayload("access-1", "", expiresAt, "")));

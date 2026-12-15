@@ -5,6 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
+using Unity.AppUI.MVVM;
+using Unity.AppUI.Redux;
+
 using UnityEditor;
 using UnityEngine;
 
@@ -16,7 +19,7 @@ namespace eu.foodmission.platform.Editor
     /// Simulates the passing of days for the logged-in user: runs _desarrollo/local-env/advance-day.sh on the local
     /// backend (moves the user's history, then re-scores their missions like the hourly rules cron) and moves the dates
     /// the app keeps on the device by the same amount (check-in nudge, survey cycle, acknowledged failures, celebration
-    /// cursor). Works in and out of Play Mode; in Play Mode re-enter Home.
+    /// cursor, answered check-in days). Works in and out of Play Mode; in Play Mode re-enter Home.
     /// </summary>
     public static class DevTimeTravelMenu
     {
@@ -87,6 +90,11 @@ namespace eu.foodmission.platform.Editor
             ShiftStored(storage, PilotSurveyService.CycleStorageKeyFor(userId), days, PilotSurveyService.ShiftStoredDates, "survey cycle", shifted);
             ShiftStored(storage, DailyFoodFactService.StorageKey(userId), days, DailyFoodFactService.ShiftStoredDates, "daily food fact", shifted);
 
+            if (ShiftCheckInAnswers(storage, days))
+            {
+                shifted.Add("answered check-in days");
+            }
+
             // The celebration cursor is a raw PlayerPrefs key (no FM_ prefix)
             string cursorKey = HomeScreenViewModel.CelebrationCursorKey(userId);
             string cursor = PlayerPrefs.GetString(cursorKey, "");
@@ -99,6 +107,30 @@ namespace eu.foodmission.platform.Editor
 
             PlayerPrefs.Save();
             return shifted;
+        }
+
+        /// <summary>In Play Mode the store owns the state (and would overwrite the saved copy), so the change goes through it.</summary>
+        private static bool ShiftCheckInAnswers(LocalStorageService storage, int days)
+        {
+            IStoreService live = Application.isPlaying ? App.current?.services?.GetService<IStoreService>() : null;
+            AppState state = live != null ? live.GetAppState() : storage.GetValue<AppState>(StoreService.APP_STATE_KEY, null);
+            if (state?.checkInAnswers == null || state.checkInAnswers.Length == 0)
+            {
+                return false;
+            }
+
+            string[] moved = CheckInDayEntries.ShiftStoredDates(state.checkInAnswers, days);
+            if (live != null)
+            {
+                live.store.Dispatch(AppActions.rememberCheckInAnswers.Invoke(moved));
+            }
+            else
+            {
+                state.checkInAnswers = moved;
+                state.checkInAnswersPendingSync = true;
+                storage.SetValue(StoreService.APP_STATE_KEY, state);
+            }
+            return true;
         }
 
         private static void ShiftStored(LocalStorageService storage, string key, int days, Func<string, int, string> shift, string label, List<string> shifted)

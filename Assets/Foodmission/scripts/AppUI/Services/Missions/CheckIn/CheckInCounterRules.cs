@@ -23,6 +23,12 @@ namespace eu.foodmission.platform
                 : plan.MealDays[dayIndex].Counters.Where(c => c.EventType != countedFlag).ToList();
         }
 
+        /// <summary>Counters that count for exactly the same missions, together: each group gets its own mission header.</summary>
+        public static IReadOnlyList<IReadOnlyList<CheckInCounter>> ByMissions(IEnumerable<CheckInCounter> counters) =>
+            counters.GroupBy(c => string.Join("|", c.Missions.Select(m => m.Code.ToUpperInvariant()).Distinct().OrderBy(code => code, StringComparer.Ordinal)))
+                .Select(g => (IReadOnlyList<CheckInCounter>)g.ToList())
+                .ToList();
+
         /// <summary>New meals told for a counter, never over the room left that day.</summary>
         public static int Units(CheckInCounter counter, CheckInMealDayAnswer answer) =>
             answer != null && answer.Counters.TryGetValue(counter.EventType, out int units) ? Math.Max(0, Math.Min(units, counter.Max)) : 0;

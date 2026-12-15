@@ -5699,6 +5699,14 @@ MonoBehaviour:
       ricco di fibre, quindi questo giorno non conta per la missione."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Missione: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Missioni: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

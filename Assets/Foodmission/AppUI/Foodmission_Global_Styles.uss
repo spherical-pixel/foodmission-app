@@ -2724,7 +2724,7 @@
 
 
 .fm-mission-report-body {
-    background-color: var(--fm-surface-bg-transparent);
+    background-color: var(--fm-checkin-card-bg);
     border-radius: 32px;
     padding: 24px;
     flex-shrink: 0;
@@ -2759,15 +2759,88 @@
     color: var(--appui-primary-1000);
     -unity-font-style: italic;
     white-space: normal;
-    margin: 0 4px 8px 4px;
+    margin: 0 0 20px 0;
+}
+
+/* Counter row: the texts wrap in their column and the stepper stays on the right */
+.fm-mission-report-stepper-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.fm-mission-report-stepper-row__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 24px;
+}
+
+.fm-mission-report-stepper-row__label {
+    color: var(--appui-foregrounds-100);
+    white-space: normal;
+}
+
+.fm-mission-report-stepper-row__texts > .fm-mission-report-meal-hint {
+    margin: 14px 0 0 0;
+}
+
+.fm-mission-report-stepper-row > .fm-simple-stepper {
+    flex-shrink: 0;
+}
+
+.fm-mission-report-stepper-row .fm-arrow-stepper__label {
+    flex-basis: 96px;
+}
+
+/* White arrows over the translucent card; at the limit they only fade, without the filled disabled button */
+.fm-mission-report-stepper-row .fm-arrow-stepper__row .appui-button .appui-icon {
+    --unity-image-tint-color: var(--appui-foregrounds-100);
+}
+
+.fm-mission-report-stepper-row .fm-arrow-stepper__row .appui-button:disabled {
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 0.35;
 }
 
 /* Check-in day card: day questions above the meals */
+/* One box per mission on a day page. The rows inside bring their own bottom margin */
+.fm-mission-report-section {
+    border-width: 2px;
+    border-color: var(--fm-checkin-border);
+    border-radius: 24px;
+    padding: 0 28px 8px 28px;
+    margin: 0 0 32px 0;
+}
+
+/* Tinted band across the top of the box: the negative margins undo its side padding */
+.fm-mission-report-section > .fm-mission-report-mission {
+    background-color: var(--fm-checkin-band-bg);
+    color: var(--appui-foregrounds-100);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    margin: 0 -28px 28px -28px;
+    padding: 18px 28px;
+}
+
+/* "Mission: name" above each section of the check-in; not italic, so it doesn't read as help text */
+.fm-mission-report-mission {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+    margin: 24px 0 8px 0;
+}
+
 .fm-mission-report-day-question {
     -unity-font-style: bold;
     white-space: normal;
-    margin: 8px 0 4px 0;
+    margin: 0 0 8px 0;
     color: var(--appui-foregrounds-100);
+}
+
+/* Asked once for several missions: their headers come after it */
+.fm-mission-report-day-question--over-missions {
+    margin: 20px 0 28px 0;
 }
 
 .fm-mission-report-day-separator {
@@ -2780,7 +2853,7 @@
 .fm-checkin-strip {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 
 .fm-checkin-strip__day {
@@ -2798,9 +2871,9 @@
 }
 
 .fm-checkin-strip__mark {
-    width: 64px;
-    height: 64px;
-    border-radius: 32px;
+    width: 84px;
+    height: 84px;
+    border-radius: 42px;
     border-width: 3px;
     border-color: rgba(128, 128, 128, 0.35);
     align-items: center;
@@ -2811,10 +2884,15 @@
 .fm-checkin-strip__number {
     color: var(--appui-foregrounds-100);
     font-size: var(--appui-font-sizes-body-sm);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
 }
 
 .fm-checkin-strip__day--open > .fm-checkin-strip__mark {
-    border-color: var(--appui-accent-100);
+    border-color: var(--appui-foregrounds-100);
 }
 
 .fm-checkin-strip__day--done > .fm-checkin-strip__mark {
@@ -2826,17 +2904,34 @@
     --unity-image-tint-color: #024639;
 }
 
-.fm-checkin-strip__day--current > .fm-checkin-strip__mark {
-    border-width: 6px;
-    border-color: var(--appui-accent-100);
+/* The day being asked about: filled circle and a bar below it. Today only keeps a bold initial */
+.fm-checkin-strip__day--current {
+    border-bottom-width: 6px;
+    border-bottom-color: var(--appui-foregrounds-100);
+    padding-bottom: 10px;
 }
 
-.fm-checkin-strip__day--current > .fm-checkin-strip__initial {
+.fm-checkin-strip__day--current > .fm-checkin-strip__mark {
+    border-width: 6px;
+    border-color: var(--appui-foregrounds-100);
+}
+
+.fm-checkin-strip__day--current.fm-checkin-strip__day--open > .fm-checkin-strip__mark {
+    background-color: var(--appui-foregrounds-100);
+}
+
+.fm-checkin-strip__day--current.fm-checkin-strip__day--open .fm-checkin-strip__number {
+    color: #024639;
+    -unity-font-style: bold;
+}
+
+.fm-checkin-strip__day--current > .fm-checkin-strip__initial,
+.fm-checkin-strip__day--today > .fm-checkin-strip__initial {
     -unity-font-style: bold;
 }
 
 .fm-checkin-strip__day--outside {
-    opacity: 0.35;
+    opacity: 0.5;
 }
 
 /* Long answers ("Fleischlose / vegetarische Gerichte") wrap inside the chip instead of widening it past the card */
@@ -2864,6 +2959,21 @@
 
 .fm-mission-report-chip--selected {
     border-color: var(--appui-accent-100);
+}
+
+/* A single answer as wide as the boxes above it */
+.fm-mission-report-row--wide > .fm-mission-report-chip {
+    flex-grow: 1;
+    margin: 4px 0;
+}
+
+/* Check-in only: the same chips sit on a light card in the product detail */
+.fm-mission-report-body .fm-mission-report-chip {
+    border-color: var(--fm-checkin-border);
+}
+
+.fm-mission-report-body .fm-mission-report-chip--selected {
+    border-color: var(--appui-foregrounds-100);
 }
 
 .fm-mission-report-bubble {
