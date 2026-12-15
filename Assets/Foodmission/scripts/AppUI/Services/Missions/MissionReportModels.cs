@@ -68,6 +68,8 @@ namespace eu.foodmission.platform
         MealDay,
         DayEvent,
         MissionStep,
+        /// <summary>"N days missing: shall we fill in the gaps?", before the past days.</summary>
+        CatchUp,
         Summary
     }
 

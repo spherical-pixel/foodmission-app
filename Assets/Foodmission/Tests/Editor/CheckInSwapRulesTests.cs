@@ -45,7 +45,7 @@ namespace eu.foodmission.platform.Tests
             }
             var (plan, answers) = Make(inputs);
 
-            CheckInSwapOption option = Option(plan, answers, 0, Snack);
+            CheckInSwapOption option = Option(plan, answers, plan.MealDays.Count - 1, Snack);
             Assert.AreEqual(4, option.Logged);
             Assert.AreEqual(1, option.Max);
         }
@@ -57,11 +57,11 @@ namespace eu.foodmission.platform.Tests
             inputs.LoggedSwaps.Add((inputs.Missions[0].StartLocal.Value.AddHours(3), BeefToLegumes));
             var (plan, answers) = Make(inputs);
 
-            CheckInSwapOption option = Option(plan, answers, 0, BeefToLegumes);
+            CheckInSwapOption option = Option(plan, answers, plan.MealDays.Count - 1, BeefToLegumes);
             Assert.IsFalse(option.IsCounter);
             Assert.AreEqual(1, option.Logged);
             Assert.AreEqual(0, option.Max);
-            Assert.AreEqual(1, Option(plan, answers, 1, BeefToLegumes).Max, "only that day");
+            Assert.AreEqual(1, Option(plan, answers, 0, BeefToLegumes).Max, "only that day");
         }
 
         [Test]

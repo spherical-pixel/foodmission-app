@@ -244,7 +244,7 @@ namespace eu.foodmission.platform.Tests
         {
             DateTime start = Now.Date.AddDays(-3).AddHours(15);
             var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B6.2", 0f, start));
-            answers.MealDays[0].DayAnswers["M.B6.2"] = 0;
+            answers.MealDays[plan.MealDays.Count - 1].DayAnswers["M.B6.2"] = 0;
 
             Assert.AreEqual(start.ToUniversalTime().ToString("o"), CheckInBuilder.Build(plan, answers, "r1", Now).Single().MealLog.timestamp);
         }

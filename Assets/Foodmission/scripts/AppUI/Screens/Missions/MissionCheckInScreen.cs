@@ -21,7 +21,8 @@ namespace eu.foodmission.platform
     public class MissionCheckInScreen : StepFlowScreenBase<MissionCheckInViewModel>
     {
         protected override int StepCount => _viewModel != null && _viewModel.StepCount > 0 ? _viewModel.StepCount : 1;
-        protected override string NextButtonLabel => "@UI:TXT_NEXT";
+        protected override string NextButtonLabel => _viewModel != null && _viewModel.KindOf(_viewModel.CurrentStepIndex) == CheckInStepKind.CatchUp
+            ? "@UI:MISSION_CHECKIN_CATCH_UP" : "@UI:TXT_NEXT";
         protected override string PreviousButtonLabel => "@UI:TXT_BACK";
         // Nothing marked: the last button only closes
         protected override string CompleteButtonLabel => _viewModel != null && _viewModel.IsSummaryEmpty ? "@UI:MISSION_CHECKIN_CLOSE" : "@UI:MISSION_REPORT_SEND";
@@ -198,10 +199,13 @@ namespace eu.foodmission.platform
             }
 
             int step = _viewModel.CurrentStepIndex;
-            string message = _viewModel.KindOf(step) == CheckInStepKind.MealDay
-                ? LF(_viewModel.NutriPromptKey, DayLabel(_viewModel.Plan.MealDays[_viewModel.ItemIndexOf(step)].Day,
-                    capitalize: L(_viewModel.NutriPromptKey).StartsWith("{0}", StringComparison.Ordinal)))
-                : L(_viewModel.NutriPromptKey);
+            string message = _viewModel.KindOf(step) switch
+            {
+                CheckInStepKind.MealDay => LF(_viewModel.NutriPromptKey, DayLabel(_viewModel.Plan.MealDays[_viewModel.ItemIndexOf(step)].Day,
+                    capitalize: L(_viewModel.NutriPromptKey).StartsWith("{0}", StringComparison.Ordinal))),
+                CheckInStepKind.CatchUp => LF(_viewModel.NutriPromptKey, _viewModel.Plan.PastDayCount),
+                _ => L(_viewModel.NutriPromptKey)
+            };
             if (_bubbleText.text == message && _bubbleCard != null && _bubbleCard.ClassListContains("fm-step-flow__guide-card--visible"))
             {
                 return;
@@ -236,8 +240,7 @@ namespace eu.foodmission.platform
                 }
             });
             // Only meals can also be logged elsewhere in the app (quick meal log); every other answer goes through Nutri
-            if (stepIndex == 0 && _viewModel != null && _viewModel.KindOf(stepIndex) == CheckInStepKind.MealDay &&
-                _viewModel.Plan.MealDays[0].OpenMealTypes.Count > 0)
+            if (_viewModel != null && stepIndex == FirstMealsStep())
             {
                 var hint = new Text { text = L("MISSION_REPORT_INTRO") };
                 hint.AddToClassList("fm-mission-report-hint");
@@ -254,6 +257,10 @@ namespace eu.foodmission.platform
             }
             return root;
         }
+
+        /// <summary>First page asking per meal, -1 when none does.</summary>
+        private int FirstMealsStep() => _viewModel.Plan.Steps.ToList()
+            .FindIndex(s => s.Kind == CheckInStepKind.MealDay && _viewModel.Plan.MealDays[s.Index].OpenMealTypes.Count > 0);
 
         // ── Step rendering ────────────────────────────────────
 
@@ -293,6 +300,9 @@ namespace eu.foodmission.platform
                 case CheckInStepKind.MissionStep:
                     RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], body);
                     break;
+                case CheckInStepKind.CatchUp:
+                    RenderCatchUp(body);
+                    break;
             }
         }
 
@@ -301,11 +311,38 @@ namespace eu.foodmission.platform
         {
             schedule.Execute(() =>
             {
-                for (int step = 0; _viewModel != null && step < _viewModel.Plan.MealDays.Count; step++)
+                for (int step = 0; _viewModel != null && step < _viewModel.Plan.StepCount; step++)
                 {
-                    RenderStep(step);
+                    if (_viewModel.KindOf(step) == CheckInStepKind.MealDay)
+                    {
+                        RenderStep(step);
+                    }
                 }
             });
+        }
+
+        /// <summary>The question is in Nutri's bubble and "Catch up" is the Next button: the card only holds the way out.</summary>
+        private void RenderCatchUp(VisualElement body)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("fm-mission-report-row");
+            row.Add(Chip(L("MISSION_NUDGE_NOT_NOW"), false, SkipCatchUp));
+            body.Add(row);
+        }
+
+        private async void SkipCatchUp()
+        {
+            try
+            {
+                if (_viewModel != null)
+                {
+                    await _viewModel.SkipCatchUpAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInScreen] Skip catch-up failed: {ex.Message}");
+            }
         }
 
         private void RenderMealDay(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement body)
@@ -744,7 +781,7 @@ namespace eu.foodmission.platform
         // "Monday, November 2": the check-in reaches 7 days back, so the weekday alone can be ambiguous
         private string DayLabel(DateTime day, bool capitalize = false)
         {
-            DateTime today = _viewModel.Clock().Date;
+            DateTime today = _viewModel.Plan.Today;
             if (day.Date == today)
             {
                 return L("MISSION_REPORT_DAY_TODAY");
@@ -755,7 +792,7 @@ namespace eu.foodmission.platform
 
         private string DayChipLabel(DateTime day)
         {
-            DateTime today = _viewModel.Clock().Date;
+            DateTime today = _viewModel.Plan.Today;
             return day.Date == today ? L("MISSION_REPORT_DAY_TODAY") : DayFormat.Capitalize(DayFormat.Short(day, Formatter), Formatter);
         }
 

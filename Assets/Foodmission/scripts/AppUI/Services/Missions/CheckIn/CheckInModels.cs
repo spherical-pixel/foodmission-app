@@ -207,12 +207,15 @@ namespace eu.foodmission.platform
         public IReadOnlyList<CheckInMissionRef> Waiting { get; }
         /// <summary>The day's swap question, null when no swap mission is asked per day that day.</summary>
         public CheckInSwapQuestion SwapQuestion { get; }
+        /// <summary>Nothing on the page is pending: a past day like this is only reached from the day strip.</summary>
+        public bool IsDecided { get; }
 
         public CheckInMealDay(DateTime day, bool hasAnyLog, IReadOnlyList<string> openMealTypes, IReadOnlyList<CheckInMealQuestion> questions,
             IReadOnlyList<string> hintKeys = null, IReadOnlyList<CheckInDayQuestion> dayQuestions = null, IReadOnlyList<CheckInMissionRef> waiting = null,
-            CheckInSwapQuestion swapQuestion = null)
+            CheckInSwapQuestion swapQuestion = null, bool isDecided = false)
         {
             SwapQuestion = swapQuestion;
+            IsDecided = isDecided;
             Day = day;
             HasAnyLog = hasAnyLog;
             OpenMealTypes = openMealTypes;
@@ -277,6 +280,19 @@ namespace eu.foodmission.platform
             RecordedValues.TryGetValue(day.Date, out HashSet<string> values) ? values : NoValues;
     }
 
+    /// <summary>One step of the check-in: its kind and the index of its item in the plan's list of that kind.</summary>
+    public readonly struct CheckInStepRef
+    {
+        public CheckInStepKind Kind { get; }
+        public int Index { get; }
+
+        public CheckInStepRef(CheckInStepKind kind, int index)
+        {
+            Kind = kind;
+            Index = index;
+        }
+    }
+
     public sealed class CheckInPlan
     {
         public static readonly CheckInPlan Empty = new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInDayEvent>(), new List<CheckInMissionStep>());
@@ -286,22 +302,68 @@ namespace eu.foodmission.platform
         /// <summary>Missions this check-in asks something for, in first-asked order (result lines after sending).</summary>
         public IReadOnlyList<CheckInMissionRef> AskedMissions { get; }
 
+        /// <summary>Today first, then most recent first: a lower index is asked earlier.</summary>
         public List<CheckInMealDay> MealDays { get; }
         public List<CheckInDayEvent> DayEvents { get; }
         public List<CheckInMissionStep> MissionSteps { get; }
 
-        public int StepCount => MealDays.Count + DayEvents.Count + MissionSteps.Count;
+        /// <summary>Local day the plan was made on: it stays "today" even if midnight passes before sending.</summary>
+        public DateTime Today { get; }
+        /// <summary>First day of the window of the missions asked.</summary>
+        public DateTime FirstDay { get; }
+        /// <summary>Order of the check-in: today, week steps, catch-up (with pending past days), past days.</summary>
+        public IReadOnlyList<CheckInStepRef> Steps { get; }
+        /// <summary>Past days still to be told about.</summary>
+        public int PastDayCount { get; }
+
+        public int StepCount => Steps.Count;
         public bool IsEmpty => StepCount == 0;
 
         public CheckInPlan(List<CheckInMealDay> mealDays, List<CheckInDayEvent> dayEvents, List<CheckInMissionStep> missionSteps,
-            IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> askedMissions = null)
+            IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> askedMissions = null,
+            DateTime today = default, DateTime firstDay = default)
         {
+            Today = today.Date;
+            FirstDay = firstDay.Date;
             Secured = secured ?? Array.Empty<CheckInMissionRef>();
             AskedMissions = askedMissions ?? Array.Empty<CheckInMissionRef>();
             MealDays = mealDays;
             DayEvents = dayEvents;
             MissionSteps = missionSteps;
+            PastDayCount = mealDays.Count(d => d.Day < Today && !d.IsDecided);
+
+            var steps = new List<CheckInStepRef>();
+            steps.AddRange(Refs(CheckInStepKind.MealDay, mealDays.Count).Where(s => mealDays[s.Index].Day >= Today));
+            steps.AddRange(Refs(CheckInStepKind.DayEvent, dayEvents.Count));
+            steps.AddRange(Refs(CheckInStepKind.MissionStep, missionSteps.Count));
+            if (PastDayCount > 0)
+            {
+                steps.Add(new CheckInStepRef(CheckInStepKind.CatchUp, 0));
+            }
+            steps.AddRange(Refs(CheckInStepKind.MealDay, mealDays.Count).Where(s => mealDays[s.Index].Day < Today));
+            Steps = steps;
         }
+
+        private static IEnumerable<CheckInStepRef> Refs(CheckInStepKind kind, int count) =>
+            Enumerable.Range(0, count).Select(i => new CheckInStepRef(kind, i));
+
+        /// <summary>Step of a day's page, -1 when the day has none.</summary>
+        public int StepOfDay(DateTime day)
+        {
+            for (int i = 0; i < Steps.Count; i++)
+            {
+                if (Steps[i].Kind == CheckInStepKind.MealDay && MealDays[Steps[i].Index].Day == day.Date)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        /// <summary>A past day with nothing pending: Next and Back pass over it.</summary>
+        public bool IsDecidedPastDay(int step) =>
+            step >= 0 && step < Steps.Count && Steps[step].Kind == CheckInStepKind.MealDay &&
+            MealDays[Steps[step].Index].IsDecided && MealDays[Steps[step].Index].Day < Today;
 
         /// <summary>
         /// Past days the user hasn't told anything about: no meal log at all, or an open day-event day.
@@ -326,7 +388,7 @@ namespace eu.foodmission.platform
             DateTime today = nowLocal.Date;
             DateTime first = notBeforeLocal?.Date ?? DateTime.MinValue;
             var pending = new List<(CheckInMissionRef Mission, DateTime Day)>();
-            foreach (CheckInMealDay day in MealDays)
+            foreach (CheckInMealDay day in MealDays.OrderBy(d => d.Day))
             {
                 pending.AddRange(day.Waiting.Select(m => (m, day.Day)));
             }

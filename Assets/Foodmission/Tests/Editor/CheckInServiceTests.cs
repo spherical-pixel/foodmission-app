@@ -87,8 +87,8 @@ namespace eu.foodmission.platform.Tests
 
             Assert.IsNull(error);
             // A1.3 since yesterday: yesterday (lunch logged → other types open) and today
-            CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-1), Now.Date }, plan.MealDays.Select(d => d.Day).ToArray());
-            Assert.IsFalse(plan.MealDays[0].OpenMealTypes.Contains("LUNCH"));
+            CollectionAssert.AreEqual(new[] { Now.Date, Now.Date.AddDays(-1) }, plan.MealDays.Select(d => d.Day).ToArray());
+            Assert.IsFalse(plan.MealDays[1].OpenMealTypes.Contains("LUNCH"));
             // A5.4 since 2 days ago, -2 already recorded
             CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-1), Now.Date }, plan.DayEvents.Single().OpenDays);
             // B2.1 completed, A2.1 pending rule → no mission steps

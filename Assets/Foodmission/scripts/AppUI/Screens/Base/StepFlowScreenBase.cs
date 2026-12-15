@@ -367,7 +367,7 @@ namespace eu.foodmission.platform
 
             if (_progressBar != null)
             {
-                _progressBar.CurrentStep = index;
+                _progressBar.CurrentStep = _viewModel.ProgressIndexOf(index);
             }
 
             // All steps share step-body-scroll, so a new step would open at the previous step's scroll position.
@@ -433,7 +433,7 @@ namespace eu.foodmission.platform
 
             if (_progressBar != null)
             {
-                _progressBar.StepCount = _viewModel.StepCount;
+                _progressBar.StepCount = _viewModel.ProgressCount;
             }
         }
 

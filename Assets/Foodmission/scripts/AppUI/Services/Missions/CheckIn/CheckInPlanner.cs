@@ -157,7 +157,8 @@ namespace eu.foodmission.platform
             allDays.UnionWith(dayQuestions.SelectMany(q => q.Window));
             allDays.UnionWith(swapMissions.SelectMany(m => m.Window));
             var mealDays = new List<CheckInMealDay>();
-            foreach (DateTime dayKey in allDays)
+            // Today first, then most recent first (spec 2026-12-10 §5.1)
+            foreach (DateTime dayKey in allDays.Reverse())
             {
                 var entry = new KeyValuePair<DateTime, List<MealContribution>>(dayKey,
                     mealByDay.TryGetValue(dayKey, out List<MealContribution> contributions) ? contributions : new List<MealContribution>());
@@ -237,7 +238,9 @@ namespace eu.foodmission.platform
 
             AddAsked(asked, openDayEvents.Select(e => new CheckInMissionRef(e.MissionCode, e.MissionTitle, e.StartLocal)));
             AddAsked(asked, missionSteps.Select(m => new CheckInMissionRef(m.MissionCode, m.MissionTitle, m.StartLocal)));
-            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured, asked);
+            DateTime today = inputs.NowLocal.Date;
+            DateTime firstDay = askable.Select(m => MissionReportDays.Allowed(m.StartLocal, inputs.NowLocal)[0]).DefaultIfEmpty(today).Min();
+            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured, asked, today, firstDay);
         }
 
         /// <summary>Reportable and before its deadline (past it nothing counts any more; the backend fails it within the hour).</summary>
