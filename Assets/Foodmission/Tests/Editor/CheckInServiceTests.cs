@@ -404,17 +404,17 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task RememberDayAnswers_SkipsThoseDaysNextTime_PerUser()
+        public async Task RememberDayAnswers_MarksThoseDaysNextTime_PerUser()
         {
             OnlyDayMission("M.B6.2", 0f);
             _service.RememberDayAnswers(new[] { ("M.B6.2", (DateTime?)DayMissionStart, Now.Date.AddDays(-2)) });
 
             var (plan, _) = await _service.LoadPlanAsync();
-            CollectionAssert.DoesNotContain(plan.MealDays.Where(d => d.DayQuestions.Count > 0).Select(d => d.Day).ToArray(), Now.Date.AddDays(-2));
+            Assert.IsTrue(plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-2)).IsDecided);
 
             _store.SetAppState(new AppState { userId = "u2", userCurrentQuestId = "q1" });
             var (other, _) = await _service.LoadPlanAsync();
-            CollectionAssert.Contains(other.MealDays.Where(d => d.DayQuestions.Count > 0).Select(d => d.Day).ToArray(), Now.Date.AddDays(-2));
+            Assert.IsFalse(other.MealDays.Single(d => d.Day == Now.Date.AddDays(-2)).IsDecided);
         }
 
         [Test]

@@ -144,15 +144,17 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void IsAnswered_WhenAnyCounterMoved_OrNothingToAdd()
         {
-            var answer = new CheckInMealDayAnswer();
-            Assert.IsFalse(CheckInCounterRules.IsAnswered(answer));
+            var plan = CheckInPlanner.Plan(Inputs(M("M.A5.1", Now.Date), M("M.A5.2", Now.Date)));
+            var answers = CheckInAnswers.For(plan);
+            CheckInMealDayAnswer answer = answers.MealDays[0];
+            Assert.IsFalse(CheckInCounterRules.IsAnswered(plan, answers, 0));
 
             answer.Counters[Half] = 1;
-            Assert.IsTrue(CheckInCounterRules.IsAnswered(answer));
+            Assert.IsTrue(CheckInCounterRules.IsAnswered(plan, answers, 0));
 
             answer.Counters.Clear();
             answer.NothingToAdd = true;
-            Assert.IsTrue(CheckInCounterRules.IsAnswered(answer));
+            Assert.IsTrue(CheckInCounterRules.IsAnswered(plan, answers, 0));
         }
 
         [Test]

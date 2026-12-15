@@ -260,28 +260,19 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void MealDays_Today_OffersMealTypesFromTwoHoursBeforeTheirTypicalHour()
+        public void Morning_OffersAllMealTypes()
         {
-            var inputs = Inputs(PerMeal(Now.Date.AddDays(-1)));
-            inputs.NowLocal = Now.Date.AddHours(10);
+            var inputs = Inputs(M("M.B1.1", Now.Date));
+            inputs.NowLocal = Now.Date.AddHours(8);
 
-            var plan = CheckInPlanner.Plan(inputs);
-
-            CheckInMealDay today = plan.MealDays.Single(d => d.Day == Now.Date);
-            CollectionAssert.AreEqual(new[] { "BREAKFAST" }, today.OpenMealTypes.ToArray());
-            CheckInMealDay yesterday = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
-            Assert.AreEqual(CheckInMealTypes.All.Length, yesterday.OpenMealTypes.Count, "past days offer every meal type");
-
-            inputs.NowLocal = Now.Date.AddHours(11);
-            CollectionAssert.AreEqual(new[] { "BREAKFAST", "LUNCH" }, CheckInPlanner.Plan(inputs).MealDays.Single(d => d.Day == Now.Date).OpenMealTypes.ToArray());
+            CollectionAssert.AreEqual(CheckInMealTypes.All, CheckInPlanner.Plan(inputs).MealDays.Single().OpenMealTypes.ToArray());
         }
 
         [Test]
-        public void MealDays_TodayWithEveryOfferedMealLogged_IsSkipped()
+        public void MealDays_TodayWithEveryMainMealLogged_IsSkipped()
         {
             var inputs = Inputs(PerMeal());
-            inputs.NowLocal = Now.Date.AddHours(10);
-            inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "BREAKFAST" };
+            inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "BREAKFAST", "LUNCH", "DINNER" };
 
             Assert.IsFalse(CheckInPlanner.Plan(inputs).MealDays.Any(d => d.Day == Now.Date));
         }
@@ -418,15 +409,82 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Plan_LoggedDayQuestion_SkipsDaysWithAnyLog()
+        public void Plan_LoggedDayQuestion_IsNotPendingOnDaysWithAnyLog()
         {
             var inputs = Inputs(MP("M.I1.3", 0f));
             inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "LUNCH" };
 
             var plan = CheckInPlanner.Plan(inputs);
 
-            CollectionAssert.DoesNotContain(DaysAsking(plan, "M.I1.3").ToArray(), Now.Date.AddDays(-2));
-            CollectionAssert.Contains(DaysAsking(plan, "M.I1.3").ToArray(), Now.Date.AddDays(-1));
+            Assert.IsTrue(DayOf(plan, -2).IsDecided);
+            Assert.IsFalse(DayOf(plan, -1).IsDecided);
+        }
+
+        [Test]
+        public void I13_AnsweredNo_CanStillBecomeYes()
+        {
+            var inputs = Inputs(MP("M.I1.3", 0f));
+            inputs.DecidedDays["M.I1.3"] = new HashSet<DateTime> { Now.Date };
+            inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "OTHER" };
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(Now.Date.AddHours(12), "OTHER", new[] { ClientEventTypes.MealMeatFree }));
+            var plan = CheckInPlanner.Plan(inputs);
+            var answers = CheckInAnswers.For(plan);
+
+            answers.MealDays[0].DayAnswers["M.I1.3"] = 1;
+            Assert.IsEmpty(CheckInBuilder.Build(plan, answers, "r1", Now), "No again: the day already counts");
+
+            answers.MealDays[0].DayAnswers["M.I1.3"] = 0;
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatConsumed }, CheckInBuilder.Build(plan, answers, "r1", Now).Single().MealLog.flags);
+
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(Now.Date.AddHours(13), "OTHER", new[] { ClientEventTypes.MealMeatConsumed }));
+            CollectionAssert.DoesNotContain(DaysAsking(CheckInPlanner.Plan(inputs), "M.I1.3").ToArray(), Now.Date, "already Yes");
+        }
+
+        private static CheckInMealDay DayOf(CheckInPlan plan, int offset) => plan.MealDays.Single(d => d.Day == Now.Date.AddDays(offset));
+
+        [TestCase("M.A5.1")]
+        [TestCase("M.A1.1")]
+        [TestCase("M.A6.2")]
+        [TestCase("M.B6.1")]
+        [TestCase("M.B1.4")]
+        [TestCase("M.B1.1")]
+        public void DecidedDay_KeepsItsPage_MarkedDecided_ForEveryForm(string code)
+        {
+            var inputs = Inputs(MP(code, 0f));
+            Assert.IsFalse(DayOf(CheckInPlanner.Plan(inputs), 0).IsDecided);
+            Assert.IsFalse(DayOf(CheckInPlanner.Plan(inputs), -1).IsDecided);
+
+            inputs.DecidedDays[code] = new HashSet<DateTime> { Now.Date, Now.Date.AddDays(-1) };
+            CheckInPlan plan = CheckInPlanner.Plan(inputs);
+
+            Assert.IsTrue(DayOf(plan, 0).IsDecided);
+            Assert.IsTrue(DayOf(plan, -1).IsDecided);
+            Assert.IsFalse(DayOf(plan, -2).IsDecided);
+        }
+
+        [Test]
+        public void DayWithOneOfTwoMissionsDecided_IsNotDecided()
+        {
+            foreach (var (one, other) in new[] { ("M.A5.1", "M.A5.2"), ("M.B6.1", "M.B6.2"), ("M.I1.1", "M.I1.2") })
+            {
+                var inputs = Inputs(MP(one, 0f), MP(other, 0f));
+                inputs.DecidedDays[one] = new HashSet<DateTime> { Now.Date };
+
+                Assert.IsFalse(DayOf(CheckInPlanner.Plan(inputs), 0).IsDecided, one);
+            }
+        }
+
+        [Test]
+        public void DecidedDays_AreNotCountedInTheCatchUp()
+        {
+            var inputs = Inputs(MP("M.A5.1", 0f));
+            inputs.DecidedDays["M.A5.1"] = new HashSet<DateTime> { Now.Date.AddDays(-1), Now.Date.AddDays(-2) };
+
+            CheckInPlan plan = CheckInPlanner.Plan(inputs);
+
+            Assert.AreEqual(1, plan.PastDayCount);
+            Assert.AreEqual(1, plan.PendingPastDays(Now));
+            CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-3) }, plan.WaitingMissions(Now).Single().Days.ToArray());
         }
 
         [Test]
@@ -451,12 +509,16 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Plan_DecidedDay_NotAskedAgain()
+        public void DecidedQuestion_IsNeverRequired()
         {
-            var inputs = Inputs(MP("M.B6.2", 0f));
-            inputs.DecidedDays["M.B6.2"] = new HashSet<DateTime> { Now.Date.AddDays(-2) };
+            var inputs = Inputs(MP("M.A6.3", 0f), MP("M.A1.3", 0f));
+            inputs.DecidedDays["M.A6.3"] = new HashSet<DateTime> { Now.Date };
+            var plan = CheckInPlanner.Plan(inputs);
+            var answers = CheckInAnswers.For(plan);
 
-            CollectionAssert.DoesNotContain(DaysAsking(CheckInPlanner.Plan(inputs), "M.B6.2").ToArray(), Now.Date.AddDays(-2));
+            answers.MealDays[0].Counters[ClientEventTypes.MealLegumeConsumed] = 1;
+
+            Assert.IsEmpty(CheckInDayRules.MissingRequired(plan, answers, 0));
         }
 
         [Test]
@@ -698,15 +760,15 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void DecidedDay_IsNotAskedForThatMission()
+        public void DecidedSwapDay_CanStillGetSwaps()
         {
             var inputs = Inputs(MP("M.B6.5", 0f));
             inputs.DecidedDays["M.B6.5"] = new HashSet<DateTime> { Now.Date.AddDays(-1) };
 
             var plan = CheckInPlanner.Plan(inputs);
 
-            Assert.IsNull(SwapsOn(plan, Now.Date.AddDays(-1)));
-            Assert.IsNotNull(SwapsOn(plan, Now.Date));
+            Assert.IsNotNull(SwapsOn(plan, Now.Date.AddDays(-1)));
+            Assert.IsTrue(DayOf(plan, -1).IsDecided);
         }
 
         [Test]

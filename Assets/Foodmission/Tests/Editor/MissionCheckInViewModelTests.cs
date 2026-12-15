@@ -816,7 +816,7 @@ namespace eu.foodmission.platform.Tests
         {
             CheckInPlan source = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.B6.2", 0f)));
             List<CheckInMealDay> days = source.MealDays
-                .Select((d, i) => new CheckInMealDay(d.Day, d.HasAnyLog, d.OpenMealTypes, d.Questions, dayQuestions: d.DayQuestions, isDecided: i == 2)).ToList();
+                .Select((d, i) => new CheckInMealDay(d.Day, d.HasAnyLog, d.OpenMealTypes, d.Questions, dayQuestions: d.DayQuestions, pending: i == 2 ? CheckInPending.None : CheckInPending.Questions)).ToList();
             await LoadPlanAsync(new CheckInPlan(days, new List<CheckInDayEvent>(), new List<CheckInMissionStep>(), today: source.Today, firstDay: source.FirstDay));
             Assert.AreEqual(2, _vm.Plan.PastDayCount);
             // today, catch-up, 2 open past days, summary
@@ -874,6 +874,151 @@ namespace eu.foodmission.platform.Tests
             _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 2);
 
             Assert.AreEqual(2, _vm.BuildSummary().Single().Count);
+        }
+
+        // ── One answer closes the day (spec 2026-12-10 §5.3) ──
+
+        private List<(string Code, DateTime? Start, DateTime Day)> CaptureRemembered()
+        {
+            var remembered = new List<(string, DateTime?, DateTime)>();
+            _checkIn.Setup(c => c.RememberDayAnswers(It.IsAny<IEnumerable<(string, DateTime?, DateTime)>>()))
+                .Callback<IEnumerable<(string, DateTime?, DateTime)>>(a => remembered.AddRange(a));
+            return remembered;
+        }
+
+        private async Task LoadDecidedAsync(int[] decidedOffsets, params CheckInMission[] missions)
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(missions);
+            foreach (CheckInMission mission in missions)
+            {
+                inputs.DecidedDays[mission.Code] = new HashSet<DateTime>(decidedOffsets.Select(o => Now.Date.AddDays(o)));
+            }
+            await LoadPlanAsync(CheckInPlanner.Plan(inputs));
+        }
+
+        [Test]
+        public async Task NothingToAdd_OnlyRemembersTheDay()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
+            var remembered = CaptureRemembered();
+            bool dismissed = false;
+            _vm.CheckInDismissed += () => dismissed = true;
+
+            Assert.IsFalse(_vm.IsDayAnswered(Now.Date));
+            _vm.ToggleNothingToAdd(0);
+            Assert.IsTrue(_vm.IsDayAnswered(Now.Date));
+            await _vm.GoToStepAsync(_vm.SummaryStepIndex);
+            Assert.AreEqual("MISSION_CHECKIN_RESULT", _vm.NutriPromptKey, "something was told, even if it sends nothing");
+            await _vm.GoNextAsync();
+
+            Assert.IsEmpty(_sent);
+            CollectionAssert.AreEquivalent(new[] { "M.A5.1", "M.A5.2" }, remembered.Select(r => r.Code));
+            Assert.IsTrue(remembered.All(r => r.Day == Now.Date));
+            Assert.IsTrue(dismissed);
+        }
+
+        [Test]
+        public async Task MovingOneCounter_DecidesAllCountersOfThePage()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
+            var remembered = CaptureRemembered();
+
+            _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 1);
+            await CompleteAsync();
+
+            CollectionAssert.AreEquivalent(new[] { "M.A5.1", "M.A5.2" }, remembered.Select(r => r.Code));
+        }
+
+        [Test]
+        public async Task UntouchedPage_IsNotRemembered()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            var remembered = CaptureRemembered();
+
+            _vm.SetCount(1, 1);
+            await CompleteAsync();
+
+            Assert.IsEmpty(remembered);
+        }
+
+        [Test]
+        public async Task TellingOneMeal_DecidesThePerMealMissions()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            var remembered = CaptureRemembered();
+
+            Assert.IsFalse(_vm.IsDayAnswered(Now.Date));
+            _vm.ToggleMeal(0, "LUNCH");
+            Assert.IsTrue(_vm.IsDayAnswered(Now.Date));
+            await CompleteAsync();
+
+            CollectionAssert.AreEquivalent(new[] { "M.B1.1", "M.B1.5" }, remembered.Select(r => r.Code));
+        }
+
+        [Test]
+        public async Task TodayDecided_StartsAtTheFirstThingLeft()
+        {
+            await LoadDecidedAsync(new[] { 0 }, CheckInPlannerTests.M("M.A5.1", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B2.1"));
+            Assert.AreEqual(CheckInStepKind.MissionStep, _vm.KindOf(_vm.CurrentStepIndex));
+            Assert.AreEqual(_vm.Plan.MissionSteps[0].Step.PromptKey, _vm.NutriPromptKey);
+
+            await LoadDecidedAsync(new[] { 0 }, CheckInPlannerTests.M("M.A5.1", Now.Date.AddDays(-1)));
+            Assert.AreEqual(CatchUpStep(), _vm.CurrentStepIndex);
+            Assert.IsFalse(_vm.IsUpToDate);
+        }
+
+        [Test]
+        public async Task AllDaysDecided_IsUpToDate_AndOpenAnswersShowsToday()
+        {
+            await LoadDecidedAsync(new[] { 0, -1 }, CheckInPlannerTests.M("M.A5.1", Now.Date.AddDays(-1)));
+            Assert.IsTrue(_vm.IsUpToDate);
+            Assert.IsTrue(_vm.CanChangeAnswers);
+
+            _vm.OpenAnswers();
+
+            Assert.IsFalse(_vm.IsUpToDate);
+            Assert.IsFalse(_vm.CanChangeAnswers);
+            Assert.AreEqual(DayStep(0), _vm.CurrentStepIndex);
+            Assert.AreEqual("MISSION_CHECKIN_Q_DAY", _vm.NutriPromptKey);
+        }
+
+        [Test]
+        public async Task NothingAsked_IsUpToDate_WithoutAnswersToChange()
+        {
+            await LoadAsync(null);
+
+            Assert.IsTrue(_vm.IsUpToDate);
+            Assert.IsFalse(_vm.CanChangeAnswers);
+        }
+
+        [Test]
+        public async Task DecidedPastDay_RaisedFromTheStrip_SendsOnlyTheDifference()
+        {
+            DateTime yesterday = Now.Date.AddDays(-1);
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.1", yesterday));
+            inputs.DecidedDays["M.A5.1"] = new HashSet<DateTime> { yesterday };
+            inputs.LoggedMealTypes[yesterday] = new HashSet<string> { "OTHER" };
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(yesterday.AddHours(12), "OTHER", new[] { ClientEventTypes.FoodWasteHalfPlateSaved }));
+            await LoadPlanAsync(CheckInPlanner.Plan(inputs));
+
+            await _vm.GoToDayAsync(yesterday);
+            _vm.SetCounterUnits(_vm.CurrentStepIndex, ClientEventTypes.FoodWasteHalfPlateSaved, 1);
+            await CompleteAsync();
+
+            CreateMealLogRequest log = _sent.Single().Single().MealLog;
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.FoodWasteHalfPlateSaved }, log.flags);
+            Assert.AreEqual(yesterday.AddHours(12).ToUniversalTime().ToString("o"), log.timestamp);
+        }
+
+        [Test]
+        public async Task Close_WithOnlyNoAnswers_AsksForConfirmation()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.B6.1", Now.Date));
+            Assert.IsFalse(_vm.HasUnsentAnswers);
+
+            _vm.SetDayAnswer(0, "M.B6.1", 1);
+
+            Assert.IsTrue(_vm.HasUnsentAnswers);
         }
     }
 }

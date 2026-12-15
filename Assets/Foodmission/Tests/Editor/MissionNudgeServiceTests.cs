@@ -381,5 +381,20 @@ namespace eu.foodmission.platform.Tests
             Assert.IsNull(nudge.MissionTitle);
             Assert.IsEmpty(nudge.MissionDays);
         }
+
+        [Test]
+        public async Task DecidedPastDays_AreNotMissing()
+        {
+            await SeeQuestDaysAgo(6);
+            DateTime today = _now.ToLocalTime().Date;
+            var inputs = new CheckInInputs { NowLocal = _now.ToLocalTime() };
+            inputs.Missions.Add(new CheckInMission("M.A5.1", "Small plates", MissionInteractionCatalog.Get("M.A5.1"), today.AddDays(-4)));
+            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(() => (CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            Assert.AreEqual(MissionNudgeKind.MissingDays, (await _service.GetNudgeAsync()).Kind);
+
+            inputs.DecidedDays["M.A5.1"] = new HashSet<DateTime>(Enumerable.Range(1, 4).Select(i => today.AddDays(-i)));
+
+            Assert.IsNull(await _service.GetNudgeAsync());
+        }
     }
 }

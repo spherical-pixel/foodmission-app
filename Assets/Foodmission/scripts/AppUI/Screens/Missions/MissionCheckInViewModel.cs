@@ -20,6 +20,7 @@ namespace eu.foodmission.platform
         private const string CatchUpPromptKey = "MISSION_CHECKIN_CATCH_UP_Q";
         private const string SummaryPromptKey = "MISSION_REPORT_SUMMARY_TITLE";
         private const string EmptySummaryPromptKey = "MISSION_CHECKIN_SUMMARY_EMPTY";
+        private const string ThanksPromptKey = "MISSION_CHECKIN_RESULT";
 
         private readonly ICheckInService _checkInService;
         private readonly IMissionEventEmitter _emitter;
@@ -51,7 +52,10 @@ namespace eu.foodmission.platform
         public bool IsSummaryEmpty => _outcome == null && CurrentItems().Count == 0;
 
         /// <summary>Leaving now would lose answers that were not sent (closing asks for confirmation).</summary>
-        public bool HasUnsentAnswers => _outcome == null && CurrentItems().Any(i => !i.Sent);
+        public bool HasUnsentAnswers => _outcome == null && (CurrentItems().Any(i => !i.Sent) || AnsweredDays().Count > 0);
+
+        /// <summary>Up to date, but with day pages that can still be raised (<see cref="OpenAnswers"/>).</summary>
+        public bool CanChangeAnswers => IsUpToDate && Plan.MealDays.Count > 0;
 
         /// <summary>The plan could not be loaded: the screen leaves after showing the error.</summary>
         public bool LoadFailed { get; private set; }
@@ -99,12 +103,13 @@ namespace eu.foodmission.platform
 
                 Plan = plan ?? CheckInPlan.Empty;
                 Answers = CheckInAnswers.For(Plan);
-                IsUpToDate = Plan.IsEmpty;
+                int first = Plan.FirstOpenStep;
+                IsUpToDate = first < 0;
                 _reportId = Guid.NewGuid().ToString("N");
                 _pendingItems = null;
                 StepCount = GetStepCount();
-                CurrentStepIndex = 0;
-                NutriPromptKey = PromptKeyFor(0);
+                CurrentStepIndex = Math.Max(0, first);
+                NutriPromptKey = PromptKeyFor(CurrentStepIndex);
                 RefreshStepState();
                 RequestRebuildSteps();
             }
@@ -118,6 +123,28 @@ namespace eu.foodmission.platform
             {
                 IsLoading = false;
             }
+        }
+
+        /// <summary>Up to date: opens today's page, or the most recent day with one, to add to what was told.</summary>
+        public void OpenAnswers()
+        {
+            if (!CanChangeAnswers)
+            {
+                return;
+            }
+            IsUpToDate = false;
+            // Day pages are sorted most recent first
+            CurrentStepIndex = Plan.StepOfDay(Plan.MealDays[0].Day);
+            NutriPromptKey = PromptKeyFor(CurrentStepIndex);
+            RefreshStepState();
+            RequestRebuildSteps();
+        }
+
+        /// <summary>Nothing is left to ask about this day: told before, told now, or no page for it.</summary>
+        public bool IsDayAnswered(DateTime day)
+        {
+            int index = Plan.MealDays.FindIndex(d => d.Day == day.Date);
+            return index < 0 || CheckInDayRules.IsDayAnswered(Plan, Answers, index);
         }
 
         public CheckInStepKind KindOf(int stepIndex) =>
@@ -695,7 +722,7 @@ namespace eu.foodmission.platform
             if (items.Count == 0)
             {
                 // "No" answers send nothing but still decide their days
-                _checkInService.RememberDayAnswers(AnsweredDayQuestions());
+                _checkInService.RememberDayAnswers(AnsweredDays());
                 CheckInDismissed?.Invoke();
                 return;
             }
@@ -712,7 +739,7 @@ namespace eu.foodmission.platform
                     return;
                 }
 
-                _checkInService.RememberDayAnswers(AnsweredDayQuestions());
+                _checkInService.RememberDayAnswers(AnsweredDays());
                 List<(MissionProgress Progress, CheckInResultLine Line)> results = await TryGetMissionResultsAsync();
                 MissionProgress single = string.IsNullOrEmpty(OnlyMissionCode) ? null : results.Select(r => r.Progress).FirstOrDefault();
                 _outcome = new CheckInOutcome(_pendingItems.Count, single, results);
@@ -732,8 +759,8 @@ namespace eu.foodmission.platform
 
         // ── Helpers ───────────────────────────────────────────
 
-        /// <summary>Day questions answered in this check-in (also "No", which sends nothing).</summary>
-        private List<(string MissionCode, DateTime? StartLocal, DateTime Day)> AnsweredDayQuestions()
+        /// <summary>Missions and days answered in this check-in (also "No" and "Nothing to add", which send nothing).</summary>
+        private List<(string MissionCode, DateTime? StartLocal, DateTime Day)> AnsweredDays()
         {
             var answered = new List<(string, DateTime?, DateTime)>();
             for (int i = 0; i < Plan.MealDays.Count && i < Answers.MealDays.Count; i++)
@@ -742,6 +769,14 @@ namespace eu.foodmission.platform
                 answered.AddRange(CheckInDayRules.Visible(Plan, Answers, i)
                     .Where(q => dayAnswers.ContainsKey(q.MissionCode))
                     .Select(q => (q.MissionCode, q.StartLocal, Plan.MealDays[i].Day)));
+                if (CheckInCounterRules.IsAnswered(Plan, Answers, i))
+                {
+                    answered.AddRange(Plan.MealDays[i].Counters.SelectMany(c => c.Missions).Select(m => (m.Code, m.StartLocal, Plan.MealDays[i].Day)));
+                }
+                if (CheckInDayRules.TellsAMeal(Plan.MealDays[i], Answers.MealDays[i]))
+                {
+                    answered.AddRange(Plan.MealDays[i].MealMissions.Select(m => (m.Code, m.StartLocal, Plan.MealDays[i].Day)));
+                }
                 // The swap question answers for every mission behind it
                 CheckInSwapQuestion swapQuestion = Plan.MealDays[i].SwapQuestion;
                 if (swapQuestion != null && CheckInSwapRules.IsAnswered(Answers.MealDays[i]) && CheckInSwapRules.Visible(Plan, Answers, i).Count > 0)
@@ -749,7 +784,7 @@ namespace eu.foodmission.platform
                     answered.AddRange(swapQuestion.Missions.Select(m => (m.Code, m.StartLocal, Plan.MealDays[i].Day)));
                 }
             }
-            return answered;
+            return answered.Distinct().ToList();
         }
 
         /// <summary>
@@ -840,7 +875,7 @@ namespace eu.foodmission.platform
             CheckInStepKind.DayEvent => Plan.DayEvents[ItemIndexOf(stepIndex)].Step.PromptKey,
             CheckInStepKind.MissionStep => Plan.MissionSteps[ItemIndexOf(stepIndex)].Step.PromptKey,
             CheckInStepKind.CatchUp => CatchUpPromptKey,
-            _ => IsSummaryEmpty ? EmptySummaryPromptKey : SummaryPromptKey
+            _ => !IsSummaryEmpty ? SummaryPromptKey : AnsweredDays().Count > 0 ? ThanksPromptKey : EmptySummaryPromptKey
         };
 
         private string MealDayPromptKeyFor(CheckInMealDay day)

@@ -41,7 +41,7 @@ namespace eu.foodmission.platform
         /// <summary>Event type → local day → upper-cased array values already recorded that day (DayChecklist steps).</summary>
         public readonly Dictionary<string, Dictionary<DateTime, HashSet<string>>> RecordedValues =
             new Dictionary<string, Dictionary<DateTime, HashSet<string>>>(StringComparer.Ordinal);
-        /// <summary>Mission code → days whose day question was already answered on this device.</summary>
+        /// <summary>Mission code → days already answered for it: they are marked, never hidden.</summary>
         public readonly Dictionary<string, HashSet<DateTime>> DecidedDays = new Dictionary<string, HashSet<DateTime>>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Every swap of the loaded meal logs, with the log's local time (several per log, repeated per log).</summary>
         public readonly List<(DateTime AtLocal, string Swap)> LoggedSwaps = new List<(DateTime AtLocal, string Swap)>();
@@ -129,6 +129,8 @@ namespace eu.foodmission.platform
         public int MaxUnits => Math.Max(0, CheckInCounterRules.MaxPerDay - LoggedUnits);
         /// <summary>The day already has a meal log, so it counts as logged without this answer.</summary>
         public bool DayHasLog { get; }
+        /// <summary>A logged day counts by itself: there, "No" sends nothing and the answer is never required.</summary>
+        public bool IsCoveredByLog => DayHasLog && Step.DayQuestion != null && Step.DayQuestion.Coverage == DayCoverage.LoggedDay && !Step.DayQuestion.AllMeals;
         /// <summary>Questions about certain meals: the ones "Yes" would log. Empty for the rest.</summary>
         public IReadOnlyList<string> MealTypes { get; }
         /// <summary>Not pending: it only shows so the answer can be raised.</summary>
@@ -257,6 +259,17 @@ namespace eu.foodmission.platform
         }
     }
 
+    /// <summary>What a day page still has to ask.</summary>
+    [Flags]
+    public enum CheckInPending
+    {
+        None = 0,
+        Questions = 1,
+        Counters = 2,
+        Swaps = 4,
+        Meals = 8
+    }
+
     public sealed class CheckInMealDay
     {
         public DateTime Day { get; }
@@ -267,22 +280,28 @@ namespace eu.foodmission.platform
         public IReadOnlyList<string> HintKeys { get; }
         /// <summary>Day-level questions, shown above the meals.</summary>
         public IReadOnlyList<CheckInDayQuestion> DayQuestions { get; }
-        /// <summary>Missions that ask something this day: day questions, and meal missions when the day has no log.</summary>
+        /// <summary>Missions not answered for this day, when it has no meal log either (Home nudge).</summary>
         public IReadOnlyList<CheckInMissionRef> Waiting { get; }
         /// <summary>The day's swap question, null when no swap mission is asked per day that day.</summary>
         public CheckInSwapQuestion SwapQuestion { get; }
         /// <summary>The day's counters, in mission order.</summary>
         public IReadOnlyList<CheckInCounter> Counters { get; }
-        /// <summary>Nothing on the page is pending: a past day like this is only reached from the day strip.</summary>
-        public bool IsDecided { get; }
+        /// <summary>Missions asked on the day's open meals.</summary>
+        public IReadOnlyList<CheckInMissionRef> MealMissions { get; }
+        /// <summary>Parts of the page with a mission not answered for this day yet.</summary>
+        public CheckInPending Pending { get; }
+        /// <summary>Nothing on the page is pending: the day is only opened from the day strip, to add to it.</summary>
+        public bool IsDecided => Pending == CheckInPending.None;
 
         public CheckInMealDay(DateTime day, bool hasAnyLog, IReadOnlyList<string> openMealTypes, IReadOnlyList<CheckInMealQuestion> questions,
             IReadOnlyList<string> hintKeys = null, IReadOnlyList<CheckInDayQuestion> dayQuestions = null, IReadOnlyList<CheckInMissionRef> waiting = null,
-            CheckInSwapQuestion swapQuestion = null, bool isDecided = false, IReadOnlyList<CheckInCounter> counters = null)
+            CheckInSwapQuestion swapQuestion = null, CheckInPending pending = CheckInPending.Questions, IReadOnlyList<CheckInCounter> counters = null,
+            IReadOnlyList<CheckInMissionRef> mealMissions = null)
         {
+            MealMissions = mealMissions ?? Array.Empty<CheckInMissionRef>();
             SwapQuestion = swapQuestion;
             Counters = counters ?? Array.Empty<CheckInCounter>();
-            IsDecided = isDecided;
+            Pending = pending;
             Day = day;
             HasAnyLog = hasAnyLog;
             OpenMealTypes = openMealTypes;
@@ -427,10 +446,28 @@ namespace eu.foodmission.platform
             return -1;
         }
 
+        /// <summary>A day page with nothing pending.</summary>
+        public bool IsDecidedDay(int step) =>
+            step >= 0 && step < Steps.Count && Steps[step].Kind == CheckInStepKind.MealDay && MealDays[Steps[step].Index].IsDecided;
+
         /// <summary>A past day with nothing pending: Next and Back pass over it.</summary>
-        public bool IsDecidedPastDay(int step) =>
-            step >= 0 && step < Steps.Count && Steps[step].Kind == CheckInStepKind.MealDay &&
-            MealDays[Steps[step].Index].IsDecided && MealDays[Steps[step].Index].Day < Today;
+        public bool IsDecidedPastDay(int step) => IsDecidedDay(step) && MealDays[Steps[step].Index].Day < Today;
+
+        /// <summary>First step with something to ask (today's page may be answered already); -1 when none is left.</summary>
+        public int FirstOpenStep
+        {
+            get
+            {
+                for (int i = 0; i < Steps.Count; i++)
+                {
+                    if (!IsDecidedDay(i))
+                    {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+        }
 
         /// <summary>
         /// Past days the user hasn't told anything about: no meal log at all, or an open day-event day.
@@ -440,7 +477,7 @@ namespace eu.foodmission.platform
         {
             DateTime today = nowLocal.Date;
             DateTime first = notBeforeLocal?.Date ?? DateTime.MinValue;
-            return MealDays.Where(d => !d.HasAnyLog && !d.IsDecided && (d.Questions.Count > 0 || d.DayQuestions.Count > 0 || d.Counters.Count > 0)).Select(d => d.Day)
+            return MealDays.Where(d => d.Waiting.Count > 0).Select(d => d.Day)
                 .Concat(DayEvents.SelectMany(e => e.OpenDays))
                 .Concat(MissionSteps.Where(s => s.Step.Type == MissionStepType.DayChecklist)
                     .SelectMany(s => s.OpenDays.Where(d => s.RecordedValuesFor(d).Count == 0)))

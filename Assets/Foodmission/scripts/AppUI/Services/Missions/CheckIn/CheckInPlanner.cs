@@ -199,7 +199,7 @@ namespace eu.foodmission.platform
                 string[] open = mealsClosed
                     ? Array.Empty<string>()
                     : CheckInMealTypes.All
-                        .Where(t => !logged.Contains(t) && (!isToday || MissionReportDays.IsOfferedToday(t, inputs.NowLocal)) && questions.Any(q => q.AppliesTo(t)))
+                        .Where(t => !logged.Contains(t) && questions.Any(q => q.AppliesTo(t)))
                         .ToArray();
                 List<CheckInCounter> counters = CountersFor(counterSteps, dayQuestions, entry.Key, inputs, out HashSet<string> joined);
                 List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions, joined, !isToday && mealsClosed);
@@ -219,29 +219,39 @@ namespace eu.foodmission.platform
                     .Select(c => c.HintKey)
                     .Distinct()
                     .ToArray();
-                // Nothing to add to a past day with its three main meals logged, unless the user opens it from the strip
-                bool countersPending = counters.Count > 0 && (isToday || !mealsClosed);
-                bool isDecided = open.Length == 0 && dayAsked.All(q => q.IsDecided) && swapQuestion == null && !countersPending;
+                bool Undecided(string code) => !IsDecided(inputs, code, dayKey);
+                List<CheckInMissionRef> mealMissions = entry.Value
+                    .Where(c => open.Any(t => Counts(c, dayKey, t, inputs.NowLocal)))
+                    .OrderBy(c => c.Order)
+                    .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start))
+                    .GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First())
+                    .ToList();
                 List<CheckInMissionRef> counterMissions = counters.SelectMany(c => c.Missions).ToList();
-                // A day with a meal log was told about (Home nudge): only empty days are waiting
+                // Nothing to add to a past day with its three main meals logged, unless the user opens it from the strip
+                bool countersPending = (isToday || !mealsClosed) && counterMissions.Any(m => Undecided(m.Code));
+                CheckInPending pending =
+                    (dayAsked.Any(q => !q.IsDecided) ? CheckInPending.Questions : CheckInPending.None) |
+                    (countersPending ? CheckInPending.Counters : CheckInPending.None) |
+                    (swapQuestion != null && swapQuestion.Missions.Any(m => Undecided(m.Code)) ? CheckInPending.Swaps : CheckInPending.None) |
+                    (mealMissions.Any(m => Undecided(m.Code)) ? CheckInPending.Meals : CheckInPending.None);
+                // A day with a meal log was told about (Home nudge): only empty days are waiting. Swaps are optional
                 var waiting = new List<CheckInMissionRef>();
                 if (logged.Count == 0)
                 {
-                    waiting.AddRange(dayAsked.Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
-                    waiting.AddRange(entry.Value
-                        .Where(c => open.Any(t => Counts(c, entry.Key, t, inputs.NowLocal)))
-                        .OrderBy(c => c.Order)
-                        .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start)));
-                    waiting.AddRange(counterMissions);
+                    waiting = dayAsked.Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal))
+                        .Concat(mealMissions)
+                        .Concat(counterMissions)
+                        .Where(m => Undecided(m.Code))
+                        .GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase)
+                        .Select(g => g.First())
+                        .ToList();
                 }
-                waiting = waiting.GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-                AddAsked(asked, entry.Value.Where(c => open.Any(t => Counts(c, entry.Key, t, inputs.NowLocal))).OrderBy(c => c.Order)
-                    .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start)));
+                AddAsked(asked, mealMissions);
                 AddAsked(asked, dayAsked.Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
                 AddAsked(asked, counterMissions);
                 AddAsked(asked, swapQuestion?.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)));
-                // Swaps are optional: a day with only the swap question is neither pending nor waiting
-                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, isDecided, counters));
+                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, pending, counters, mealMissions));
             }
 
             var openDayEvents = new List<CheckInDayEvent>();
@@ -266,6 +276,10 @@ namespace eu.foodmission.platform
         private static bool IsAskable(CheckInMission mission, DateTime nowLocal) =>
             mission != null && mission.Interaction.CanReport &&
             !(mission.StartLocal.HasValue && nowLocal >= MissionDeadlines.DeadlineLocal(mission.StartLocal.Value));
+
+        /// <summary>The user already answered for this mission and day.</summary>
+        private static bool IsDecided(CheckInInputs inputs, string missionCode, DateTime day) =>
+            inputs.DecidedDays.TryGetValue(missionCode, out HashSet<DateTime> decided) && decided.Contains(day);
 
         private static void AddAsked(List<CheckInMissionRef> asked, IEnumerable<CheckInMissionRef> missions)
         {
@@ -332,13 +346,13 @@ namespace eu.foodmission.platform
             var asked = new List<CheckInDayQuestion>();
             foreach (var (mission, step, window, remaining) in dayQuestions)
             {
-                if (!window.Contains(day) || answeredByCounters.Contains(mission.Code) ||
-                    (inputs.DecidedDays.TryGetValue(mission.Code, out HashSet<DateTime> decided) && decided.Contains(day)))
+                if (!window.Contains(day) || answeredByCounters.Contains(mission.Code))
                 {
                     continue;
                 }
 
                 DayQuestionSpec spec = step.DayQuestion;
+                bool isDecided = IsDecided(inputs, mission.Code, day);
                 int loggedUnits = spec.CountedOption.HasValue ? inputs.LoggedCount(day, step.Options[spec.CountedOption.Value].EventType) : 0;
                 IReadOnlyList<string> mealsToLog = Array.Empty<string>();
                 bool open;
@@ -349,8 +363,9 @@ namespace eu.foodmission.platform
                 }
                 else if (spec.CountedOption.HasValue)
                 {
-                    // One logged meal says nothing about the others: asked until the day is decided
+                    // One logged meal says nothing about the others
                     open = true;
+                    isDecided |= pastMealsClosed;
                 }
                 else if (spec.Coverage == DayCoverage.FlagDay)
                 {
@@ -358,10 +373,16 @@ namespace eu.foodmission.platform
                         .Select(i => step.Options[i].EventType)
                         .Any(e => inputs.CoveredEventDays.TryGetValue(e, out HashSet<DateTime> covered) && covered.Contains(day));
                 }
+                else if (spec.AllMeals)
+                {
+                    // Still needed for new meals
+                    open = logged.Count == 0 || openMeals.Length > 0;
+                }
                 else
                 {
-                    // A logged day already counts (or can't any more); all-meals answers are still needed for new meals
-                    open = logged.Count == 0 || (spec.AllMeals && openMeals.Length > 0);
+                    // A logged day already counts, until meat is logged: only a "Yes" can still change it
+                    open = !step.Options.Where((o, i) => !spec.CountingOptions.Contains(i)).Any(o => inputs.LoggedCount(day, o.EventType) > 0);
+                    isDecided |= logged.Count > 0;
                 }
                 // "Had meat?" asked per meal answers the day question too
                 bool derivedFromMeals = !spec.HasLimit && openMeals.Length > 0 &&
@@ -370,7 +391,7 @@ namespace eu.foodmission.platform
                 if (open)
                 {
                     asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals,
-                        loggedUnits, logged.Count > 0, spec.CountedOption.HasValue && pastMealsClosed, mealsToLog));
+                        loggedUnits, logged.Count > 0, isDecided, mealsToLog));
                 }
             }
             return asked;
@@ -425,8 +446,7 @@ namespace eu.foodmission.platform
             DateTime day, CheckInInputs inputs)
         {
             List<CheckInSwapMission> missions = swapMissions
-                .Where(m => m.Window.Contains(day) &&
-                            !(inputs.DecidedDays.TryGetValue(m.Mission.Code, out HashSet<DateTime> decided) && decided.Contains(day)))
+                .Where(m => m.Window.Contains(day))
                 .Select(m => m.Mission)
                 .ToList();
             if (missions.Count == 0)
