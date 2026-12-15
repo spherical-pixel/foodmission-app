@@ -999,9 +999,10 @@ namespace eu.foodmission.platform
 
         private static FMButton Chip(string title, bool selected, Action onClick) => MissionChips.Chip(title, selected, onClick);
 
-        private static FMArrowStepper Stepper(int value, int max, Action<int> onChanged, int min = 0)
+        public static FMArrowStepper Stepper(int value, int max, Action<int> onChanged, int min = 0)
         {
-            var stepper = new FMArrowStepper { Choices = Enumerable.Range(min, max - min + 1).Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray() };
+            // Not cyclic: "−" at the minimum must not jump to the maximum
+            var stepper = new FMArrowStepper { Cyclic = false, Choices = Enumerable.Range(min, max - min + 1).Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray() };
             stepper.SelectedIndex = Math.Clamp(value, min, max) - min;
             stepper.valueChanged += (_, e) => onChanged(min + e.newValue);
             return stepper;
