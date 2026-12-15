@@ -99,5 +99,34 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(stepper.Cyclic);
             Assert.AreEqual(0, stepper.SelectedIndex);
         }
+
+        [Test]
+        public void Meat_LoggedBeforeTheStart_DoesNotFillTheCounter()
+        {
+            CheckInInputs inputs = Inputs("M.B1.2", "BREAKFAST", 8, ClientEventTypes.MealMeatConsumed);
+
+            Assert.AreEqual(0, CheckInPlanner.Plan(inputs).MealDays[0].DayQuestions.Single().LoggedUnits);
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatFree }, Answer(inputs, "M.B1.2", No).Single().flags);
+        }
+
+        [Test]
+        public void Counter_IgnoresWhatWasLoggedBeforeTheEarliestStart()
+        {
+            CheckInInputs inputs = Inputs("M.A5.1", "BREAKFAST", 8, ClientEventTypes.FoodWasteHalfPlateSaved);
+            Assert.AreEqual(0, CheckInPlanner.Plan(inputs).MealDays[0].Counters.Single().Logged);
+
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(Now.Date.AddHours(16), "SNACK", new[] { ClientEventTypes.FoodWasteHalfPlateSaved }));
+            Assert.AreEqual(1, CheckInPlanner.Plan(inputs).MealDays[0].Counters.Single().Logged);
+        }
+
+        [Test]
+        public void Swap_LoggedBeforeTheStart_IsNotLocked()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.I6.1", Start));
+            string swap = MissionInteractionCatalog.Get("M.I6.1").Steps[0].Options.Single().EventType;
+            inputs.LoggedSwaps.Add((Now.Date.AddHours(8), swap));
+
+            Assert.AreEqual(0, CheckInPlanner.Plan(inputs).MealDays.Single().SwapQuestion.LoggedCount(swap));
+        }
     }
 }

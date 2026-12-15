@@ -51,8 +51,9 @@ namespace eu.foodmission.platform
         public readonly List<CheckInLoggedMeal> LoggedMeals = new List<CheckInLoggedMeal>();
         public DateTime NowLocal;
 
-        /// <summary>How many of that day's meal logs carry the flag.</summary>
-        public int LoggedCount(DateTime day, string flag) => LoggedMeals.Count(m => m.AtLocal.Date == day.Date && m.Flags.Contains(flag));
+        /// <summary>How many of that day's meal logs carry the flag, from <paramref name="sinceLocal"/> on (the rules ignore earlier ones).</summary>
+        public int LoggedCount(DateTime day, string flag, DateTime? sinceLocal = null) => LoggedMeals.Count(m =>
+            m.AtLocal.Date == day.Date && m.Flags.Contains(flag) && (!sinceLocal.HasValue || m.AtLocal >= sinceLocal.Value));
     }
 
     /// <summary>A meal log of the window.</summary>
@@ -135,6 +136,8 @@ namespace eu.foodmission.platform
         public IReadOnlyList<string> MealTypes { get; }
         /// <summary>Not pending: it only shows so the answer can be raised.</summary>
         public bool IsDecided { get; }
+        /// <summary>The day's logs already lost it for the mission: shown with the reason, never asked.</summary>
+        public bool IsLost { get; }
         /// <summary>Its counted option asks "in how many meals?".</summary>
         public bool IsCounted => Step.DayQuestion?.CountedOption != null;
         /// <summary>Flag counted by the counted option, null when the question has none.</summary>
@@ -142,8 +145,9 @@ namespace eu.foodmission.platform
 
         public CheckInDayQuestion(string missionCode, string missionTitle, MissionReportStep step, DateTime? startLocal, int? remaining,
             bool derivedFromMeals = false, int loggedUnits = 0, bool dayHasLog = false, bool isDecided = false,
-            IReadOnlyList<string> mealTypes = null)
+            IReadOnlyList<string> mealTypes = null, bool isLost = false)
         {
+            IsLost = isLost;
             MealTypes = mealTypes ?? Array.Empty<string>();
             LoggedUnits = loggedUnits;
             DayHasLog = dayHasLog;
@@ -395,6 +399,8 @@ namespace eu.foodmission.platform
 
         /// <summary>Local day the plan was made on: it stays "today" even if midnight passes before sending.</summary>
         public DateTime Today { get; }
+        /// <summary>Moment the plan was made, default when unknown: answers are dated with it.</summary>
+        public DateTime NowLocal { get; }
         /// <summary>First day of the window of the missions asked.</summary>
         public DateTime FirstDay { get; }
         /// <summary>Order of the check-in: today, week steps, catch-up (with pending past days), past days.</summary>
@@ -407,8 +413,9 @@ namespace eu.foodmission.platform
 
         public CheckInPlan(List<CheckInMealDay> mealDays, List<CheckInDayEvent> dayEvents, List<CheckInMissionStep> missionSteps,
             IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> askedMissions = null,
-            DateTime today = default, DateTime firstDay = default)
+            DateTime today = default, DateTime firstDay = default, DateTime nowLocal = default)
         {
+            NowLocal = nowLocal;
             Today = today.Date;
             FirstDay = firstDay.Date;
             Secured = secured ?? Array.Empty<CheckInMissionRef>();

@@ -5702,6 +5702,11 @@ MonoBehaviour:
     m_Localized: "Meine Antworten \xE4ndern"
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Eine deiner Hauptmahlzeiten ist ohne ballaststoffreiches Lebensmittel
+      eingetragen, daher z\xE4hlt dieser Tag nicht f\xFCr die Mission."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

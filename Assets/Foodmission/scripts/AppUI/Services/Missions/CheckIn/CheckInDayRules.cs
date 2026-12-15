@@ -138,6 +138,13 @@ namespace eu.foodmission.platform
             : question.IsDecided ? question.Step.Options.Count - 1
             : (int?)null;
 
+        /// <summary>Option shown as chosen on a question shared by several missions: none while one of them is open.</summary>
+        public static int? ShownOption(IReadOnlyList<CheckInDayQuestion> questions, CheckInMealDayAnswer answer)
+        {
+            CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
+            return question.LoggedUnits == 0 && questions.Any(q => ShownOption(q, answer) == null) ? null : ShownOption(question, answer);
+        }
+
         /// <summary>"Nothing to add" shown as chosen: now, or on a day answered before while no counter is raised.</summary>
         public static bool ShowsNothingToAdd(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
         {

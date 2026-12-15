@@ -115,13 +115,26 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void I62_MainMealWithoutFlag_HidesTheQuestion()
+        public void I62_MainMealWithoutFlag_ShowsTheDayAsLost_WithoutAskingIt()
         {
             CheckInInputs inputs = Inputs(MainMeals);
             Log(inputs, "LUNCH", Fibre);
             Log(inputs, "BREAKFAST");
 
-            Assert.IsFalse(IsAsked(inputs));
+            CheckInPlan plan = CheckInPlanner.Plan(inputs);
+            CheckInDayQuestion question = plan.MealDays.Single().DayQuestions.Single();
+            Assert.IsTrue(question.IsLost);
+            Assert.AreEqual(No, CheckInDayRules.ShownOption(question, CheckInAnswers.For(plan).MealDays[0]));
+            Assert.IsTrue(plan.MealDays.Single().IsDecided);
+            Assert.AreEqual(-1, plan.FirstOpenStep);
+            Assert.IsEmpty(plan.AskedMissions);
+            Assert.AreEqual("MISSION_HINT_FIBRE_DAY_LOST", MealStepHints.ForLostDay(question.Step.PromptKey));
+        }
+
+        [Test]
+        public void I62_OpenDay_IsNotLost()
+        {
+            Assert.IsFalse(CheckInPlanner.Plan(Inputs(MainMeals)).MealDays.Single().DayQuestions.Single().IsLost);
         }
 
         [Test]

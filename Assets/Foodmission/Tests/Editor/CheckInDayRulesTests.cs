@@ -161,5 +161,21 @@ namespace eu.foodmission.platform.Tests
             answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts] = 1;
             Assert.IsFalse(CheckInDayRules.ShowsNoSwaps(plan, answers, 0));
         }
+
+        [Test]
+        public void ShownOption_OfSharedQuestion_IsOpenWhileOneMissionIs()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.B1.2", 0f), CheckInPlannerTests.MP("M.B1.3", 0f));
+            inputs.DecidedDays["M.B1.2"] = new System.Collections.Generic.HashSet<DateTime> { CheckInPlannerTests.Now.Date };
+            var plan = CheckInPlanner.Plan(inputs);
+            var answer = CheckInAnswers.For(plan).MealDays[0];
+            Assert.AreEqual(2, plan.MealDays[0].DayQuestions.Count);
+
+            Assert.IsNull(CheckInDayRules.ShownOption(plan.MealDays[0].DayQuestions, answer));
+
+            answer.DayAnswers["M.B1.2"] = No;
+            answer.DayAnswers["M.B1.3"] = No;
+            Assert.AreEqual(No, CheckInDayRules.ShownOption(plan.MealDays[0].DayQuestions, answer));
+        }
     }
 }

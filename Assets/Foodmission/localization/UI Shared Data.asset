@@ -5279,6 +5279,10 @@ MonoBehaviour:
     m_Key: MISSION_CHECKIN_CHANGE_ANSWERS
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Key: MISSION_HINT_FIBRE_DAY_LOST
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

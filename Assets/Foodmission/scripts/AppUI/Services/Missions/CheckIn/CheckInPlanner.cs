@@ -248,7 +248,7 @@ namespace eu.foodmission.platform
                         .ToList();
                 }
                 AddAsked(asked, mealMissions);
-                AddAsked(asked, dayAsked.Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
+                AddAsked(asked, dayAsked.Where(q => !q.IsLost).Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
                 AddAsked(asked, counterMissions);
                 AddAsked(asked, swapQuestion?.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)));
                 mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, pending, counters, mealMissions));
@@ -269,7 +269,7 @@ namespace eu.foodmission.platform
             AddAsked(asked, missionSteps.Select(m => new CheckInMissionRef(m.MissionCode, m.MissionTitle, m.StartLocal)));
             DateTime today = inputs.NowLocal.Date;
             DateTime firstDay = askable.Select(m => MissionReportDays.Allowed(m.StartLocal, inputs.NowLocal)[0]).DefaultIfEmpty(today).Min();
-            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured, asked, today, firstDay);
+            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured, asked, today, firstDay, inputs.NowLocal);
         }
 
         /// <summary>Reportable and before its deadline (past it nothing counts any more; the backend fails it within the hour).</summary>
@@ -333,7 +333,7 @@ namespace eu.foodmission.platform
                 }
             }
 
-            List<CheckInCounter> counters = rows.Select(r => new CheckInCounter(r.Flag, inputs.LoggedCount(day, r.Flag), r.Missions)).ToList();
+            List<CheckInCounter> counters = rows.Select(r => new CheckInCounter(r.Flag, inputs.LoggedCount(day, r.Flag, EarliestStart(r.Missions.Select(m => m.StartLocal))), r.Missions)).ToList();
             return counters.Any(c => c.Max > 0) ? counters : new List<CheckInCounter>();
         }
 
@@ -354,13 +354,15 @@ namespace eu.foodmission.platform
                 DayQuestionSpec spec = step.DayQuestion;
                 bool isDecided = IsDecided(inputs, mission.Code, day);
                 bool dayHasLog = logged.Count > 0 && !IsOnlyLoggedBefore(inputs, day, mission.StartLocal);
-                int loggedUnits = spec.CountedOption.HasValue ? inputs.LoggedCount(day, step.Options[spec.CountedOption.Value].EventType) : 0;
+                int loggedUnits = spec.CountedOption.HasValue ? inputs.LoggedCount(day, step.Options[spec.CountedOption.Value].EventType, mission.StartLocal) : 0;
                 IReadOnlyList<string> mealsToLog = Array.Empty<string>();
                 bool open;
+                bool isLost = false;
                 if (spec.MealTypes.Count > 0)
                 {
-                    mealsToLog = MealsToLog(step, day, inputs, logged, mission.StartLocal);
-                    open = mealsToLog.Count > 0;
+                    mealsToLog = MealsToLog(step, day, inputs, logged, mission.StartLocal, out isLost);
+                    open = mealsToLog.Count > 0 || isLost;
+                    isDecided |= isLost;
                 }
                 else if (spec.CountedOption.HasValue)
                 {
@@ -381,10 +383,10 @@ namespace eu.foodmission.platform
                 }
                 else
                 {
-                    // A logged day already counts, until meat is logged: only a "Yes" can still change it
+                    // A logged day counts until meat is logged: one log says nothing about the meals still missing
                     open = !step.Options.Where((o, i) => !spec.CountingOptions.Contains(i))
-                        .Any(o => inputs.LoggedMeals.Any(m => m.AtLocal.Date == day && m.Flags.Contains(o.EventType) && CountsFrom(mission.StartLocal, m)));
-                    isDecided |= dayHasLog;
+                        .Any(o => inputs.LoggedCount(day, o.EventType, mission.StartLocal) > 0);
+                    isDecided |= pastMealsClosed && dayHasLog;
                 }
                 // "Had meat?" asked per meal answers the day question too
                 bool derivedFromMeals = !spec.HasLimit && openMeals.Length > 0 &&
@@ -393,10 +395,17 @@ namespace eu.foodmission.platform
                 if (open)
                 {
                     asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals,
-                        loggedUnits, dayHasLog, isDecided, mealsToLog));
+                        loggedUnits, dayHasLog, isDecided, mealsToLog, isLost));
                 }
             }
             return asked;
+        }
+
+        /// <summary>Earliest start of the missions sharing a counter or swap, null when one has none: later ones can't undo what it counted.</summary>
+        private static DateTime? EarliestStart(IEnumerable<DateTime?> starts)
+        {
+            List<DateTime?> all = starts.ToList();
+            return all.Any(s => !s.HasValue) ? null : all.Min();
         }
 
         /// <summary>The rules ignore what was logged before the mission started.</summary>
@@ -412,15 +421,15 @@ namespace eu.foodmission.platform
         /// <summary>
         /// Meals a "Yes" would log for a question about certain meals (spec 2026-12-10 §4.3), dated after the mission start;
         /// empty when the day is already settled by its logs. When every meal must carry the flag, one logged without it
-        /// loses the day and the logged ones aren't sent again; otherwise only a meal with the flag settles it.
+        /// loses the day (<paramref name="isLost"/>) and the logged ones aren't sent again; otherwise only a meal with the flag settles it.
         /// </summary>
-        private static IReadOnlyList<string> MealsToLog(MissionReportStep step, DateTime day, CheckInInputs inputs, HashSet<string> logged, DateTime? startLocal)
+        private static IReadOnlyList<string> MealsToLog(MissionReportStep step, DateTime day, CheckInInputs inputs, HashSet<string> logged, DateTime? startLocal, out bool isLost)
         {
             DayQuestionSpec spec = step.DayQuestion;
             string flag = step.Options[spec.CountingOptions[0]].EventType;
             List<CheckInLoggedMeal> meals = inputs.LoggedMeals.Where(m => m.AtLocal.Date == day && spec.MealTypes.Contains(m.TypeOfMeal) && CountsFrom(startLocal, m)).ToList();
-            bool settled = spec.HasLimit ? meals.Any(m => !m.Flags.Contains(flag)) : meals.Any(m => m.Flags.Contains(flag));
-            if (settled)
+            isLost = spec.HasLimit && meals.Any(m => !m.Flags.Contains(flag));
+            if (isLost || (!spec.HasLimit && meals.Any(m => m.Flags.Contains(flag))))
             {
                 return Array.Empty<string>();
             }
@@ -470,7 +479,8 @@ namespace eu.foodmission.platform
             var logged = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var (atLocal, swap) in inputs.LoggedSwaps)
             {
-                if (atLocal.Date == day && swaps.Contains(swap))
+                DateTime? since = EarliestStart(missions.Where(m => m.Swaps.Contains(swap)).Select(m => m.StartLocal));
+                if (atLocal.Date == day && swaps.Contains(swap) && (!since.HasValue || atLocal >= since.Value))
                 {
                     logged[swap] = logged.TryGetValue(swap, out int count) ? count + 1 : 1;
                 }

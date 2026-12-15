@@ -85,7 +85,7 @@ namespace eu.foodmission.platform
                 var actions = new List<FMDialogAction>();
                 if (viewModel.CanChangeAnswers)
                 {
-                    actions.Add(new FMDialogAction("@UI:MISSION_CHECKIN_CHANGE_ANSWERS", viewModel.OpenAnswers));
+                    actions.Add(new FMDialogAction("@UI:MISSION_CHECKIN_CHANGE_ANSWERS", OpenAnswers));
                 }
                 actions.Add(new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
                 NutriMessageDialog.Show(UpToDateMessage(viewModel.Plan), actions.ToArray());
@@ -94,10 +94,25 @@ namespace eu.foodmission.platform
             OnStepChanged(_viewModel.CurrentStepIndex);
         }
 
-        /// <summary>Up to date; secured missions say when they will be completed.</summary>
+        private void OpenAnswers()
+        {
+            if (_viewModel == null)
+            {
+                return;
+            }
+            _viewModel.OpenAnswers();
+            // The step index may not change: bubble, height and accessibility nodes still need the page
+            OnStepChanged(_viewModel.CurrentStepIndex);
+        }
+
+        /// <summary>Up to date; today's lost questions say why, and secured missions say when they will be completed.</summary>
         private static string UpToDateMessage(CheckInPlan plan)
         {
             string message = L("MISSION_CHECKIN_UP_TO_DATE");
+            foreach (CheckInDayQuestion lost in plan.MealDays.Where(d => d.Day == plan.Today).SelectMany(d => d.DayQuestions).Where(q => q.IsLost))
+            {
+                message += "\n\n" + lost.MissionTitle + " · " + L("MISSION_REPORT_DAY_TODAY") + "\n" + L(MealStepHints.ForLostDay(lost.Step.PromptKey));
+            }
             foreach (CheckInMissionRef mission in plan.Secured.Where(m => m.StartLocal.HasValue))
             {
                 message += "\n\n" + LF("MISSION_SECURED_CHECKIN", mission.Title, CompletionDay(mission.StartLocal.Value));
@@ -214,7 +229,7 @@ namespace eu.foodmission.platform
             {
                 CheckInStepKind.MealDay => LF(_viewModel.NutriPromptKey, DayLabel(_viewModel.Plan.MealDays[_viewModel.ItemIndexOf(step)].Day,
                     capitalize: L(_viewModel.NutriPromptKey).StartsWith("{0}", StringComparison.Ordinal))),
-                CheckInStepKind.CatchUp => LF(_viewModel.NutriPromptKey, _viewModel.Plan.PastDayCount),
+                CheckInStepKind.CatchUp => LF(_viewModel.NutriPromptKey, _viewModel.PastDaysLeft),
                 _ => L(_viewModel.NutriPromptKey)
             };
             if (_bubbleText.text == message && _bubbleCard != null && _bubbleCard.ClassListContains("fm-step-flow__guide-card--visible"))
@@ -593,15 +608,15 @@ namespace eu.foodmission.platform
             CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
             body.Add(Line(L(question.Step.PromptKey), "fm-mission-report-day-question"));
             body.Add(Line(string.Join(", ", questions.Select(q => q.MissionTitle)), "fm-mission-report-meal-hint"));
-            string hintKey = MealStepHints.ForDayQuestion(question.Step.PromptKey);
+            string hintKey = question.IsLost ? MealStepHints.ForLostDay(question.Step.PromptKey) : MealStepHints.ForDayQuestion(question.Step.PromptKey);
             if (hintKey != null)
             {
                 body.Add(Line(L(hintKey), "fm-mission-report-meal-hint"));
             }
 
-            int? shown = CheckInDayRules.ShownOption(question, answer);
-            // Meat already logged that day: "Yes" can't be taken back, only raised
-            bool locked = question.LoggedUnits > 0;
+            int? shown = CheckInDayRules.ShownOption(questions, answer);
+            // Meat already logged that day: "Yes" can't be taken back, only raised. A lost day can't be answered
+            bool locked = question.LoggedUnits > 0 || question.IsLost;
             var row = new VisualElement();
             row.AddToClassList("fm-mission-report-row");
             for (int option = 0; option < question.Step.Options.Count; option++)

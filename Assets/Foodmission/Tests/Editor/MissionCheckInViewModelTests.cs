@@ -751,6 +751,7 @@ namespace eu.foodmission.platform.Tests
         public async Task SkipCatchUp_KeepsWeekStepAndPastAnswersAlreadyGiven()
         {
             await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f), CheckInPlannerTests.M("M.B2.1"));
+            await _vm.GoNextAsync();
             _vm.SetCount(1, 2);
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
             _vm.SetDayAnswer(_vm.CurrentStepIndex, "M.B6.2", 0);
@@ -1019,6 +1020,80 @@ namespace eu.foodmission.platform.Tests
             _vm.SetDayAnswer(0, "M.B6.1", 1);
 
             Assert.IsTrue(_vm.HasUnsentAnswers);
+        }
+
+        // ── Final review, 2026-12-15 ──────────────────────────
+
+        [Test]
+        public async Task Send_UsesThePlansMoment_WhenMidnightPassesWhileLoading()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B6.2", Now.Date));
+            inputs.NowLocal = Now.Date.AddDays(1).AddMinutes(1);
+            _vm.Clock = () => Now.Date.AddDays(1).AddMinutes(-1);
+            await LoadPlanAsync(CheckInPlanner.Plan(inputs));
+
+            _vm.SetDayAnswer(0, "M.B6.2", 0);
+            await CompleteAsync();
+
+            Assert.AreEqual(inputs.NowLocal.ToUniversalTime().ToString("o"), _sent.Single().Single().MealLog.timestamp);
+        }
+
+        [Test]
+        public async Task JumpingToAPastDay_StillAsksTheWeekStepsBeforeTheSummary()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B2.1", Now.Date.AddDays(-1)));
+            _vm.SetDayAnswer(0, "M.B6.2", 1);
+            await _vm.GoToDayAsync(Now.Date.AddDays(-1));
+            _vm.SetDayAnswer(DayStep(1), "M.B6.2", 1);
+
+            await _vm.GoNextAsync();
+            Assert.AreEqual(CheckInStepKind.MissionStep, _vm.KindOf(_vm.CurrentStepIndex));
+
+            await _vm.GoNextAsync();
+            Assert.AreEqual(CheckInStepKind.Summary, _vm.KindOf(_vm.CurrentStepIndex), "no past day is left: no catch-up step");
+        }
+
+        [Test]
+        public async Task PastDaysLeft_DropsAsDaysAreAnswered()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-2)));
+            Assert.AreEqual(2, _vm.PastDaysLeft);
+
+            _vm.SetDayAnswer(DayStep(1), "M.B6.2", 1);
+
+            Assert.AreEqual(1, _vm.PastDaysLeft);
+        }
+
+        [Test]
+        public async Task NoMeat_AndASwapThatEndsInMeat_ExcludeEachOther()
+        {
+            await LoadAsync(null, CheckInPlannerTests.M("M.B1.2", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            CheckInMealDayAnswer answer = _vm.Answers.MealDays[0];
+
+            _vm.SetDayAnswer(0, "M.B1.2", 1);
+            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToChicken);
+            Assert.AreEqual(0, answer.DayAnswers["M.B1.2"], "chicken is meat");
+            Assert.AreEqual(1, answer.Counters[ClientEventTypes.MealMeatConsumed]);
+
+            _vm.SetDayAnswer(0, "M.B1.2", 1);
+            Assert.IsFalse(answer.Swaps.ContainsKey(ClientEventTypes.SwapBeefToChicken));
+
+            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
+            Assert.AreEqual(1, answer.DayAnswers["M.B1.2"], "legumes go with No");
+        }
+
+        [Test]
+        public async Task LostDay_CannotBeAnswered_AndIsNothingToChange()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.I6.2", Now.Date));
+            inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "LUNCH" };
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(Now.Date.AddHours(13), "LUNCH"));
+            await LoadPlanAsync(CheckInPlanner.Plan(inputs));
+
+            Assert.IsTrue(_vm.IsUpToDate);
+            Assert.IsFalse(_vm.CanChangeAnswers);
+            _vm.SetDayAnswer(0, "M.I6.2", 0);
+            Assert.IsEmpty(_vm.Answers.MealDays[0].DayAnswers);
         }
     }
 }

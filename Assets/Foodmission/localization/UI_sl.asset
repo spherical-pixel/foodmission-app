@@ -5709,6 +5709,11 @@ MonoBehaviour:
     m_Localized: Spremeni moje odgovore
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Eden od tvojih glavnih obrokov je zabele\u017Een brez \u017Eivila,
+      bogatega z vlakninami, zato ta dan ne \u0161teje za misijo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

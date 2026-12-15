@@ -5694,6 +5694,11 @@ MonoBehaviour:
     m_Localized: Modifica le mie risposte
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Uno dei tuoi pasti principali \xE8 registrato senza un alimento
+      ricco di fibre, quindi questo giorno non conta per la missione."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

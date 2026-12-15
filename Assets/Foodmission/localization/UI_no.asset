@@ -5691,6 +5691,11 @@ MonoBehaviour:
     m_Localized: Endre svarene mine
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Et av hovedm\xE5ltidene dine er registrert uten en fiberrik matvare,
+      s\xE5 denne dagen teller ikke for oppdraget."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -5696,6 +5696,11 @@ MonoBehaviour:
     m_Localized: Cambiar mis respuestas
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Una de tus comidas principales est\xE1 registrada sin un alimento
+      rico en fibra, as\xED que este d\xEDa no cuenta para la misi\xF3n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

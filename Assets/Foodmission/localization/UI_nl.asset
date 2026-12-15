@@ -5722,6 +5722,11 @@ MonoBehaviour:
     m_Localized: Mijn antwoorden wijzigen
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: Een van je hoofdmaaltijden is geregistreerd zonder vezelrijk product,
+      dus deze dag telt niet mee voor de missie.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

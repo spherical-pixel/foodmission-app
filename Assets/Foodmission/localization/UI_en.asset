@@ -5660,6 +5660,11 @@ MonoBehaviour:
     m_Localized: Change my answers
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: One of your main meals is logged without a fibre-rich food, so this
+      day doesn't count for the mission.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

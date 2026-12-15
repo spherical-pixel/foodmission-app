@@ -30,6 +30,10 @@ namespace eu.foodmission.platform
             _ => null
         };
 
+        /// <summary>UI.csv key of why a lost day doesn't count, null when the question can't be lost.</summary>
+        public static string ForLostDay(string promptKey) =>
+            promptKey == "MISSION_QDAY_FIBRE_MAIN_MEALS" ? "MISSION_HINT_FIBRE_DAY_LOST" : null;
+
         /// <summary>UI.csv key of the hint under a counter, null when its label says it all.</summary>
         public static string ForFlag(string eventType) => eventType switch
         {

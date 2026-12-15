@@ -409,10 +409,11 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Plan_LoggedDayQuestion_IsNotPendingOnDaysWithAnyLog()
+        public void Plan_MeatFreeDay_IsPendingUntilTheMainMealsAreLogged()
         {
             var inputs = Inputs(MP("M.I1.3", 0f));
-            inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "LUNCH" };
+            inputs.LoggedMealTypes[Now.Date.AddDays(-2)] = new HashSet<string> { "BREAKFAST", "LUNCH", "DINNER" };
+            inputs.LoggedMealTypes[Now.Date.AddDays(-1)] = new HashSet<string> { "BREAKFAST" };
 
             var plan = CheckInPlanner.Plan(inputs);
 
@@ -743,7 +744,7 @@ namespace eu.foodmission.platform.Tests
             CheckInSwapQuestion question = SwapsOn(CheckInPlanner.Plan(inputs), DayStart.Date);
 
             CollectionAssert.AreEqual(new[] { 0, 1, 2 }, question.Missions.Single().MissingLevels);
-            Assert.AreEqual(1, question.LoggedCount(ClientEventTypes.SwapBeefToLegumes), "still locked on that day");
+            Assert.AreEqual(0, question.LoggedCount(ClientEventTypes.SwapBeefToLegumes), "one made after the start can still be told");
         }
 
         [Test]

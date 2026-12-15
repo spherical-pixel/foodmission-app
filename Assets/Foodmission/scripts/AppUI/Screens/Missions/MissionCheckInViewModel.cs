@@ -55,7 +55,10 @@ namespace eu.foodmission.platform
         public bool HasUnsentAnswers => _outcome == null && (CurrentItems().Any(i => !i.Sent) || AnsweredDays().Count > 0);
 
         /// <summary>Up to date, but with day pages that can still be raised (<see cref="OpenAnswers"/>).</summary>
-        public bool CanChangeAnswers => IsUpToDate && Plan.MealDays.Count > 0;
+        public bool CanChangeAnswers => IsUpToDate && Plan.MealDays.Any(CanRaise);
+
+        private static bool CanRaise(CheckInMealDay day) =>
+            day.OpenMealTypes.Count > 0 || day.Counters.Count > 0 || day.SwapQuestion != null || day.DayQuestions.Any(q => !q.IsLost);
 
         /// <summary>The plan could not be loaded: the screen leaves after showing the error.</summary>
         public bool LoadFailed { get; private set; }
@@ -65,6 +68,8 @@ namespace eu.foodmission.platform
         private CheckInOutcome _outcome;
         // "Not now" on the catch-up step: Back from the summary returns to it
         private bool _catchUpSkipped;
+        // The strip can jump over week steps: they are still asked before the summary
+        private readonly HashSet<int> _enteredSteps = new HashSet<int>();
 
         public event Action<CheckInOutcome> CheckInCompleted;
 
@@ -102,6 +107,10 @@ namespace eu.foodmission.platform
                 }
 
                 Plan = plan ?? CheckInPlan.Empty;
+                if (Plan.NowLocal != default)
+                {
+                    _planNowLocal = Plan.NowLocal;
+                }
                 Answers = CheckInAnswers.For(Plan);
                 int first = Plan.FirstOpenStep;
                 IsUpToDate = first < 0;
@@ -109,6 +118,8 @@ namespace eu.foodmission.platform
                 _pendingItems = null;
                 StepCount = GetStepCount();
                 CurrentStepIndex = Math.Max(0, first);
+                _enteredSteps.Clear();
+                _enteredSteps.Add(CurrentStepIndex);
                 NutriPromptKey = PromptKeyFor(CurrentStepIndex);
                 RefreshStepState();
                 RequestRebuildSteps();
@@ -134,7 +145,7 @@ namespace eu.foodmission.platform
             }
             IsUpToDate = false;
             // Day pages are sorted most recent first
-            CurrentStepIndex = Plan.StepOfDay(Plan.MealDays[0].Day);
+            CurrentStepIndex = Plan.StepOfDay(Plan.MealDays.First(CanRaise).Day);
             NutriPromptKey = PromptKeyFor(CurrentStepIndex);
             RefreshStepState();
             RequestRebuildSteps();
@@ -146,6 +157,9 @@ namespace eu.foodmission.platform
             int index = Plan.MealDays.FindIndex(d => d.Day == day.Date);
             return index < 0 || CheckInDayRules.IsDayAnswered(Plan, Answers, index);
         }
+
+        /// <summary>Past days still to be told about, given the answers of this check-in.</summary>
+        public int PastDaysLeft => Plan.MealDays.Count(d => d.Day < Plan.Today && !d.IsDecided && !IsDayAnswered(d.Day));
 
         public CheckInStepKind KindOf(int stepIndex) =>
             stepIndex >= 0 && stepIndex < Plan.StepCount ? Plan.Steps[stepIndex].Kind : CheckInStepKind.Summary;
@@ -245,7 +259,7 @@ namespace eu.foodmission.platform
 
             CheckInDayQuestion question = VisibleDayQuestions(stepIndex)
                 .FirstOrDefault(q => string.Equals(q.MissionCode, missionCode, StringComparison.OrdinalIgnoreCase));
-            if (question == null || optionIndex < 0 || optionIndex >= question.Step.Options.Count)
+            if (question == null || question.IsLost || optionIndex < 0 || optionIndex >= question.Step.Options.Count)
             {
                 return;
             }
@@ -271,9 +285,40 @@ namespace eu.foodmission.platform
                     answer.Counters.Remove(counted.CountedFlag);
                 }
             }
+            if (!unset && question.Step.Options[optionIndex].EventType == ClientEventTypes.MealMeatFree)
+            {
+                foreach (string swap in answer.Swaps.Keys.Where(MeatSwaps.EndsInMeat).ToList())
+                {
+                    answer.Swaps.Remove(swap);
+                }
+            }
             // Answers on later days may no longer be needed
             CheckInDayRules.ClearHidden(Plan, Answers);
             Changed();
+        }
+
+        /// <summary>Beef → chicken is still meat: telling it turns an open or "No" meat question into "Yes".</summary>
+        private void AnswerMeatFromSwap(int stepIndex)
+        {
+            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
+            List<CheckInDayQuestion> meat = VisibleDayQuestions(stepIndex)
+                .Where(q => q.Step.Options.Any(o => o.EventType == ClientEventTypes.MealMeatConsumed)).ToList();
+            CheckInDayQuestion question = meat.FirstOrDefault(q => q.IsCounted) ?? meat.FirstOrDefault();
+            if (question == null || question.LoggedUnits > 0)
+            {
+                return;
+            }
+            int yes = question.Step.Options.ToList().FindIndex(o => o.EventType == ClientEventTypes.MealMeatConsumed);
+            if (answer.DayAnswers.TryGetValue(question.MissionCode, out int option) && option == yes)
+            {
+                return;
+            }
+            SetSharedAnswer(stepIndex, question.Step.PromptKey, yes);
+            if (question.IsCounted)
+            {
+                answer.Counters[question.CountedFlag] = CheckInDayRules.ClampUnits(question, 1);
+            }
+            CheckInDayRules.ClearHidden(Plan, Answers);
         }
 
         /// <summary>Missions asking the same thing on a page are one question: they all get the answer (null = unset).</summary>
@@ -338,6 +383,10 @@ namespace eu.foodmission.platform
             {
                 answer.Swaps[swap] = 1;
                 answer.NoSwaps = false;
+                if (MeatSwaps.EndsInMeat(swap))
+                {
+                    AnswerMeatFromSwap(stepIndex);
+                }
             }
             SwapsChanged();
         }
@@ -629,7 +678,11 @@ namespace eu.foodmission.platform
             {
                 next++;
             }
-            return next == SummaryStepIndex ? FirstInvalidDay(0, SummaryStepIndex) ?? next : next;
+            if (IsCatchUpDone(next))
+            {
+                next = SummaryStepIndex;
+            }
+            return next == SummaryStepIndex ? FirstStepLeftBehind() ?? next : next;
         }
 
         protected override int GetPreviousStepIndex(int currentIndex)
@@ -639,11 +692,11 @@ namespace eu.foodmission.platform
                 return CatchUpStepIndex;
             }
             int previous = currentIndex - 1;
-            while (Plan.IsDecidedPastDay(previous))
+            while (Plan.IsDecidedPastDay(previous) || IsCatchUpDone(previous))
             {
                 previous--;
             }
-            return previous;
+            return previous < 0 ? currentIndex : previous;
         }
 
         protected override bool CheckIsLastStep(int currentIndex) => currentIndex >= SummaryStepIndex;
@@ -654,6 +707,27 @@ namespace eu.foodmission.platform
             Enumerable.Range(0, Math.Max(0, stepIndex)).Count(i => !Plan.IsDecidedPastDay(i));
 
         private int CatchUpStepIndex => Plan.Steps.ToList().FindIndex(s => s.Kind == CheckInStepKind.CatchUp);
+
+        /// <summary>Every past day was filled in from the strip: nothing to catch up on, and their pages aren't repeated.</summary>
+        private bool IsCatchUpDone(int step) => step > 0 && step < SummaryStepIndex && PastDaysLeft == 0 && KindOf(step) == CheckInStepKind.CatchUp;
+
+        /// <summary>What the summary must wait for: a day missing a required answer, or a week step the strip jumped over.</summary>
+        private int? FirstStepLeftBehind()
+        {
+            int? invalid = FirstInvalidDay(0, SummaryStepIndex);
+            if (invalid.HasValue)
+            {
+                return invalid;
+            }
+            for (int i = 0; i < SummaryStepIndex; i++)
+            {
+                if ((KindOf(i) == CheckInStepKind.DayEvent || KindOf(i) == CheckInStepKind.MissionStep) && !_enteredSteps.Contains(i))
+                {
+                    return i;
+                }
+            }
+            return null;
+        }
 
         /// <summary>First day page in [from, to) left without a required answer (Back and the strip can leave one behind).</summary>
         private int? FirstInvalidDay(int from, int to)
@@ -675,9 +749,9 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            int? invalid = FirstInvalidDay(0, SummaryStepIndex);
-            _catchUpSkipped = !invalid.HasValue;
-            await GoToStepAsync(invalid ?? SummaryStepIndex);
+            int? leftBehind = FirstStepLeftBehind();
+            _catchUpSkipped = !leftBehind.HasValue;
+            await GoToStepAsync(leftBehind ?? SummaryStepIndex);
         }
 
         /// <summary>Day strip: opens that day's page, or the first one before it that still needs an answer.</summary>
@@ -695,6 +769,7 @@ namespace eu.foodmission.platform
 
         protected override Task OnStepEnteredAsync(int stepIndex)
         {
+            _enteredSteps.Add(stepIndex);
             if (KindOf(stepIndex) == CheckInStepKind.MealDay)
             {
                 _catchUpSkipped = false;

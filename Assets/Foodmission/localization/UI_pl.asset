@@ -5803,6 +5803,11 @@ MonoBehaviour:
     m_Localized: "Zmie\u0144 moje odpowiedzi"
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Jeden z Twoich g\u0142\xF3wnych posi\u0142k\xF3w zapisano bez produktu
+      bogatego w b\u0142onnik, wi\u0119c ten dzie\u0144 nie liczy si\u0119 do misji."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
