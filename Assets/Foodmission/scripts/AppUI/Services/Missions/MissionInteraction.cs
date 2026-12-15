@@ -55,8 +55,13 @@ namespace eu.foodmission.platform
         /// <summary>Option that opens a counter ("in how many meals?"); null for a plain question.</summary>
         public int? CountedOption { get; }
 
-        public DayQuestionSpec(DayCoverage coverage, bool hasLimit, bool allMeals, IReadOnlyList<int> countingOptions, int? countedOption = null)
+        /// <summary>Meals the question is about: "Yes" is one meal log of each. Empty = one OTHER log for the day.</summary>
+        public IReadOnlyList<string> MealTypes { get; }
+
+        public DayQuestionSpec(DayCoverage coverage, bool hasLimit, bool allMeals, IReadOnlyList<int> countingOptions, int? countedOption = null,
+            IReadOnlyList<string> mealTypes = null)
         {
+            MealTypes = mealTypes ?? Array.Empty<string>();
             CountedOption = countedOption;
             Coverage = coverage;
             HasLimit = hasLimit;

@@ -123,12 +123,13 @@ namespace eu.foodmission.platform.Tests
                         list.AddRange(ChecklistSignatures(step));
                         break;
                     case MissionStepType.DayQuestion:
-                        // One OTHER meal log per day: rules restricted to main meals must not count it
+                        // One OTHER meal log per day (rules restricted to main meals must not count it), or one log per meal asked about
                         var dayFlags = step.Options.Where(o => o.EventType != null).Select(o => o.EventType).ToList();
                         dayFlags.Add(ClientEventTypes.MealLogged);
+                        string[] dayMealTypes = step.DayQuestion.MealTypes.Count > 0 ? step.DayQuestion.MealTypes.ToArray() : new[] { "OTHER" };
                         foreach (string flag in dayFlags)
                         {
-                            list.Add(MealSignature(flag, new[] { "OTHER" }));
+                            list.Add(MealSignature(flag, dayMealTypes));
                         }
                         break;
                     case MissionStepType.DayCounter:

@@ -272,16 +272,19 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("MISSION_QD_RAINBOW_COLOURS", step.PromptKey);
         }
 
-        [Test]
-        public void HighFibreBreakfast_IsOnePerDayBreakfastMealReport()
+        [TestCase("M.A6.2", "MISSION_QDAY_FIBRE_BREAKFAST", false, "BREAKFAST")]
+        [TestCase("M.I6.2", "MISSION_QDAY_FIBRE_MAIN_MEALS", true, "BREAKFAST", "LUNCH", "DINNER")]
+        public void HighFibreMeals_AreDayQuestionsAboutTheirMeals(string code, string promptKey, bool hasLimit, params string[] mealTypes)
         {
-            var step = MissionInteractionCatalog.Get("M.A6.2").Steps.Single();
+            var step = MissionInteractionCatalog.Get(code).Steps.Single();
 
-            Assert.AreEqual(MissionStepType.MealReport, step.Type);
-            Assert.IsTrue(step.OnePerDay);
-            CollectionAssert.AreEqual(new[] { "BREAKFAST" }, step.MealTypes.ToArray());
-            Assert.AreEqual(ClientEventTypes.NutritionHighFibreMeal, step.EventType);
-            Assert.AreEqual("MISSION_QD_NUTRITION_HIGH_FIBRE_MEAL", step.PromptKey);
+            Assert.AreEqual(MissionStepType.DayQuestion, step.Type);
+            Assert.AreEqual(promptKey, step.PromptKey);
+            Assert.AreEqual(7, step.MaxCount);
+            Assert.AreEqual(DayCoverage.FlagDay, step.DayQuestion.Coverage);
+            Assert.AreEqual(hasLimit, step.DayQuestion.HasLimit);
+            CollectionAssert.AreEqual(mealTypes, step.DayQuestion.MealTypes.ToArray());
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.NutritionHighFibreMeal, null }, step.Options.Select(o => o.EventType).ToArray());
         }
 
         [TestCase("M.I1.3", "MISSION_QDAY_MEAT", 2, DayCoverage.LoggedDay, false, false)]

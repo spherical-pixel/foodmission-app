@@ -129,6 +129,8 @@ namespace eu.foodmission.platform
         public int MaxUnits => Math.Max(0, CheckInCounterRules.MaxPerDay - LoggedUnits);
         /// <summary>The day already has a meal log, so it counts as logged without this answer.</summary>
         public bool DayHasLog { get; }
+        /// <summary>Questions about certain meals: the ones "Yes" would log. Empty for the rest.</summary>
+        public IReadOnlyList<string> MealTypes { get; }
         /// <summary>Not pending: it only shows so the answer can be raised.</summary>
         public bool IsDecided { get; }
         /// <summary>Its counted option asks "in how many meals?".</summary>
@@ -137,8 +139,10 @@ namespace eu.foodmission.platform
         public string CountedFlag => IsCounted ? Step.Options[Step.DayQuestion.CountedOption.Value].EventType : null;
 
         public CheckInDayQuestion(string missionCode, string missionTitle, MissionReportStep step, DateTime? startLocal, int? remaining,
-            bool derivedFromMeals = false, int loggedUnits = 0, bool dayHasLog = false, bool isDecided = false)
+            bool derivedFromMeals = false, int loggedUnits = 0, bool dayHasLog = false, bool isDecided = false,
+            IReadOnlyList<string> mealTypes = null)
         {
+            MealTypes = mealTypes ?? Array.Empty<string>();
             LoggedUnits = loggedUnits;
             DayHasLog = dayHasLog;
             IsDecided = isDecided;

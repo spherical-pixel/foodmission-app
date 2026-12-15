@@ -31,12 +31,25 @@ namespace eu.foodmission.platform
                     .ToList();
                 foreach (string mealType in CheckInMealTypes.All)
                 {
-                    if (!day.OpenMealTypes.Contains(mealType) || !dayAnswer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
+                    // "Yes" to a question about this meal
+                    List<string> mealFlags = dayQuestions
+                        .Where(q => q.MealTypes.Contains(mealType))
+                        .Select(q => CheckInDayRules.EventOf(q, dayAnswer))
+                        .Where(e => e != null)
+                        .ToList();
+                    bool chosen = dayAnswer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents) && day.OpenMealTypes.Contains(mealType);
+                    if (!chosen && mealFlags.Count == 0)
                     {
                         continue;
                     }
 
-                    TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out List<string> swaps);
+                    var flags = new List<string>();
+                    var swaps = new List<string>();
+                    if (chosen)
+                    {
+                        TryBuildMeal(day, mealType, checkedEvents, out flags, out swaps);
+                    }
+                    flags.AddRange(mealFlags.Where(f => !flags.Contains(f)));
                     flags.AddRange(allMealsFlags.Where(f => !flags.Contains(f)));
                     if (flags.Count == 0 && swaps.Count == 0)
                     {
@@ -87,7 +100,7 @@ namespace eu.foodmission.platform
             var swapUnits = new List<(string Type, int Units)>();
             var starts = new List<DateTime?>();
 
-            foreach (CheckInDayQuestion question in dayQuestions)
+            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0))
             {
                 string flag = CheckInDayRules.EventOf(question, answer);
                 if (flag != null)

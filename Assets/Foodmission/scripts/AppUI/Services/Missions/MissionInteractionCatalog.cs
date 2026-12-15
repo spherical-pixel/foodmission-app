@@ -103,7 +103,7 @@ namespace eu.foodmission.platform
             // A6 — Nutrition (advanced)
             { "M.A6.1", Manual(DayValues("MISSION_QD_RAINBOW_COLOURS", ClientEventTypes.NutritionRainbowColoursLogged, "colours",
                 "MISSION_OPT_COLOUR_", 5, RainbowColours)) },
-            { "M.A6.2", Auto(DailyMeals(ClientEventTypes.NutritionHighFibreMeal, "BREAKFAST")) },
+            { "M.A6.2", Auto(MealDays("MISSION_QDAY_FIBRE_BREAKFAST", ClientEventTypes.NutritionHighFibreMeal, false, "BREAKFAST")) },
             { "M.A6.3", Auto(AllMealsDays("MISSION_QDAY_NO_ADDED_SUGAR", ClientEventTypes.NutritionAddedSugarAvoided)) },
             { "M.A6.4", Auto(MainMealChoice("MISSION_Q_NUTRIENT_DENSE_MEALS", 21,
                 ClientEventTypes.NutritionProteinIncluded, ClientEventTypes.NutritionHighFibreMeal,
@@ -189,7 +189,7 @@ namespace eu.foodmission.platform
             { "M.I5.5", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
             // I6 — Nutrition (intermediate)
             { "M.I6.1", Auto(DaySwaps(2, ClientEventTypes.SwapProcessedMeatToLegumes)) },
-            { "M.I6.2", Auto(Meals(ClientEventTypes.NutritionHighFibreMeal, 21, CheckInMealTypes.Main)) },
+            { "M.I6.2", Auto(MealDays("MISSION_QDAY_FIBRE_MAIN_MEALS", ClientEventTypes.NutritionHighFibreMeal, true, CheckInMealTypes.Main)) },
             { "M.I6.3", Auto(AllMealsDays("MISSION_QDAY_NO_SALT", ClientEventTypes.NutritionSaltFreeTable)) },
             { "M.I6.4", Auto(Counters(5, ClientEventTypes.NutritionHealthyFatChosen)) },
             { "M.I6.5", Manual(ProteinSourceChoice()) },
@@ -245,14 +245,6 @@ namespace eu.foodmission.platform
         private static MissionReportStep Days(string eventType, int max) =>
             new MissionReportStep(MissionStepType.DayPicker, QDays(eventType), eventType, null, NoMetadata, null, max, false, null);
 
-        /// <summary>N quick meal logs with a fixed flag or swap, only on these meal types (none = any meal).</summary>
-        private static MissionReportStep Meals(string flag, int max, params string[] mealTypes) =>
-            new MissionReportStep(MissionStepType.MealReport, Q(flag), flag, null, NoMetadata, null, max, false, mealTypes);
-
-        /// <summary>One quick meal log per day (up to 7) with a fixed flag; rules count by mealDayBucket.</summary>
-        private static MissionReportStep DailyMeals(string flag, params string[] mealTypes) =>
-            new MissionReportStep(MissionStepType.MealReport, QDays(flag), flag, null, NoMetadata, null, 7, true, mealTypes);
-
         /// <summary>Quick meal logs whose flag is chosen per meal.</summary>
         private static MissionReportStep MealChoice(string promptKey, int max, bool onePerDay, params string[] flags) =>
             new MissionReportStep(MissionStepType.MealReport, promptKey, null, null, NoMetadata, flags.Select(Option).ToArray(), max, onePerDay, null);
@@ -290,6 +282,13 @@ namespace eu.foodmission.platform
         /// <summary>Yes = the flag that day; the day counts once the flag is recorded.</summary>
         private static MissionReportStep YesDays(string promptKey, string flag) =>
             DayQuestion(promptKey, MissionReportDays.WindowDays, new DayQuestionSpec(DayCoverage.FlagDay, false, false, new[] { 0 }), Yes(flag), No());
+
+        /// <summary>
+        /// The flag on these meals of the day. With a limit, every one of them must carry it, so a later unflagged meal can
+        /// still undo the day.
+        /// </summary>
+        private static MissionReportStep MealDays(string promptKey, string flag, bool hasLimit, params string[] mealTypes) =>
+            DayQuestion(promptKey, MissionReportDays.WindowDays, new DayQuestionSpec(DayCoverage.FlagDay, hasLimit, false, new[] { 0 }, null, mealTypes), Yes(flag), No());
 
         /// <summary>One of several flags that day, or none.</summary>
         private static MissionReportStep FlagDays(string promptKey, int targetDays, params string[] flags) =>

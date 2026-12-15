@@ -340,8 +340,14 @@ namespace eu.foodmission.platform
 
                 DayQuestionSpec spec = step.DayQuestion;
                 int loggedUnits = spec.CountedOption.HasValue ? inputs.LoggedCount(day, step.Options[spec.CountedOption.Value].EventType) : 0;
+                IReadOnlyList<string> mealsToLog = Array.Empty<string>();
                 bool open;
-                if (spec.CountedOption.HasValue)
+                if (spec.MealTypes.Count > 0)
+                {
+                    mealsToLog = MealsToLog(step, day, inputs, logged, mission.StartLocal);
+                    open = mealsToLog.Count > 0;
+                }
+                else if (spec.CountedOption.HasValue)
                 {
                     // One logged meal says nothing about the others: asked until the day is decided
                     open = true;
@@ -364,10 +370,31 @@ namespace eu.foodmission.platform
                 if (open)
                 {
                     asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals,
-                        loggedUnits, logged.Count > 0, spec.CountedOption.HasValue && pastMealsClosed));
+                        loggedUnits, logged.Count > 0, spec.CountedOption.HasValue && pastMealsClosed, mealsToLog));
                 }
             }
             return asked;
+        }
+
+        /// <summary>
+        /// Meals a "Yes" would log for a question about certain meals (spec 2026-12-10 §4.3), dated after the mission start;
+        /// empty when the day is already settled by its logs. When every meal must carry the flag, one logged without it
+        /// loses the day and the logged ones aren't sent again; otherwise only a meal with the flag settles it.
+        /// </summary>
+        private static IReadOnlyList<string> MealsToLog(MissionReportStep step, DateTime day, CheckInInputs inputs, HashSet<string> logged, DateTime? startLocal)
+        {
+            DayQuestionSpec spec = step.DayQuestion;
+            string flag = step.Options[spec.CountingOptions[0]].EventType;
+            List<CheckInLoggedMeal> meals = inputs.LoggedMeals.Where(m => m.AtLocal.Date == day && spec.MealTypes.Contains(m.TypeOfMeal)).ToList();
+            bool settled = spec.HasLimit ? meals.Any(m => !m.Flags.Contains(flag)) : meals.Any(m => m.Flags.Contains(flag));
+            if (settled)
+            {
+                return Array.Empty<string>();
+            }
+            return spec.MealTypes
+                .Where(t => !(spec.HasLimit && logged.Contains(t)) &&
+                            (!startLocal.HasValue || MissionReportDays.TimestampFor(day, t, inputs.NowLocal) >= startLocal.Value))
+                .ToList();
         }
 
         /// <summary>What a swap mission still needs (spec 2026-10-27 swaps §6); null when nothing.</summary>

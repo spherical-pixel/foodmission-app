@@ -6,10 +6,9 @@ namespace eu.foodmission.platform
     /// <summary>What a meal mission asks, shown under the check-in's meals when its flag labels don't say it.</summary>
     public static class MealStepHints
     {
-        // Keyed by the meal step's prompt, not the flag: M.I6.2 and M.A6.4 share the fibre flag but ask different things
+        // Keyed by the meal step's prompt, not the flag: missions sharing a flag can ask different things
         private static readonly Dictionary<string, string> s_Keys = new(StringComparer.Ordinal)
         {
-            { "MISSION_Q_" + ClientEventTypes.NutritionHighFibreMeal, "MISSION_HINT_HIGH_FIBRE_MEAL" },
             { "MISSION_Q_NUTRIENT_DENSE_MEALS", "MISSION_HINT_NUTRIENT_DENSE_MEALS" },
         };
 
@@ -22,6 +21,14 @@ namespace eu.foodmission.platform
             }
             return s_Keys.TryGetValue(step.PromptKey, out string key) ? key : null;
         }
+
+        /// <summary>UI.csv key of the hint under a day question, null when the question says it all.</summary>
+        public static string ForDayQuestion(string promptKey) => promptKey switch
+        {
+            "MISSION_QDAY_FIBRE_BREAKFAST" => "MISSION_HINT_HIGH_FIBRE_MEAL",
+            "MISSION_QDAY_FIBRE_MAIN_MEALS" => "MISSION_HINT_HIGH_FIBRE_MEAL",
+            _ => null
+        };
 
         /// <summary>UI.csv key of the hint under a counter, null when its label says it all.</summary>
         public static string ForFlag(string eventType) => eventType switch

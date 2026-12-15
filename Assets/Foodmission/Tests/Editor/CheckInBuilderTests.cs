@@ -46,7 +46,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_DropsQuestionsNotApplicableToTheMealOrNotInPlan()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A6.2", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date, ClientEventTypes.NutritionHighFibreMeal, 0f, "BREAKFAST")));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.NutritionHighFibreMeal };
             answers.MealDays[0].Meals["BREAKFAST"] = new HashSet<string> { ClientEventTypes.NutritionHighFibreMeal, ClientEventTypes.MealVegan };

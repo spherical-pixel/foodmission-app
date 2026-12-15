@@ -15,10 +15,11 @@ namespace eu.foodmission.platform.Tests
             new CheckInMission(code, "T " + code, MissionInteractionCatalog.Get(code), start);
 
         /// <summary>A mission asked meal by meal with one flag (the real ones, B1.1 and A6.4, ask several).</summary>
-        internal static CheckInMission PerMeal(DateTime? start = null, string flag = ClientEventTypes.MealLegumeConsumed, float progress = 0f) =>
+        internal static CheckInMission PerMeal(DateTime? start = null, string flag = ClientEventTypes.MealLegumeConsumed, float progress = 0f,
+            params string[] mealTypes) =>
             new CheckInMission("M.T0.1", "T M.T0.1", new MissionInteraction(MissionInteractionStatus.Available, MissionInteractionType.Report,
                 new[] { MissionInteractionCatalog.QuickMealLog },
-                new[] { new MissionReportStep(MissionStepType.MealReport, "MISSION_Q_" + flag, flag, null, null, null, 5, false, null) }), start, progress);
+                new[] { new MissionReportStep(MissionStepType.MealReport, "MISSION_Q_" + flag, flag, null, null, null, 5, false, mealTypes) }), start, progress);
 
         internal static CheckInInputs Inputs(params CheckInMission[] missions)
         {
@@ -101,14 +102,10 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MealDay_Hints_ComeFromTheMissionsAskedThatDay()
         {
-            // M.A6.4 asks the fibre flag too: the fibre-only hint of M.I6.2 must not show for it alone
-            var onlyDense = CheckInPlanner.Plan(Inputs(M("M.A6.4", Now.Date))).MealDays.Single();
-            CollectionAssert.AreEqual(new[] { "MISSION_HINT_NUTRIENT_DENSE_MEALS" }, onlyDense.HintKeys);
+            var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-1)), M("M.A6.4", Now.Date)));
 
-            var plan = CheckInPlanner.Plan(Inputs(M("M.I6.2", Now.Date.AddDays(-1)), M("M.A6.4", Now.Date)));
-            CollectionAssert.AreEqual(new[] { "MISSION_HINT_HIGH_FIBRE_MEAL" }, plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1)).HintKeys);
-            CollectionAssert.AreEqual(new[] { "MISSION_HINT_HIGH_FIBRE_MEAL", "MISSION_HINT_NUTRIENT_DENSE_MEALS" },
-                plan.MealDays.Single(d => d.Day == Now.Date).HintKeys);
+            Assert.IsEmpty(plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1)).HintKeys, "M.A6.4 hadn't started");
+            CollectionAssert.AreEqual(new[] { "MISSION_HINT_NUTRIENT_DENSE_MEALS" }, plan.MealDays.Single(d => d.Day == Now.Date).HintKeys);
         }
 
         [Test]
@@ -130,7 +127,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void BreakfastOnlyFlag_AppliesOnlyToBreakfast_UnlessAnotherMissionNeedsItAnywhere()
         {
-            var breakfastOnly = CheckInPlanner.Plan(Inputs(M("M.A6.2", Now.Date))).MealDays.Single();
+            var breakfastOnly = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date, ClientEventTypes.NutritionHighFibreMeal, 0f, "BREAKFAST"))).MealDays.Single();
             var q = breakfastOnly.Questions.Single();
             Assert.AreEqual("BREAKFAST", q.OnlyMealType);
             Assert.AreEqual(0, breakfastOnly.QuestionsFor("LUNCH").Count);
@@ -139,7 +136,6 @@ namespace eu.foodmission.platform.Tests
             CollectionAssert.AreEqual(new[] { "BREAKFAST" }, breakfastOnly.OpenMealTypes.ToArray(), "meals with nothing to ask aren't offered");
         }
 
-        [TestCase("M.I6.2", 1)]
         [TestCase("M.A6.4", 4)]
         public void MainMealFlags_AreAskedForMainMealsOnly(string code, int flags)
         {
