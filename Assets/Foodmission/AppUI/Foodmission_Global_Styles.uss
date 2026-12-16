@@ -658,6 +658,50 @@
     transition-timing-function: ease-in, ease-in;
 }
 
+.fm-nutri-dialog-buttons {
+    min-height: 660px;
+    justify-content: flex-end;
+}
+
+/* Long content: Nutri and the message scroll, the buttons only take their own height */
+.fm-nutri-dialog--scrolls .fm-nutri-dialog-buttons {
+    min-height: 0;
+    flex-shrink: 0;
+    margin-top: 24px;
+}
+
+/* The spacer after the buttons is margin enough: the screen's own would leave them too high */
+.fm-nutri-dialog--scrolls .fm-root {
+    padding-bottom: 0;
+}
+
+/* Out to the screen edges, so the card's shadow isn't cut and the scroll bar stays off the card */
+.fm-nutri-dialog-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 0 -70px;
+}
+
+.fm-nutri-dialog-scroll .unity-scroll-view__content-container {
+    min-height: 100%;
+    justify-content: center;
+    padding: 0 70px 30px 70px;
+}
+
+/* Over the side margin instead of taking width, so the card stays as wide as the button */
+.fm-nutri-dialog-scroll .unity-scroller--vertical {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+}
+
+.fm-nutri-dialog-scroll .fm-home-nutri-image {
+    height: 560px;
+    flex-shrink: 0;
+}
+
 /* Extra content under a Nutri message, e.g. the "meals with meat last week" stepper */
 .fm-nutri-dialog-content {
     margin-top: 16px;
@@ -2862,11 +2906,7 @@
     margin: 20px 0 28px 0;
 }
 
-/* Check-in result: one card per mission under Nutri's thanks. Scrolls when a quest has many */
-.fm-mission-result {
-    max-height: 900px;
-}
-
+/* Check-in result: one card per mission under Nutri's thanks */
 .fm-mission-result__card {
     background-color: var(--fm-surface-bg-alt);
     border-width: 2px;

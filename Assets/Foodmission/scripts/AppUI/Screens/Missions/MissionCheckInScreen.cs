@@ -1226,7 +1226,7 @@ namespace eu.foodmission.platform
                 App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(failed);
             }
 
-            NutriMessageDialog.ShowWithContent(L("MISSION_CHECKIN_RESULT"), outcome.Missions.Count > 0 ? new MissionResultList(outcome.Missions) : null, null,
+            NutriMessageDialog.ShowWithLongContent(L("MISSION_CHECKIN_RESULT"), outcome.Missions.Count > 0 ? new MissionResultList(outcome.Missions) : null, null,
                 new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
         }
     }

@@ -8,13 +8,10 @@ using UnityEngine.UIElements;
 namespace eu.foodmission.platform.Components
 {
     /// <summary>One card per active mission after a check-in: title, progress bar, concrete progress and day of its week.</summary>
-    public sealed class MissionResultList : UnityEngine.UIElements.ScrollView
+    public sealed class MissionResultList : VisualElement
     {
-        public MissionResultList(IReadOnlyList<CheckInMissionResult> missions) : base(ScrollViewMode.Vertical)
+        public MissionResultList(IReadOnlyList<CheckInMissionResult> missions)
         {
-            AddToClassList("fm-mission-result");
-            touchScrollBehavior = TouchScrollBehavior.Clamped;
-            horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             foreach (CheckInMissionResult mission in missions)
             {
                 Add(Card(mission));

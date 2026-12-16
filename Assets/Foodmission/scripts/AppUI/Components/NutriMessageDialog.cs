@@ -90,12 +90,22 @@ namespace eu.foodmission.platform.Components
             ShowInternal(message, null, actions, onDismissed, content);
         }
 
+        /// <summary>
+        /// Like <see cref="ShowWithContent"/> for content of any length (e.g. one card per mission): Nutri and the message
+        /// scroll when they don't fit, and the buttons stay in view.
+        /// </summary>
+        public static void ShowWithLongContent(string message, VisualElement content, Action onDismissed, params FMDialogAction[] actions)
+        {
+            ShowInternal(message, null, actions, onDismissed, content, true);
+        }
+
         private static void ShowInternal(
             string message,
             RenderTexture nutriTexture,
             FMDialogAction[] actions,
             Action onDismissed,
-            VisualElement content = null)
+            VisualElement content = null,
+            bool scrolls = false)
         {
             if (actions == null || actions.Length == 0)
             {
@@ -108,7 +118,7 @@ namespace eu.foodmission.platform.Components
                 {
                     if (template != null)
                     {
-                        ShowInternal(message, nutriTexture, actions, onDismissed, content);
+                        ShowInternal(message, nutriTexture, actions, onDismissed, content, scrolls);
                     }
                     else
                     {
@@ -124,7 +134,7 @@ namespace eu.foodmission.platform.Components
                 return;
             }
 
-            BuildAndShow(message, nutriTexture, actions, onDismissed, content);
+            BuildAndShow(message, nutriTexture, actions, onDismissed, content, scrolls);
         }
 
         private static void BuildAndShow(
@@ -132,7 +142,8 @@ namespace eu.foodmission.platform.Components
             RenderTexture nutriTexture,
             FMDialogAction[] actions,
             Action onDismissed,
-            VisualElement content)
+            VisualElement content,
+            bool scrolls)
         {
             var nutriService = App.current?.services?.GetService<INutriService>();
             var audioService = App.current?.services?.GetService<IAudioService>();
@@ -146,6 +157,10 @@ namespace eu.foodmission.platform.Components
             var root = _template.Instantiate();
             root.style.flexGrow = 1;
             root.AddToClassList("fm-nutri-dialog");
+            if (scrolls)
+            {
+                ScrollAboveButtons(root);
+            }
 
             if (nutriService != null)
             {
@@ -300,6 +315,23 @@ namespace eu.foodmission.platform.Components
 
             root.schedule.Execute(() => root.AddToClassList("fm-nutri-dialog--visible")).StartingIn(50);
 
+        }
+
+        /// <summary>
+        /// Nutri and the message scroll together when they don't fit; the buttons stay in view below them.
+        /// </summary>
+        public static void ScrollAboveButtons(VisualElement root)
+        {
+            var scroll = new UnityEngine.UIElements.ScrollView(ScrollViewMode.Vertical)
+            {
+                touchScrollBehavior = UnityEngine.UIElements.ScrollView.TouchScrollBehavior.Clamped,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden
+            };
+            scroll.AddToClassList("fm-nutri-dialog-scroll");
+            scroll.Add(root.Q<VisualElement>("nutri-image"));
+            scroll.Add(root.Q<VisualElement>("message-container"));
+            root.Q<VisualElement>("content-container").Insert(0, scroll);
+            root.AddToClassList("fm-nutri-dialog--scrolls");
         }
 
         public static void ShowNotAvailable(Action onAccept = null)
