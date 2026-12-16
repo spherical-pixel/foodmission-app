@@ -46,11 +46,10 @@ namespace eu.foodmission.platform
             _gamificationService = gamificationService;
         }
 
-        public async Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync(string onlyMissionCode = null)
+        public async Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync()
         {
             try
             {
-                // Every active mission of the quest: the others still decide whether swaps go per meal
                 var (missions, _, missionsError) = await LoadActiveMissionsAsync(_storeService, _questService, _missionService);
                 if (missionsError != null)
                 {
@@ -59,11 +58,7 @@ namespace eu.foodmission.platform
 
                 DateTime now = Clock();
                 var inputs = new CheckInInputs { NowLocal = now };
-                foreach (CheckInMission mission in missions)
-                {
-                    bool covered = onlyMissionCode == null || string.Equals(mission.Code, onlyMissionCode, StringComparison.OrdinalIgnoreCase);
-                    (covered ? inputs.Missions : inputs.QuestMissions).Add(mission);
-                }
+                inputs.Missions.AddRange(missions);
                 // Only answers of each mission's current attempt
                 var attempts = new HashSet<string>(inputs.Missions.Select(m => Attempt(m.Code, CheckInDayEntries.StartKey(m.StartLocal))), StringComparer.OrdinalIgnoreCase);
                 foreach (var (code, start, day) in ReadDecidedDays())
@@ -203,7 +198,7 @@ namespace eu.foodmission.platform
                 }
                 types.Add(log.typeOfMeal);
                 bool isDraft = string.Equals(log.status, "DRAFT", StringComparison.OrdinalIgnoreCase);
-                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags));
+                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags, isDraft ? null : log.swaps));
             }
         }
 
@@ -280,7 +275,7 @@ namespace eu.foodmission.platform
         /// product detail (ProductMissionService) so both ask about the same missions.
         /// </summary>
         public static async Task<(List<CheckInMission> Missions, Dictionary<string, MissionProgress> Progress, ApiErrorResponse Error)>
-            LoadActiveMissionsAsync(IStoreService store, IQuestService quests, IMissionService missions, string onlyMissionCode = null)
+            LoadActiveMissionsAsync(IStoreService store, IQuestService quests, IMissionService missions)
         {
             var active = new List<CheckInMission>();
             var progressByCode = new Dictionary<string, MissionProgress>(StringComparer.OrdinalIgnoreCase);
@@ -299,7 +294,6 @@ namespace eu.foodmission.platform
             List<string> codes = (quest?.items ?? Array.Empty<QuestItem>())
                 .Where(i => i != null && string.Equals(i.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(i.contentCode))
                 .Select(i => i.contentCode)
-                .Where(c => onlyMissionCode == null || string.Equals(c, onlyMissionCode, StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             if (codes.Count == 0)

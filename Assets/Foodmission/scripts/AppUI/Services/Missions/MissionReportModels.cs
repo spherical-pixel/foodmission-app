@@ -73,38 +73,17 @@ namespace eu.foodmission.platform
         Summary
     }
 
-    public sealed class CheckInSummaryLine
-    {
-        public CheckInStepKind Kind { get; }
-        /// <summary>DayEvent / MissionStep: the step's question. MealDay: null (the screen formats the day).</summary>
-        public string PromptKey { get; }
-        public DateTime? Day { get; }
-        public int Count { get; }
-
-        public CheckInSummaryLine(CheckInStepKind kind, string promptKey, DateTime? day, int count)
-        {
-            Kind = kind;
-            PromptKey = promptKey;
-            Day = day;
-            Count = count;
-        }
-    }
-
     public sealed class CheckInOutcome
     {
         public int ItemsSent { get; }
-        /// <summary>Single-mission mode: the mission's refreshed progress; null in all-missions mode.</summary>
-        public MissionProgress SingleMissionProgress { get; }
 
-        /// <summary>Refreshed progress and its result line for each mission the check-in asked about (fetch failures left out).</summary>
-        public IReadOnlyList<(MissionProgress Progress, CheckInResultLine Line)> Missions { get; }
+        /// <summary>Result of every active mission, in display order (fetch failures left out).</summary>
+        public IReadOnlyList<CheckInMissionResult> Missions { get; }
 
-        public CheckInOutcome(int itemsSent, MissionProgress singleMissionProgress,
-            IReadOnlyList<(MissionProgress Progress, CheckInResultLine Line)> missions = null)
+        public CheckInOutcome(int itemsSent, IReadOnlyList<CheckInMissionResult> missions = null)
         {
             ItemsSent = itemsSent;
-            SingleMissionProgress = singleMissionProgress;
-            Missions = missions ?? Array.Empty<(MissionProgress, CheckInResultLine)>();
+            Missions = missions ?? Array.Empty<CheckInMissionResult>();
         }
     }
 }

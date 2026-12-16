@@ -235,7 +235,6 @@ namespace eu.foodmission.platform.Tests
             CheckInPlan plan = CheckInPlanner.Plan(inputs);
             Assert.AreEqual(1, plan.PendingPastDays(Now));
             Assert.AreEqual("M.A5.1", plan.WaitingMissions(Now).Single().Code);
-            Assert.AreEqual("M.A5.1", plan.AskedMissions.Single().Code);
 
             inputs.LoggedMealTypes[yesterday] = new HashSet<string> { "LUNCH" };
             plan = CheckInPlanner.Plan(inputs);

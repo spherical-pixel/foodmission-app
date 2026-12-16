@@ -162,6 +162,13 @@ namespace eu.foodmission.platform
         public static bool CanSendMeal(CheckInMealDay day, string mealType, ISet<string> checkedEvents) =>
             TryBuildMeal(day, mealType, checkedEvents, out _, out _);
 
+        /// <summary>Flags and swaps a chosen meal is recorded with.</summary>
+        public static IReadOnlyList<string> MealEvents(CheckInMealDay day, string mealType, ISet<string> checkedEvents)
+        {
+            TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out List<string> swaps);
+            return flags.Concat(swaps).ToList();
+        }
+
         private static bool TryBuildMeal(CheckInMealDay day, string mealType, ISet<string> checkedEvents, out List<string> flags, out List<string> swaps)
         {
             IReadOnlyList<CheckInMealQuestion> questions = day.QuestionsFor(mealType);

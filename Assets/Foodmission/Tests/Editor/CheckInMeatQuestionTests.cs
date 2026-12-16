@@ -51,8 +51,8 @@ namespace eu.foodmission.platform.Tests
 
         private async Task LoadAsync(CheckInInputs inputs)
         {
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
-            await _vm.LoadAsync(null);
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            await _vm.LoadAsync();
         }
 
         private List<CreateMealLogRequest> Logs() => CheckInBuilder.Build(_vm.Plan, _vm.Answers, "r1", Now).Select(i => i.MealLog).ToList();
@@ -190,18 +190,6 @@ namespace eu.foodmission.platform.Tests
 
             Assert.IsEmpty(day.DayQuestions);
             CollectionAssert.AreEquivalent(new[] { ClientEventTypes.MealMeatFree, Meat }, day.Questions.Select(q => q.EventType).ToArray());
-        }
-
-        [Test]
-        public void B13_FromItsDetail_WithB11InTheQuest_UsesTheDayQuestion()
-        {
-            CheckInInputs inputs = Inputs(M("M.B1.3"));
-            inputs.QuestMissions.Add(M("M.B1.1"));
-
-            CheckInMealDay day = CheckInPlanner.Plan(inputs).MealDays.Single();
-
-            Assert.AreEqual("M.B1.3", day.DayQuestions.Single().MissionCode);
-            Assert.IsEmpty(day.OpenMealTypes);
         }
 
         [Test]

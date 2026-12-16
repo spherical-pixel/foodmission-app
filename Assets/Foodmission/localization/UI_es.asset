@@ -800,7 +800,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985728
-    m_Localized: almuerzo
+    m_Localized: Almuerzo
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985729
@@ -808,7 +808,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985730
-    m_Localized: Bocadillo
+    m_Localized: "Tentempi\xE9"
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985731
@@ -3559,11 +3559,6 @@ MonoBehaviour:
       El\xEDgelas y cu\xE9ntame qu\xE9 llevaban."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} comida|{} comidas}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690413
   - m_Id: 52041725676347453
     m_Localized: "\xA1Apuntado! Gracias por cont\xE1rmelo \U0001F64C"
     m_Metadata:
@@ -3573,17 +3568,8 @@ MonoBehaviour:
       \U0001F60A"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Si ya lo registraste en la app, no hace falta que me lo cuentes
-      otra vez \U0001F609"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Esto es lo que voy a registrar. \xBFTodo bien?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3600,14 +3586,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Localized: No
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "\xA1Apuntado! Tu misi\xF3n va por el {0}%."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "\xA1Apuntado! Misi\xF3n completada \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464
@@ -5312,27 +5290,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: \xA1completada! \U0001F389"
+    m_Localized: "\xA1Completada! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: esta vez no ha salido.'
+    m_Localized: Esta vez no ha salido.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} de {2} cambios'
+    m_Localized: '{0} de {1} cambios'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} de {2} niveles'
+    m_Localized: '{0} de {1} niveles'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: "{0}: {1} de {2} d\xEDas"
+    m_Localized: "{0} de {1} d\xEDas"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5718,7 +5696,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544

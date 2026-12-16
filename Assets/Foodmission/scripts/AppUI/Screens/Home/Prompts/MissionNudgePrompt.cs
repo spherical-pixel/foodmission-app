@@ -66,7 +66,7 @@ namespace eu.foodmission.platform
                         actions.Add(() => _viewModel.OpenMissionModule(_nudge.AutoModule));
                     }
                     choices.Add(new PromptChoice("@UI:MISSION_BTN_TELL_NUTRI", _nudge.AutoModule != null ? ButtonVariant.Default : ButtonVariant.Accent));
-                    actions.Add(() => _viewModel.OpenCheckIn(_nudge.MissionCode));
+                    actions.Add(() => _viewModel.OpenCheckIn());
                 }
                 choices.Add(new PromptChoice("@UI:MISSION_NUDGE_NOT_NOW", ButtonVariant.Default));
 

@@ -47,11 +47,11 @@ namespace eu.foodmission.platform.Tests
             _vm?.Dispose();
         }
 
-        private async Task LoadAsync(string onlyCode, params CheckInMission[] missions)
+        private async Task LoadAsync(params CheckInMission[] missions)
         {
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(missions));
-            _checkIn.Setup(c => c.LoadPlanAsync(onlyCode)).ReturnsAsync((plan, (ApiErrorResponse)null));
-            await _vm.LoadAsync(onlyCode);
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((plan, (ApiErrorResponse)null));
+            await _vm.LoadAsync();
         }
 
         /// <summary>Step of the n-th day page (0 = today, then most recent first).</summary>
@@ -66,7 +66,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task LoadAsync_EmptyPlan_IsUpToDate()
         {
-            await LoadAsync(null);
+            await LoadAsync();
 
             Assert.IsTrue(_vm.IsUpToDate);
         }
@@ -74,7 +74,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task LoadAsync_StepsAreTodayThenWeekThenCatchUpThenPastDaysThenSummary()
         {
-            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.A5.4", Now), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.A5.4", Now), CheckInPlannerTests.M("M.B2.1"));
 
             Assert.AreEqual(1 + 1 + 1 + 1 + 1 + 1, _vm.StepCount);
             CollectionAssert.AreEqual(
@@ -88,7 +88,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMealEvent_RequiresChosenMeal_AndMeatFlagsAreExclusive()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
 
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
             Assert.IsFalse(_vm.Answers.MealDays[0].Meals.ContainsKey("LUNCH"), "meal not chosen yet");
@@ -105,8 +105,8 @@ namespace eu.foodmission.platform.Tests
         {
             var inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date));
             inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "LUNCH" };
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
-            await _vm.LoadAsync(null);
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            await _vm.LoadAsync();
 
             _vm.ToggleMeal(0, "LUNCH");
 
@@ -116,7 +116,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SummaryStep_WhenNothingToSend_SaysSoAndClosesWithoutSending()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             bool dismissed = false;
             bool completed = false;
             _vm.CheckInDismissed += () => dismissed = true;
@@ -137,7 +137,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SummaryStep_WithSomethingToSend_UsesTheSummaryPrompt()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             _vm.SetCount(0, 2);
 
             await _vm.GoToStepAsync(_vm.SummaryStepIndex);
@@ -150,7 +150,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task HasUnsentAnswers_TracksAnswersUntilTheyAreSent()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             Assert.IsFalse(_vm.HasUnsentAnswers);
 
             _vm.SetCount(0, 2);
@@ -163,7 +163,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task HasUnsentAnswers_AfterPartialSend_IsTrue()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             _vm.SetCount(0, 2);
             _emitter.Setup(e => e.SendAsync(It.IsAny<IReadOnlyList<PendingReportItem>>()))
                 .Callback<IReadOnlyList<PendingReportItem>>(items => items[0].Sent = true)
@@ -178,7 +178,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Complete_SendsGroupedItems_AndRaisesOutcome()
         {
-            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
             _vm.ToggleMeal(0, "DINNER");
             _vm.ToggleMealEvent(0, "DINNER", ClientEventTypes.MealLegumeConsumed);
             _vm.SetCount(1, 1);
@@ -190,27 +190,26 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(1, _sent.Count);
             Assert.AreEqual(2, _sent[0].Count);
             Assert.AreEqual(2, outcome.ItemsSent);
-            Assert.IsNull(outcome.SingleMissionProgress);
         }
 
         [Test]
-        public async Task Complete_SingleMission_RefreshesThatMissionProgress()
+        public async Task Complete_RefreshesTheProgressOfTheAskedMission()
         {
             _missions.Setup(m => m.GetMissionProgressAsync("M.B2.1", null)).ReturnsAsync((new MissionProgress { missionCode = "M.B2.1", progress = 60 }, (ApiErrorResponse)null));
-            await LoadAsync("M.B2.1", CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             _vm.SetCount(0, 3);
             CheckInOutcome outcome = null;
             _vm.CheckInCompleted += o => outcome = o;
 
             await CompleteAsync();
 
-            Assert.AreEqual(60f, outcome.SingleMissionProgress.progress);
+            Assert.AreEqual(60f, outcome.Missions.Single().Progress.progress);
         }
 
         [Test]
         public async Task Complete_WhenSendFails_SetsErrorAndRetryReusesSameItems()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             _vm.SetCount(0, 1);
             var error = new ApiErrorResponse { message = "offline" };
             var lists = new List<IReadOnlyList<PendingReportItem>>();
@@ -234,7 +233,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Mutators_AfterPartialSend_AreIgnored()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.B2.1"));
             _vm.SetCount(0, 2);
             _emitter.Setup(e => e.SendAsync(It.IsAny<IReadOnlyList<PendingReportItem>>()))
                 .Callback<IReadOnlyList<PendingReportItem>>(items => items[0].Sent = true)
@@ -251,7 +250,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleEventDay_OnlyOpenDays()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.4"));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
 
             _vm.ToggleEventDay(0, Now.Date.AddDays(1));
             _vm.ToggleEventDay(0, Now.Date.AddDays(-7));
@@ -265,27 +264,26 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task BuildSummary_HasOneLinePerStepWithSomethingToSend()
+        public async Task BuildSummary_HasOneGroupPerDayWithSomethingToSend()
         {
-            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealLegumeConsumed);
 
             var summary = _vm.BuildSummary();
 
             Assert.AreEqual(1, summary.Count);
-            Assert.AreEqual(CheckInStepKind.MealDay, summary[0].Kind);
             Assert.AreEqual(Now.Date, summary[0].Day);
-            Assert.AreEqual(1, summary[0].Count);
+            Assert.AreEqual("TYPE_LUNCH", summary[0].Sections.Single().Rows.Single().LabelKey);
         }
 
         [Test]
         public async Task LoadAsync_WhenServiceFails_SetsErrorDetail()
         {
             var error = new ApiErrorResponse { message = "x" };
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(((CheckInPlan)null, error));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync(((CheckInPlan)null, error));
 
-            await _vm.LoadAsync(null);
+            await _vm.LoadAsync();
 
             Assert.AreSame(error, _vm.ErrorDetail);
             Assert.IsFalse(_vm.IsLoading);
@@ -298,8 +296,8 @@ namespace eu.foodmission.platform.Tests
             _vm.Clock = () => beforeMidnight;
             var inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.4"));
             inputs.NowLocal = beforeMidnight;
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
-            await _vm.LoadAsync(null);
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            await _vm.LoadAsync();
             _vm.ToggleEventDay(0, beforeMidnight.Date);
 
             _vm.Clock = () => beforeMidnight.AddMinutes(20);
@@ -315,14 +313,14 @@ namespace eu.foodmission.platform.Tests
             CheckInOutcome outcome = null;
             _vm.CheckInCompleted += o => outcome = o;
             _missions.Setup(m => m.GetMissionProgressAsync("M.A5.4", It.IsAny<string>())).ThrowsAsync(new Exception("boom"));
-            await LoadAsync("M.A5.4", CheckInPlannerTests.M("M.A5.4"));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
             _vm.ToggleEventDay(0, Now.Date);
 
             UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("boom"));
             await CompleteAsync();
 
             Assert.IsNotNull(outcome);
-            Assert.IsNull(outcome.SingleMissionProgress);
+            Assert.IsEmpty(outcome.Missions);
             Assert.IsNull(_vm.ErrorDetail);
         }
 
@@ -331,7 +329,7 @@ namespace eu.foodmission.platform.Tests
         {
             int completions = 0;
             _vm.CheckInCompleted += _ => completions++;
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.4"));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
             _vm.ToggleEventDay(0, Now.Date);
 
             await CompleteAsync();
@@ -344,13 +342,13 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task LoadAsync_WhenServiceFails_MarksLoadFailed()
         {
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(((CheckInPlan)null, new ApiErrorResponse { message = "x" }));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync(((CheckInPlan)null, new ApiErrorResponse { message = "x" }));
 
-            await _vm.LoadAsync(null);
+            await _vm.LoadAsync();
 
             Assert.IsTrue(_vm.LoadFailed);
 
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.4"));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
             Assert.IsFalse(_vm.LoadFailed);
         }
 
@@ -359,7 +357,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ProductChecklist_AddToggleRemove_BuildsOnlyCountingProducts()
         {
-            await LoadAsync("M.A2.1", CheckInPlannerTests.M("M.A2.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A2.1", Now.Date));
             int step = MissionStepIndex();
 
             _vm.ToggleProductOption(step, 0, 0); // origin
@@ -370,14 +368,14 @@ namespace eu.foodmission.platform.Tests
             _vm.AddProduct(step); // max 3: ignored
 
             Assert.AreEqual(3, _vm.Answers.MissionSteps[0].Products.Count);
-            Assert.AreEqual(1, _vm.BuildSummary().Single().Count, "one product counts");
+            Assert.AreEqual(1, _vm.BuildSummary().Single().Sections.Single().Rows.Count, "one product counts");
             Assert.IsTrue(_vm.HasUnsentAnswers);
         }
 
         [Test]
         public async Task RemoveProduct_RenumbersAndSendsOnlyRemaining()
         {
-            await LoadAsync("M.A2.1", CheckInPlannerTests.M("M.A2.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A2.1", Now.Date));
             int step = MissionStepIndex();
             _vm.AddProduct(step);
             _vm.ToggleProductOption(step, 1, 0);
@@ -399,8 +397,8 @@ namespace eu.foodmission.platform.Tests
             {
                 { Now.Date.AddDays(-1), new HashSet<string> { "GREEN" } }
             };
-            _checkIn.Setup(c => c.LoadPlanAsync("M.A6.1")).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
-            await _vm.LoadAsync("M.A6.1");
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            await _vm.LoadAsync();
             int step = MissionStepIndex();
 
             Assert.IsTrue(_vm.IsRecordedValue(step, Now.Date.AddDays(-1), 0));
@@ -411,13 +409,13 @@ namespace eu.foodmission.platform.Tests
             var dayValues = _vm.Answers.MissionSteps[0].DayValues;
             CollectionAssert.AreEquivalent(new[] { Now.Date.AddDays(-1) }, dayValues.Keys.ToArray());
             CollectionAssert.AreEquivalent(new[] { 1 }, dayValues[Now.Date.AddDays(-1)].ToArray());
-            Assert.AreEqual(1, _vm.BuildSummary().Single().Count, "one day with new colours");
+            Assert.AreEqual(1, _vm.BuildSummary().Single().Sections.Single().Rows.Count, "one day with new colours");
         }
 
         [Test]
         public async Task ToggleDayValue_Twice_RemovesTheDay()
         {
-            await LoadAsync("M.A6.1", CheckInPlannerTests.M("M.A6.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A6.1", Now.Date));
             int step = MissionStepIndex();
 
             _vm.ToggleDayValue(step, Now.Date, 0);
@@ -430,7 +428,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ChecklistMutators_AfterPartialSend_AreIgnored()
         {
-            await LoadAsync("M.A2.1", CheckInPlannerTests.M("M.A2.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A2.1", Now.Date));
             int step = MissionStepIndex();
             _vm.ToggleProductOption(step, 0, 0);
             _vm.ToggleProductOption(step, 0, 1);
@@ -452,7 +450,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMealEvent_MeatFree_UnchecksSwapsThatEndInMeat()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.SwapBeefToChicken);
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.SwapBeefToLegumes);
@@ -467,7 +465,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleMealEvent_SwapThatEndsInMeat_UnchecksMeatFree_AndChecksMeat()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
             _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
 
@@ -483,7 +481,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetDayAnswer_StoresAndToggles()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
 
             _vm.SetDayAnswer(0, "M.B6.2", 0);
             Assert.AreEqual(0, _vm.Answers.MealDays[0].DayAnswers["M.B6.2"]);
@@ -498,7 +496,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetDayAnswer_IgnoresQuestionsNotOnThatDay()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
 
             _vm.SetDayAnswer(0, "M.I1.3", 0);
             _vm.SetDayAnswer(0, "M.B6.2", 7);
@@ -509,7 +507,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetDayAnswer_ClearsAnswersThatBecameHidden()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.I1.3", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.I1.3", 0f));
             _vm.SetDayAnswer(DayStep(2), "M.I1.3", 1);
 
             _vm.SetDayAnswer(0, "M.I1.3", 1);
@@ -522,7 +520,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ValidateStep_MissingAllMealsAnswer_IsInvalid()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
             Assert.IsTrue(_vm.IsStepValid(0));
 
             _vm.SetDayAnswer(0, "M.B6.2", 0);
@@ -534,21 +532,21 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task Summary_CountsOtherLogForDayAnswers()
+        public async Task Summary_ShowsTheDayAnswer()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
             _vm.SetDayAnswer(DayStep(1), "M.B6.2", 0);
 
-            var line = _vm.BuildSummary().Single();
+            var group = _vm.BuildSummary().Single();
 
-            Assert.AreEqual(CheckInStepKind.MealDay, line.Kind);
-            Assert.AreEqual(1, line.Count);
+            Assert.AreEqual(Now.Date.AddDays(-1), group.Day);
+            Assert.AreEqual("MISSION_REPORT_YES", group.Sections.Single().Rows.Single().ValueKey);
         }
 
         [Test]
         public async Task MealDayToday_UsesTodayPrompt_OtherDaysTheDayPrompt()
         {
-            await LoadAsync(null, CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.1", Now.Date));
             Assert.AreEqual("MISSION_CHECKIN_Q_MEALS_TODAY", _vm.NutriPromptKey);
 
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
@@ -559,7 +557,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task DayWithoutMeals_UsesDayPrompt()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
 
             Assert.AreEqual("MISSION_CHECKIN_Q_DAY", _vm.NutriPromptKey);
         }
@@ -567,7 +565,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Complete_RemembersAnsweredDayQuestions()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
             _vm.SetDayAnswer(0, "M.B6.2", 1);
             _vm.SetDayAnswer(DayStep(1), "M.B6.2", 0);
             List<(string, DateTime?, DateTime)> remembered = null;
@@ -583,7 +581,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetDayAnswer_AfterPartialSend_IsIgnored()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
             _vm.SetDayAnswer(0, "M.B6.2", 0);
             _vm.SetDayAnswer(DayStep(1), "M.B6.2", 0);
             _emitter.Setup(e => e.SendAsync(It.IsAny<IReadOnlyList<PendingReportItem>>()))
@@ -601,7 +599,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task ToggleDaySwap_ChecksAndUnchecks_AndClearsNone()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.I1.1", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.I1.1", 0f));
             _vm.SetNoSwaps(0);
 
             _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
@@ -615,7 +613,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetDaySwapUnits_ClampsToMax()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0.6f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0.6f));
 
             _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 4);
 
@@ -627,7 +625,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetNoSwaps_ClearsSwaps()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
             _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 2);
 
             _vm.SetNoSwaps(0);
@@ -639,7 +637,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SwapQuestion_IsOptional()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
 
             Assert.IsTrue(_vm.IsStepValid(0));
         }
@@ -647,7 +645,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Send_RemembersSwapDays_ForEveryMissionOfTheQuestion()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.I1.1", 0f), CheckInPlannerTests.MP("M.I1.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.I1.1", 0f), CheckInPlannerTests.MP("M.I1.2", 0f));
             _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
             _vm.SetNoSwaps(DayStep(1));
             List<(string, DateTime?, DateTime)> remembered = null;
@@ -668,7 +666,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Send_DoesNotRememberUnansweredSwapDays()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
             _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 1);
             List<(string, DateTime?, DateTime)> remembered = null;
             _checkIn.Setup(c => c.RememberDayAnswers(It.IsAny<IEnumerable<(string, DateTime?, DateTime)>>()))
@@ -680,30 +678,46 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task Send_FetchesProgressPerAskedMission_AndSkipsFailures()
+        public async Task Send_FetchesProgressPerActiveMission_AndSkipsFailures()
         {
             _missions.Setup(m => m.GetMissionProgressAsync("M.B6.5", null))
                 .ReturnsAsync((new MissionProgress { missionCode = "M.B6.5", missionTitle = "Snacks", progress = 40, status = ProgressStatus.InProgress }, (ApiErrorResponse)null));
             _missions.Setup(m => m.GetMissionProgressAsync("M.B6.2", null))
                 .ReturnsAsync(((MissionProgress)null, new ApiErrorResponse { message = "x" }));
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
             _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 2);
             CheckInOutcome outcome = null;
             _vm.CheckInCompleted += o => outcome = o;
 
             await CompleteAsync();
 
-            CollectionAssert.AreEquivalent(new[] { "M.B6.5", "M.B6.2" }, _vm.Plan.AskedMissions.Select(m => m.Code).ToArray());
-            var (progress, line) = outcome.Missions.Single();
-            Assert.AreEqual("M.B6.5", progress.missionCode);
-            Assert.AreEqual("MISSION_CHECKIN_LINE_SWAPS", line.Key);
-            CollectionAssert.AreEqual(new object[] { "Snacks", 2, 5 }, line.Args);
+            CollectionAssert.AreEquivalent(new[] { "M.B6.5", "M.B6.2" }, _vm.Plan.ActiveMissions.Select(m => m.Code).ToArray());
+            CheckInMissionResult result = outcome.Missions.Single();
+            Assert.AreEqual("M.B6.5", result.Progress.missionCode);
+            Assert.AreEqual("Snacks", result.Title);
+            CollectionAssert.AreEqual(new object[] { 2, 5 }, result.Line.Args);
+        }
+
+        [Test]
+        public async Task Send_ShowsMissionsWithNothingLeftToAskToo()
+        {
+            _missions.Setup(m => m.GetMissionProgressAsync(It.IsAny<string>(), null))
+                .ReturnsAsync((string code, string _) => (new MissionProgress { missionCode = code, progress = 100, status = ProgressStatus.InProgress }, (ApiErrorResponse)null));
+            // M.I1.3 has its days already and only waits for its window to end
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f), CheckInPlannerTests.MP("M.I1.3", 1f));
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 2);
+            CheckInOutcome outcome = null;
+            _vm.CheckInCompleted += o => outcome = o;
+
+            await CompleteAsync();
+
+            CollectionAssert.AreEquivalent(new[] { "M.B6.5", "M.I1.3" }, outcome.Missions.Select(m => m.Progress.missionCode).ToArray());
         }
 
         [Test]
         public async Task Complete_OnlyNoAnswers_StillRemembersTheDays()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.5", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
             _vm.SetNoSwaps(0);
             _vm.SetNoSwaps(DayStep(1));
             List<(string, DateTime?, DateTime)> remembered = null;
@@ -725,14 +739,14 @@ namespace eu.foodmission.platform.Tests
 
         private async Task LoadPlanAsync(CheckInPlan plan)
         {
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((plan, (ApiErrorResponse)null));
-            await _vm.LoadAsync(null);
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((plan, (ApiErrorResponse)null));
+            await _vm.LoadAsync();
         }
 
         [Test]
         public async Task SkipCatchUp_GoesToSummary_AndBackReturnsToCatchUp()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
             await _vm.GoNextAsync();
             Assert.AreEqual(CatchUpStep(), _vm.CurrentStepIndex);
             Assert.AreEqual("MISSION_CHECKIN_CATCH_UP_Q", _vm.NutriPromptKey);
@@ -750,7 +764,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SkipCatchUp_KeepsWeekStepAndPastAnswersAlreadyGiven()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f), CheckInPlannerTests.M("M.B2.1"));
             await _vm.GoNextAsync();
             _vm.SetCount(1, 2);
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
@@ -767,7 +781,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SkipCatchUp_WithAPastDayMissingARequiredAnswer_GoesToThatDay()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.B6.2", 0f));
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
             _vm.SetDayAnswer(_vm.CurrentStepIndex, "M.B6.2", 0);
             await _vm.GoPreviousAsync();
@@ -781,7 +795,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task GoToDay_WithoutPage_DoesNothing()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B6.2", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B6.2", Now.Date));
 
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
 
@@ -791,7 +805,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Today_IsThePlansDay_AfterMidnight()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
 
             _vm.Clock = () => Now.AddHours(8);
@@ -806,7 +820,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task CatchUpStep_IsAlwaysValid_AndAddsNoSummaryLine()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
 
             Assert.IsTrue(_vm.IsStepValid(CatchUpStep()));
             Assert.IsEmpty(_vm.BuildSummary());
@@ -840,7 +854,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task SetCounterUnits_ClampsToTheRoomLeft_AndZeroRemovesIt()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date));
 
             _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 9);
             Assert.AreEqual(6, _vm.Answers.MealDays[0].Counters[ClientEventTypes.FoodWasteHalfPlateSaved]);
@@ -855,7 +869,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task NothingToAdd_AndMovedCounters_ExcludeEachOther()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date));
             _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 2);
 
             _vm.ToggleNothingToAdd(0);
@@ -869,12 +883,12 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task CounterPage_UsesTheDayPrompt_AndItsSummaryCountsTheLogs()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date));
             Assert.AreEqual("MISSION_CHECKIN_Q_DAY", _vm.NutriPromptKey);
 
             _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 2);
 
-            Assert.AreEqual(2, _vm.BuildSummary().Single().Count);
+            Assert.AreEqual(2, _vm.BuildSummary().Single().Sections.Single().Rows.Single().Count);
         }
 
         // ── One answer closes the day (spec 2026-12-10 §5.3) ──
@@ -900,7 +914,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task NothingToAdd_OnlyRemembersTheDay()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
             var remembered = CaptureRemembered();
             bool dismissed = false;
             _vm.CheckInDismissed += () => dismissed = true;
@@ -921,7 +935,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task MovingOneCounter_DecidesAllCountersOfThePage()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.A5.2", Now.Date));
             var remembered = CaptureRemembered();
 
             _vm.SetCounterUnits(0, ClientEventTypes.FoodWasteHalfPlateSaved, 1);
@@ -933,7 +947,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task UntouchedPage_IsNotRemembered()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.B2.1"));
+            await LoadAsync(CheckInPlannerTests.M("M.A5.1", Now.Date), CheckInPlannerTests.M("M.B2.1"));
             var remembered = CaptureRemembered();
 
             _vm.SetCount(1, 1);
@@ -945,7 +959,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task TellingOneMeal_DecidesThePerMealMissions()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             var remembered = CaptureRemembered();
 
             Assert.IsFalse(_vm.IsDayAnswered(Now.Date));
@@ -986,7 +1000,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task NothingAsked_IsUpToDate_WithoutAnswersToChange()
         {
-            await LoadAsync(null);
+            await LoadAsync();
 
             Assert.IsTrue(_vm.IsUpToDate);
             Assert.IsFalse(_vm.CanChangeAnswers);
@@ -1014,7 +1028,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task Close_WithOnlyNoAnswers_AsksForConfirmation()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B6.1", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B6.1", Now.Date));
             Assert.IsFalse(_vm.HasUnsentAnswers);
 
             _vm.SetDayAnswer(0, "M.B6.1", 1);
@@ -1041,7 +1055,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task JumpingToAPastDay_StillAsksTheWeekStepsBeforeTheSummary()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B2.1", Now.Date.AddDays(-1)));
+            await LoadAsync(CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B2.1", Now.Date.AddDays(-1)));
             _vm.SetDayAnswer(0, "M.B6.2", 1);
             await _vm.GoToDayAsync(Now.Date.AddDays(-1));
             _vm.SetDayAnswer(DayStep(1), "M.B6.2", 1);
@@ -1057,7 +1071,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task NutriPrompt_BelongsToTheNewStep_WhenTheStepChangeIsNotified()
         {
-            await LoadAsync(null, CheckInPlannerTests.MP("M.B6.2", 0f));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.2", 0f));
             var prompts = new List<string>();
             // The base class raises the step changes through its own event
             ((StepFlowViewModelBase)_vm).PropertyChanged += (_, e) =>
@@ -1083,7 +1097,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task PastDaysLeft_DropsAsDaysAreAnswered()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-2)));
+            await LoadAsync(CheckInPlannerTests.M("M.B6.2", Now.Date.AddDays(-2)));
             Assert.AreEqual(2, _vm.PastDaysLeft);
 
             _vm.SetDayAnswer(DayStep(1), "M.B6.2", 1);
@@ -1094,7 +1108,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task NoMeat_AndASwapThatEndsInMeat_ExcludeEachOther()
         {
-            await LoadAsync(null, CheckInPlannerTests.M("M.B1.2", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            await LoadAsync(CheckInPlannerTests.M("M.B1.2", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
             CheckInMealDayAnswer answer = _vm.Answers.MealDays[0];
 
             _vm.SetDayAnswer(0, "M.B1.2", 1);

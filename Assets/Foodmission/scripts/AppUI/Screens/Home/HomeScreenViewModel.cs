@@ -518,13 +518,10 @@ namespace eu.foodmission.platform
             return _missionInputsService != null ? _missionInputsService.SuggestPreviousMeatMealsAsync() : System.Threading.Tasks.Task.FromResult(0);
         }
 
-        /// <summary>Opens the Nutri check-in; with a code only that mission is asked.</summary>
-        public void OpenCheckIn(string missionCode = null)
+        /// <summary>Opens the Nutri check-in: the same one from everywhere, with every active mission.</summary>
+        public void OpenCheckIn()
         {
-            var args = string.IsNullOrEmpty(missionCode)
-                ? Array.Empty<Unity.AppUI.Navigation.Argument>()
-                : new[] { new Unity.AppUI.Navigation.Argument("code", missionCode) };
-            RaiseNavigationRequested(Unity.AppUI.Navigation.Generated.Actions.open_mission_checkin, args);
+            RaiseNavigationRequested(Unity.AppUI.Navigation.Generated.Actions.open_mission_checkin);
         }
 
         public void OpenMissionModule(MissionModuleLink module)

@@ -73,8 +73,7 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            string code = args?.FirstOrDefault(a => a.name == "code")?.value;
-            await viewModel.LoadAsync(string.IsNullOrEmpty(code) ? null : code);
+            await viewModel.LoadAsync();
             // The user may have gone back while the plan was loading
             if (_viewModel != viewModel || panel == null)
             {
@@ -266,14 +265,6 @@ namespace eu.foodmission.platform
                     FitSwipeViewToStep(stepIndex);
                 }
             });
-            // Only meals can also be logged elsewhere in the app (quick meal log); every other answer goes through Nutri
-            if (_viewModel != null && stepIndex == FirstMealsStep())
-            {
-                var hint = new Text { text = L("MISSION_REPORT_INTRO") };
-                hint.AddToClassList("fm-mission-report-hint");
-                card.Add(hint);
-            }
-
             var body = new VisualElement();
             card.Add(body);
             _bodies[stepIndex] = body;
@@ -284,10 +275,6 @@ namespace eu.foodmission.platform
             }
             return root;
         }
-
-        /// <summary>First page asking per meal, -1 when none does.</summary>
-        private int FirstMealsStep() => _viewModel.Plan.Steps.ToList()
-            .FindIndex(s => s.Kind == CheckInStepKind.MealDay && _viewModel.Plan.MealDays[s.Index].OpenMealTypes.Count > 0);
 
         // ── Step rendering ────────────────────────────────────
 
@@ -545,8 +532,18 @@ namespace eu.foodmission.platform
             AddMissionHeader(body, day.MealMissions.Select(m => m.Title));
             var mealRow = new VisualElement();
             mealRow.AddToClassList("fm-mission-report-row");
-            foreach (string mealType in day.OpenMealTypes)
+            foreach (string mealType in CheckInMealTypes.All)
             {
+                if (day.DoneMeals.Any(m => m.MealType == mealType))
+                {
+                    mealRow.Add(LockedChip(L("TYPE_" + mealType)));
+                    continue;
+                }
+                if (!day.OpenMealTypes.Contains(mealType))
+                {
+                    continue;
+                }
+
                 string captured = mealType;
                 mealRow.Add(Chip(L("TYPE_" + mealType), answer.Meals.ContainsKey(mealType), () =>
                 {
@@ -566,14 +563,26 @@ namespace eu.foodmission.platform
 
             foreach (string mealType in CheckInMealTypes.All)
             {
-                if (!answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
+                // Logged before, here or in the meal log: what it had, only to see it
+                CheckInDoneMeal done = day.DoneMeals.FirstOrDefault(m => m.MealType == mealType);
+                if (done != null && done.Marked.Count > 0)
+                {
+                    body.Add(Line(L("TYPE_" + mealType), "fm-mission-report-meal-title"));
+                    var marked = new VisualElement();
+                    marked.AddToClassList("fm-mission-report-row");
+                    foreach (CheckInMealQuestion question in done.Marked)
+                    {
+                        marked.Add(LockedChip(L(question.LabelKey)));
+                    }
+                    body.Add(marked);
+                }
+
+                if (done != null || !answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
                 {
                     continue;
                 }
 
-                var title = new Text { text = L("TYPE_" + mealType) };
-                title.AddToClassList("fm-mission-report-meal-title");
-                body.Add(title);
+                body.Add(Line(L("TYPE_" + mealType), "fm-mission-report-meal-title"));
 
                 var questions = new VisualElement();
                 questions.AddToClassList("fm-mission-report-row");
@@ -1025,20 +1034,63 @@ namespace eu.foodmission.platform
             {
                 card.EnableInClassList("fm-mission-report-body--empty", _viewModel.IsSummaryEmpty);
             }
-            foreach (CheckInSummaryLine line in _viewModel.BuildSummary())
+            foreach (CheckInSummaryGroup group in _viewModel.BuildSummary())
             {
-                string text = line.Kind == CheckInStepKind.MealDay
-                    ? LF("MISSION_CHECKIN_SUMMARY_MEALS", DayLabel(line.Day.Value, capitalize: true), line.Count)
-                    : LF("MISSION_REPORT_SUMMARY_LINE", MissionPromptText.Question(L(line.PromptKey)), line.Count);
-                var row = new Text { text = text };
-                row.AddToClassList("fm-mission-report-label");
-                body.Add(row);
+                body.Add(Line(group.Day.HasValue ? DayLabel(group.Day.Value, capitalize: true) : L("WEEK"), "fm-checkin-summary__group"));
+                foreach (CheckInSummarySection summarySection in group.Sections)
+                {
+                    VisualElement section = Section(body);
+                    AddMissionHeader(section, summarySection.MissionTitles);
+                    if (summarySection.PromptKey != null)
+                    {
+                        section.Add(Line(MissionPromptText.Question(L(summarySection.PromptKey)), "fm-mission-report-day-question"));
+                    }
+                    foreach (CheckInSummaryRow row in summarySection.Rows)
+                    {
+                        section.Add(SummaryRow(row));
+                    }
+                }
             }
+        }
+
+        /// <summary>What was marked on the left, how many or the answer on the right, as the counters of the day pages.</summary>
+        private VisualElement SummaryRow(CheckInSummaryRow row)
+        {
+            var element = new VisualElement();
+            element.AddToClassList("fm-checkin-summary__row");
+            var texts = new VisualElement();
+            texts.AddToClassList("fm-mission-report-stepper-row__texts");
+            string label = row.Day.HasValue ? DayLabel(row.Day.Value, capitalize: true)
+                : row.LabelNumber.HasValue ? LF(row.LabelKey, row.LabelNumber.Value)
+                : MissionPromptText.Question(L(row.LabelKey));
+            texts.Add(Line(label, "fm-mission-report-stepper-row__label"));
+            string details = string.Join(", ", row.DetailKeys.Select(L).Concat(row.DetailDays.Select(d => DayLabel(d))));
+            if (details.Length > 0)
+            {
+                texts.Add(Line(details, "fm-checkin-summary__details"));
+            }
+            element.Add(texts);
+
+            string value = row.Count.HasValue ? row.Count.Value.ToString(CultureInfo.InvariantCulture) : row.ValueKey != null ? L(row.ValueKey) : null;
+            if (value != null)
+            {
+                element.Add(Line(value, "fm-checkin-summary__value"));
+            }
+            return element;
         }
 
         // ── Controls ──────────────────────────────────────────
 
         private static FMButton Chip(string title, bool selected, Action onClick) => MissionChips.Chip(title, selected, onClick);
+
+        /// <summary>Already recorded: marked, and can't be taken back here.</summary>
+        private static FMButton LockedChip(string title)
+        {
+            FMButton chip = Chip(title, true, () => { });
+            chip.SetEnabled(false);
+            chip.AddToClassList("fm-mission-report-chip--locked");
+            return chip;
+        }
 
         /// <summary>The text wraps in its own column, so the stepper always stays on the right of the same row.</summary>
         public static VisualElement StepperRow(string label, string hint, FMArrowStepper stepper)
@@ -1090,38 +1142,13 @@ namespace eu.foodmission.platform
         {
             ResetNutriToIdle();
             NavController navController = _navController;
-            MissionProgress progress = outcome.SingleMissionProgress;
-            string message;
-            if (progress == null)
+            // Nutri tells it here, so Home won't announce it again
+            foreach (MissionProgress failed in outcome.Missions.Select(m => m.Progress).Where(MissionProgressState.IsFailed))
             {
-                // Concrete progress per mission ("3 of 4 swaps") under the thanks (spec 2026-10-27 swaps §8)
-                message = string.Join("\n", new[] { L("MISSION_CHECKIN_RESULT") }.Concat(outcome.Missions
-                    .Where(m => m.Line != null)
-                    .Select(m => LF(m.Line.Key, m.Line.Args))));
-                foreach (MissionProgress failed in outcome.Missions.Select(m => m.Progress).Where(MissionProgressState.IsFailed))
-                {
-                    App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(failed);
-                }
-            }
-            else if (MissionProgressState.IsFailed(progress))
-            {
-                // Nutri tells it here, so Home won't announce it again
-                message = L("MISSION_FAILED_MESSAGE");
-                App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(progress);
-            }
-            else if (MissionProgressState.IsCompleted(progress))
-            {
-                message = L("MISSION_REPORT_RESULT_COMPLETED");
-            }
-            else
-            {
-                CheckInResultLine line = outcome.Missions.Select(m => m.Line).FirstOrDefault();
-                message = line != null && line.Key != CheckInResultLines.PercentKey
-                    ? L("MISSION_CHECKIN_RESULT") + "\n" + LF(line.Key, line.Args)
-                    : LF("MISSION_REPORT_RESULT_PROGRESS", Mathf.RoundToInt(progress.progress));
+                App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(failed);
             }
 
-            NutriMessageDialog.Show(message,
+            NutriMessageDialog.ShowWithContent(L("MISSION_CHECKIN_RESULT"), outcome.Missions.Count > 0 ? new MissionResultList(outcome.Missions) : null, null,
                 new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
         }
     }

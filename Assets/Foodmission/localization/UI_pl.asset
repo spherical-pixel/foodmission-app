@@ -3602,12 +3602,6 @@ MonoBehaviour:
       mi nie powiedzia\u0142e\u015B? Wybierz je i powiedz, co w nich by\u0142o."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: "{0}: {1:plural:{} posi\u0142ek|{} posi\u0142ki|{} posi\u0142k\xF3w|{}
-      posi\u0142ku}"
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690411
   - m_Id: 52041725676347453
     m_Localized: "Zapisane, dzi\u0119ki, \u017Ce mi powiedzia\u0142e\u015B! \U0001F64C"
     m_Metadata:
@@ -3617,17 +3611,8 @@ MonoBehaviour:
       \U0001F60A"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Je\u015Bli ju\u017C zapisa\u0142e\u015B to w aplikacji, nie musisz
-      mi tego m\xF3wi\u0107 ponownie \U0001F609"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Oto, co zapisz\u0119. Wszystko si\u0119 zgadza?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3644,14 +3629,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Localized: Nie
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: Zapisane! Twoja misja jest na {0}%.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Zapisane! Misja uko\u0144czona \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464
@@ -5406,27 +5383,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: uko\u0144czona! \U0001F389"
+    m_Localized: "Uko\u0144czona! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: tym razem si\u0119 nie uda\u0142o."
+    m_Localized: "Tym razem si\u0119 nie uda\u0142o."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} z {2} zamian'
+    m_Localized: '{0} z {1} zamian'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: "{0}: {1} z {2} poziom\xF3w"
+    m_Localized: "{0} z {1} poziom\xF3w"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} z {2} dni'
+    m_Localized: '{0} z {1} dni'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5825,7 +5802,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544

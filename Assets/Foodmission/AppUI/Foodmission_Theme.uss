@@ -265,7 +265,7 @@
 
    --appui-foregrounds-200: var(--appui-primary-1300); /* blanco puro */
    --appui-foregrounds-100: var(--appui-primary-1200); /* texto principal */
-   --appui-foregrounds-50: var(--appui-primary-1000);  /* secundario */
+   --appui-foregrounds-50: var(--appui-primary-1200);  /* secundario */
    --appui-foregrounds-25: var(--appui-primary-1200);   /* tertiary */
 
 

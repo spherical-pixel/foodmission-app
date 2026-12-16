@@ -31,7 +31,7 @@ namespace eu.foodmission.platform.Tests
             _quests = new Mock<IQuestService>();
             _missions = new Mock<IMissionService>();
             _checkIn = new Mock<ICheckInService>();
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(() => (PlanWithPendingDays(_pendingDays), (ApiErrorResponse)null));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync(() => (PlanWithPendingDays(_pendingDays), (ApiErrorResponse)null));
             SetQuest("M.B2.1", "M.B3.2", "M.Z9.9");
             SetProgress();
             _service = new MissionNudgeService(_store, _quests.Object, _missions.Object, _storage, _checkIn.Object)
@@ -237,7 +237,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public async Task GetNudge_WhenCheckInFails_StillChecksStalledMissions()
         {
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(((CheckInPlan)null, new ApiErrorResponse { message = "x" }));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync(((CheckInPlan)null, new ApiErrorResponse { message = "x" }));
             SetProgress(P("M.B2.1", 0, _now.AddDays(-3)));
 
             Assert.AreEqual(MissionNudgeKind.StalledMission, (await _service.GetNudgeAsync()).Kind);
@@ -307,12 +307,12 @@ namespace eu.foodmission.platform.Tests
             await _service.GetNudgeAsync();
             _now = _now.AddMinutes(10);
             await _service.GetNudgeAsync();
-            _checkIn.Verify(c => c.LoadPlanAsync(null), Times.Once);
+            _checkIn.Verify(c => c.LoadPlanAsync(), Times.Once);
             _missions.Verify(m => m.GetUserProgressListAsync(null), Times.Once);
 
             _now = _now.AddMinutes(25);
             await _service.GetNudgeAsync();
-            _checkIn.Verify(c => c.LoadPlanAsync(null), Times.Exactly(2));
+            _checkIn.Verify(c => c.LoadPlanAsync(), Times.Exactly(2));
         }
 
         [Test]
@@ -337,7 +337,7 @@ namespace eu.foodmission.platform.Tests
         private void PlanWith(params CheckInDayEvent[] dayEvents)
         {
             var plan = new CheckInPlan(new List<CheckInMealDay>(), dayEvents.ToList(), new List<CheckInMissionStep>());
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync((plan, (ApiErrorResponse)null));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((plan, (ApiErrorResponse)null));
         }
 
         [Test]
@@ -389,7 +389,7 @@ namespace eu.foodmission.platform.Tests
             DateTime today = _now.ToLocalTime().Date;
             var inputs = new CheckInInputs { NowLocal = _now.ToLocalTime() };
             inputs.Missions.Add(new CheckInMission("M.A5.1", "Small plates", MissionInteractionCatalog.Get("M.A5.1"), today.AddDays(-4)));
-            _checkIn.Setup(c => c.LoadPlanAsync(null)).ReturnsAsync(() => (CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync(() => (CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
             Assert.AreEqual(MissionNudgeKind.MissingDays, (await _service.GetNudgeAsync()).Kind);
 
             inputs.DecidedDays["M.A5.1"] = new HashSet<DateTime>(Enumerable.Range(1, 4).Select(i => today.AddDays(-i)));

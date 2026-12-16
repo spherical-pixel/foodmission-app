@@ -3553,11 +3553,6 @@ MonoBehaviour:
       meg om enn\xE5? Velg dem og fortell hva de besto av."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: "{0}: {1:plural:{} m\xE5ltid|{} m\xE5ltider}"
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690410
   - m_Id: 52041725676347453
     m_Localized: "Skj\xF8nner, takk for opplysningen! \U0001F64C"
     m_Metadata:
@@ -3566,17 +3561,8 @@ MonoBehaviour:
     m_Localized: "Du er \xE0 jour. Jeg har ingenting \xE5 sp\xF8rre om n\xE5 \U0001F60A"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Hvis du har loggf\xF8rt det, trenger du ikke fortelle meg om det
-      \U0001F609"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Localized: Dette blir registrert. Ser det riktig ut?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3593,14 +3579,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Localized: Nei
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "Skj\xF8nner! Du har fullf\xF8rt {0}\_% av oppdraget."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Skj\xF8nner! Oppdraget er fullf\xF8rt \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464
@@ -5307,27 +5285,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: fullf\xF8rt! \U0001F389"
+    m_Localized: "Fullf\xF8rt! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: du kom ikke helt i m\xE5l."
+    m_Localized: "Du kom ikke helt i m\xE5l."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} av {2} bytter'
+    m_Localized: '{0} av {1} bytter'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: "{0}: {1} av {2} niv\xE5er"
+    m_Localized: "{0} av {1} niv\xE5er"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} av {2} dager'
+    m_Localized: '{0} av {1} dager'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: "{0}: {1}\_%"
+    m_Localized: "{0}\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5713,7 +5691,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544

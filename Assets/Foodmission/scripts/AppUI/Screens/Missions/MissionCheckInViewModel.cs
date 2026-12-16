@@ -39,7 +39,6 @@ namespace eu.foodmission.platform
         private bool _isUpToDate;
 
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
-        public string OnlyMissionCode { get; private set; }
         public CheckInPlan Plan { get; private set; } = CheckInPlan.Empty;
 
         /// <summary>Nutri's text for the current step. Read from the step, so it is already right when the step change is notified.</summary>
@@ -87,18 +86,17 @@ namespace eu.foodmission.platform
             _missionService = missionService;
         }
 
-        public async Task LoadAsync(string onlyMissionCode)
+        public async Task LoadAsync()
         {
             IsLoading = true;
             ErrorDetail = null;
             LoadFailed = false;
-            OnlyMissionCode = onlyMissionCode;
             _outcome = null;
             _catchUpSkipped = false;
             _planNowLocal = Clock();
             try
             {
-                var (plan, error) = await _checkInService.LoadPlanAsync(onlyMissionCode);
+                var (plan, error) = await _checkInService.LoadPlanAsync();
                 if (error != null)
                 {
                     LoadFailed = true;
@@ -169,33 +167,7 @@ namespace eu.foodmission.platform
 
         public bool IsStepValid(int stepIndex) => ValidateStep(stepIndex);
 
-        public IReadOnlyList<CheckInSummaryLine> BuildSummary()
-        {
-            var lines = new List<CheckInSummaryLine>();
-            for (int step = 0; step < Plan.StepCount; step++)
-            {
-                int count = BuildFor(step).Count;
-                if (count == 0)
-                {
-                    continue;
-                }
-
-                int index = ItemIndexOf(step);
-                switch (KindOf(step))
-                {
-                    case CheckInStepKind.MealDay:
-                        lines.Add(new CheckInSummaryLine(CheckInStepKind.MealDay, null, Plan.MealDays[index].Day, count));
-                        break;
-                    case CheckInStepKind.DayEvent:
-                        lines.Add(new CheckInSummaryLine(CheckInStepKind.DayEvent, Plan.DayEvents[index].Step.PromptKey, null, count));
-                        break;
-                    case CheckInStepKind.MissionStep:
-                        lines.Add(new CheckInSummaryLine(CheckInStepKind.MissionStep, Plan.MissionSteps[index].Step.PromptKey, null, ChecklistItems(index) ?? count));
-                        break;
-                }
-            }
-            return lines;
-        }
+        public IReadOnlyList<CheckInSummaryGroup> BuildSummary() => CheckInSummary.Build(Plan, Answers);
 
         // ── Mutators ──────────────────────────────────────────
 
@@ -815,9 +787,7 @@ namespace eu.foodmission.platform
                 }
 
                 _checkInService.RememberDayAnswers(AnsweredDays());
-                List<(MissionProgress Progress, CheckInResultLine Line)> results = await TryGetMissionResultsAsync();
-                MissionProgress single = string.IsNullOrEmpty(OnlyMissionCode) ? null : results.Select(r => r.Progress).FirstOrDefault();
-                _outcome = new CheckInOutcome(_pendingItems.Count, single, results);
+                _outcome = new CheckInOutcome(_pendingItems.Count, await GetMissionResultsAsync());
                 CheckInCompleted?.Invoke(_outcome);
             }
             catch (Exception ex)
@@ -863,86 +833,30 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
-        /// Refreshed progress of each mission asked about (or the only mission), with its result line. Failing to fetch one
-        /// leaves that mission out and never turns the send into an error.
+        /// Refreshed progress of every active mission. Failing to fetch one leaves that mission out and never turns
+        /// the send into an error.
         /// </summary>
-        private async Task<List<(MissionProgress Progress, CheckInResultLine Line)>> TryGetMissionResultsAsync()
+        private async Task<IReadOnlyList<CheckInMissionResult>> GetMissionResultsAsync()
         {
-            var results = new List<(MissionProgress Progress, CheckInResultLine Line)>();
-            if (_missionService == null)
-            {
-                return results;
-            }
+            (CheckInMissionRef, MissionProgress)[] missions = await Task.WhenAll(Plan.ActiveMissions.Select(async m => (m, await TryGetProgressAsync(m.Code))));
+            return CheckInMissionResults.Build(missions, Clock());
+        }
 
-            IEnumerable<CheckInMissionRef> missions = string.IsNullOrEmpty(OnlyMissionCode)
-                ? Plan.AskedMissions
-                : new[] { Plan.AskedMissions.FirstOrDefault(m => string.Equals(m.Code, OnlyMissionCode, StringComparison.OrdinalIgnoreCase))
-                          ?? new CheckInMissionRef(OnlyMissionCode, null, null) };
-            foreach (CheckInMissionRef mission in missions)
+        private async Task<MissionProgress> TryGetProgressAsync(string missionCode)
+        {
+            try
             {
-                try
-                {
-                    var (progress, _) = await _missionService.GetMissionProgressAsync(mission.Code);
-                    if (progress == null)
-                    {
-                        continue;
-                    }
-                    string title = !string.IsNullOrEmpty(progress.missionTitle) ? progress.missionTitle : mission.Title ?? mission.Code;
-                    results.Add((progress, CheckInResultLines.For(title, MissionInteractionCatalog.Get(mission.Code), progress)));
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning($"[MissionCheckInViewModel] Progress refresh after send failed for {mission.Code}: {ex.Message}");
-                }
+                return _missionService != null ? (await _missionService.GetMissionProgressAsync(missionCode)).Result : null;
             }
-            return results;
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[MissionCheckInViewModel] Progress refresh after send failed for {missionCode}: {ex.Message}");
+                return null;
+            }
         }
 
         private List<PendingReportItem> CurrentItems() =>
             _pendingItems ?? CheckInBuilder.Build(Plan, Answers, _reportId, _planNowLocal);
-
-        /// <summary>Items one step would produce on its own (summary counts).</summary>
-        private List<PendingReportItem> BuildFor(int stepIndex)
-        {
-            if (KindOf(stepIndex) == CheckInStepKind.CatchUp)
-            {
-                return new List<PendingReportItem>();
-            }
-            int index = ItemIndexOf(stepIndex);
-            var onePlan = KindOf(stepIndex) switch
-            {
-                CheckInStepKind.MealDay => new CheckInPlan(new List<CheckInMealDay> { Plan.MealDays[index] }, new List<CheckInDayEvent>(), new List<CheckInMissionStep>()),
-                CheckInStepKind.DayEvent => new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInDayEvent> { Plan.DayEvents[index] }, new List<CheckInMissionStep>()),
-                _ => new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInDayEvent>(), new List<CheckInMissionStep> { Plan.MissionSteps[index] })
-            };
-            var oneAnswers = CheckInAnswers.For(onePlan);
-            switch (KindOf(stepIndex))
-            {
-                case CheckInStepKind.MealDay:
-                    oneAnswers.MealDays[0] = Answers.MealDays[index];
-                    break;
-                case CheckInStepKind.DayEvent:
-                    oneAnswers.DayEvents[0] = Answers.DayEvents[index];
-                    break;
-                default:
-                    oneAnswers.MissionSteps[0] = Answers.MissionSteps[index];
-                    break;
-            }
-            return CheckInBuilder.Build(onePlan, oneAnswers, _reportId, _planNowLocal);
-        }
-
-        /// <summary>Checklist steps are summarised by item (products that count, days with new values); null for other steps.</summary>
-        private int? ChecklistItems(int index)
-        {
-            CheckInMissionStep missionStep = Plan.MissionSteps[index];
-            MissionStepAnswer answer = Answers.MissionSteps[index];
-            return missionStep.Step.Type switch
-            {
-                MissionStepType.ProductChecklist => answer.Products.Take(missionStep.Step.MaxCount).Count(p => ChecklistRule.Counts(missionStep.Step.Checklist, p)),
-                MissionStepType.DayChecklist => answer.DayValues.Count(d => d.Value.Count > 0 && missionStep.OpenDays.Contains(d.Key)),
-                _ => (int?)null
-            };
-        }
 
         private string PromptKeyFor(int stepIndex) => KindOf(stepIndex) switch
         {

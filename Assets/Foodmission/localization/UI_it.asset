@@ -3561,11 +3561,6 @@ MonoBehaviour:
       e dimmi cosa contenevano.
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} pasto|{} pasti}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690409
   - m_Id: 52041725676347453
     m_Localized: "Fatto, grazie per avermelo detto! \U0001F64C"
     m_Metadata:
@@ -3574,17 +3569,8 @@ MonoBehaviour:
     m_Localized: "Sei in pari, non ho nulla da chiederti ora \U0001F60A"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Se l'hai gi\xE0 registrato nell'app, non serve dirmelo di nuovo
-      \U0001F609"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Ecco cosa registrer\xF2. Va tutto bene?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3601,14 +3587,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Localized: No
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "Fatto! La tua missione \xE8 al {0}%."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Fatto! Missione completata \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464
@@ -5312,27 +5290,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: completata! \U0001F389"
+    m_Localized: "Completata! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: questa volta non \xE8 andata."
+    m_Localized: "Questa volta non \xE8 andata."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} su {2} scambi'
+    m_Localized: '{0} su {1} scambi'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} su {2} livelli'
+    m_Localized: '{0} su {1} livelli'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} su {2} giorni'
+    m_Localized: '{0} su {1} giorni'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5716,7 +5694,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544

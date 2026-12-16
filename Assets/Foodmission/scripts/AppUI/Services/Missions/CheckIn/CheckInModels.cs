@@ -32,8 +32,6 @@ namespace eu.foodmission.platform
     public sealed class CheckInInputs
     {
         public readonly List<CheckInMission> Missions = new List<CheckInMission>();
-        /// <summary>Other active missions of the quest when the check-in covers one mission: they decide whether swaps go per meal.</summary>
-        public readonly List<CheckInMission> QuestMissions = new List<CheckInMission>();
         /// <summary>Local date → typeOfMeal values already logged that day.</summary>
         public readonly Dictionary<DateTime, HashSet<string>> LoggedMealTypes = new Dictionary<DateTime, HashSet<string>>();
         /// <summary>Event type → days (dayBucket) already recorded, from recentEvents.</summary>
@@ -63,9 +61,11 @@ namespace eu.foodmission.platform
         public string TypeOfMeal { get; }
         /// <summary>Flags that count for the rules: none for a draft.</summary>
         public IReadOnlyList<string> Flags { get; }
+        public IReadOnlyList<string> Swaps { get; }
 
-        public CheckInLoggedMeal(DateTime atLocal, string typeOfMeal, IReadOnlyList<string> flags = null)
+        public CheckInLoggedMeal(DateTime atLocal, string typeOfMeal, IReadOnlyList<string> flags = null, IReadOnlyList<string> swaps = null)
         {
+            Swaps = swaps ?? Array.Empty<string>();
             AtLocal = atLocal;
             TypeOfMeal = typeOfMeal;
             Flags = flags ?? Array.Empty<string>();
@@ -263,6 +263,20 @@ namespace eu.foodmission.platform
         }
     }
 
+    /// <summary>A meal already logged on a day page: shown marked and locked, with what it had.</summary>
+    public sealed class CheckInDoneMeal
+    {
+        public string MealType { get; }
+        /// <summary>Questions of that day its logs answer with "yes".</summary>
+        public IReadOnlyList<CheckInMealQuestion> Marked { get; }
+
+        public CheckInDoneMeal(string mealType, IReadOnlyList<CheckInMealQuestion> marked)
+        {
+            MealType = mealType;
+            Marked = marked;
+        }
+    }
+
     /// <summary>What a day page still has to ask.</summary>
     [Flags]
     public enum CheckInPending
@@ -279,6 +293,8 @@ namespace eu.foodmission.platform
         public DateTime Day { get; }
         public bool HasAnyLog { get; }
         public IReadOnlyList<string> OpenMealTypes { get; }
+        /// <summary>Logged meals shown next to the open ones; empty when the page asks for no meal.</summary>
+        public IReadOnlyList<CheckInDoneMeal> DoneMeals { get; }
         public IReadOnlyList<CheckInMealQuestion> Questions { get; }
         /// <summary>UI.csv keys of what the missions asked that day want (see <see cref="MealStepHints"/>).</summary>
         public IReadOnlyList<string> HintKeys { get; }
@@ -300,8 +316,9 @@ namespace eu.foodmission.platform
         public CheckInMealDay(DateTime day, bool hasAnyLog, IReadOnlyList<string> openMealTypes, IReadOnlyList<CheckInMealQuestion> questions,
             IReadOnlyList<string> hintKeys = null, IReadOnlyList<CheckInDayQuestion> dayQuestions = null, IReadOnlyList<CheckInMissionRef> waiting = null,
             CheckInSwapQuestion swapQuestion = null, CheckInPending pending = CheckInPending.Questions, IReadOnlyList<CheckInCounter> counters = null,
-            IReadOnlyList<CheckInMissionRef> mealMissions = null)
+            IReadOnlyList<CheckInMissionRef> mealMissions = null, IReadOnlyList<CheckInDoneMeal> doneMeals = null)
         {
+            DoneMeals = doneMeals ?? Array.Empty<CheckInDoneMeal>();
             MealMissions = mealMissions ?? Array.Empty<CheckInMissionRef>();
             SwapQuestion = swapQuestion;
             Counters = counters ?? Array.Empty<CheckInCounter>();
@@ -389,8 +406,8 @@ namespace eu.foodmission.platform
 
         /// <summary>Missions with nothing left to ask that only wait for their window to end (told on an up-to-date check-in).</summary>
         public IReadOnlyList<CheckInMissionRef> Secured { get; }
-        /// <summary>Missions this check-in asks something for, in first-asked order (result lines after sending).</summary>
-        public IReadOnlyList<CheckInMissionRef> AskedMissions { get; }
+        /// <summary>Every mission the user can still report, also those with nothing left to ask (result after sending).</summary>
+        public IReadOnlyList<CheckInMissionRef> ActiveMissions { get; }
 
         /// <summary>Today first, then most recent first: a lower index is asked earlier.</summary>
         public List<CheckInMealDay> MealDays { get; }
@@ -412,14 +429,14 @@ namespace eu.foodmission.platform
         public bool IsEmpty => StepCount == 0;
 
         public CheckInPlan(List<CheckInMealDay> mealDays, List<CheckInDayEvent> dayEvents, List<CheckInMissionStep> missionSteps,
-            IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> askedMissions = null,
+            IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> activeMissions = null,
             DateTime today = default, DateTime firstDay = default, DateTime nowLocal = default)
         {
             NowLocal = nowLocal;
             Today = today.Date;
             FirstDay = firstDay.Date;
             Secured = secured ?? Array.Empty<CheckInMissionRef>();
-            AskedMissions = askedMissions ?? Array.Empty<CheckInMissionRef>();
+            ActiveMissions = activeMissions ?? Array.Empty<CheckInMissionRef>();
             MealDays = mealDays;
             DayEvents = dayEvents;
             MissionSteps = missionSteps;

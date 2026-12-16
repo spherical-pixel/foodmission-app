@@ -209,15 +209,14 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task OpenCheckIn_NavigatesWithMissionCode()
+        public async Task OpenCheckIn_OpensTheSameCheckInAsHome()
         {
             await LoadAsync("M.B1.4");
 
             _vm.OpenCheckIn();
 
             Assert.AreEqual(Actions.open_mission_checkin, _navAction);
-            Assert.AreEqual("code", _navArgs[0].name);
-            Assert.AreEqual("M.B1.4", _navArgs[0].value);
+            Assert.AreEqual(0, _navArgs.Length, "every active mission is asked, whatever the entry");
         }
 
         [Test]

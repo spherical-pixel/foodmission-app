@@ -45,6 +45,10 @@ namespace eu.foodmission.platform
 
         public static DateTime DeadlineLocal(DateTime startLocal) => startLocal.AddDays(WindowDays);
 
+        /// <summary>1–7, counted from the start time (not calendar days) so the window always has 7.</summary>
+        public static int ScheduleDay(DateTime startLocal, DateTime nowLocal) =>
+            Math.Clamp((int)Math.Floor((nowLocal - startLocal).TotalDays) + 1, 1, WindowDays);
+
         /// <summary>
         /// The preferred time on the deadline day, or on the day before when that time is already past the
         /// deadline (a mission started at 15:00 ends at 15:00: a 20:00 reminder that day would be too late).

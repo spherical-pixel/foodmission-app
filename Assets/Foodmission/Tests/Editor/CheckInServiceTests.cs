@@ -108,16 +108,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task LoadPlan_SingleMission_OnlyThatMission()
-        {
-            var (plan, _) = await _service.LoadPlanAsync("M.A5.4");
-
-            Assert.AreEqual(0, plan.MealDays.Count);
-            Assert.AreEqual(1, plan.DayEvents.Count);
-            _mealLogs.Verify(m => m.GetLogsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never, "no meal missions → no meal-log call");
-        }
-
-        [Test]
         public async Task LoadPlan_NoCurrentQuest_ReturnsEmpty()
         {
             _store.SetAppState(new AppState { userId = "u1", userCurrentQuestId = "" });
@@ -370,26 +360,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task SingleMission_SwapsStayPerMeal_WhenTheQuestAsksPerMeal()
-        {
-            // Opened from M.B1.5's detail in DIET_CHANGES.BEGINNER.2: B1.1 still asks meat per meal
-            SetQuest("M.B1.1", "M.B1.5");
-            _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync((new[]
-            {
-                new MissionProgress { missionCode = "M.B1.1", missionTitle = "Log your food", progress = 0, status = ProgressStatus.InProgress, startedAt = Now.Date.ToUniversalTime() },
-                new MissionProgress { missionCode = "M.B1.5", missionTitle = "Beef swaps", progress = 0, status = ProgressStatus.InProgress, startedAt = Now.Date.ToUniversalTime() }
-            }, (ApiErrorResponse)null));
-
-            var (plan, error) = await _service.LoadPlanAsync("M.B1.5");
-
-            Assert.IsNull(error);
-            Assert.IsTrue(plan.MealDays.All(d => d.SwapQuestion == null));
-            CollectionAssert.Contains(plan.MealDays.Single().Questions.Select(q => q.EventType).ToArray(), ClientEventTypes.SwapBeefToChicken);
-            CollectionAssert.DoesNotContain(plan.MealDays.Single().Questions.Select(q => q.EventType).ToArray(), ClientEventTypes.MealMeatConsumed,
-                "only the opened mission is asked");
-        }
-
-        [Test]
         public async Task LoadPlan_DayQuestionMission_LoadsMealLogsAndFlagEvents()
         {
             OnlyDayMission("M.B6.2", 0f);
@@ -484,6 +454,18 @@ namespace eu.foodmission.platform.Tests
 
             Assert.AreEqual(0, inputs.LoggedCount(Now.Date, ClientEventTypes.MealLegumeConsumed));
             CollectionAssert.Contains(inputs.LoggedMealTypes[Now.Date], "LUNCH", "a draft still takes its meal");
+        }
+
+        [Test]
+        public void RecordMealLogs_KeepsTheSwapsOfEachMeal()
+        {
+            var inputs = new CheckInInputs { NowLocal = Now };
+            MealLog log = Log(Now.Date.AddHours(13), "LUNCH", null);
+            log.swaps = new[] { ClientEventTypes.SwapBeefToChicken };
+
+            CheckInService.RecordMealLogs(inputs, new[] { log });
+
+            CollectionAssert.AreEqual(log.swaps, inputs.LoggedMeals.Single().Swaps);
         }
 
         [Test]

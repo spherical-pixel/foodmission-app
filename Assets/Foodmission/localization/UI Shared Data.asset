@@ -3415,10 +3415,6 @@ MonoBehaviour:
     m_Key: MISSION_CHECKIN_Q_MEALS
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Key: MISSION_CHECKIN_SUMMARY_MEALS
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347453
     m_Key: MISSION_CHECKIN_RESULT
     m_Metadata:
@@ -3427,16 +3423,8 @@ MonoBehaviour:
     m_Key: MISSION_CHECKIN_UP_TO_DATE
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Key: MISSION_REPORT_INTRO
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Key: MISSION_REPORT_SUMMARY_TITLE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Key: MISSION_REPORT_SUMMARY_LINE
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3453,14 +3441,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Key: MISSION_REPORT_NO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Key: MISSION_REPORT_RESULT_PROGRESS
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Key: MISSION_REPORT_RESULT_COMPLETED
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464

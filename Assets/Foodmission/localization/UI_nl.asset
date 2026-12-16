@@ -3577,11 +3577,6 @@ MonoBehaviour:
       verteld? Selecteer ze en vertel waar ze uit bestonden.
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} maaltijd|{} maaltijden}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690405
   - m_Id: 52041725676347453
     m_Localized: "Begrepen, fijn dat je me het hebt laten weten! \U0001F64C"
     m_Metadata:
@@ -3590,17 +3585,8 @@ MonoBehaviour:
     m_Localized: "Je bent helemaal bij, ik heb voorlopig geen vragen meer \U0001F60A"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Als je het al hebt vastgelegd in de app hoef je het me niet opnieuw
-      te vertellen \U0001F609"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347456
     m_Localized: Ik ga het volgende vastleggen. Klopt alles?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347458
@@ -3617,14 +3603,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52041725676347461
     m_Localized: Nee
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: Genoteerd! Je missie staat nu op {0}%.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Top! Missie voltooid \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347464
@@ -5335,27 +5313,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: voltooid! \U0001F389"
+    m_Localized: "Voltooid! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: dit keer niet gelukt.'
+    m_Localized: Dit keer niet gelukt.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} van {2} swaps'
+    m_Localized: '{0} van {1} swaps'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} van {2} niveaus'
+    m_Localized: '{0} van {1} niveaus'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} van {2} dagen'
+    m_Localized: '{0} van {1} dagen'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5744,7 +5722,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544

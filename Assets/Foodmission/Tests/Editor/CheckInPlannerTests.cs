@@ -64,6 +64,57 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(plan.Steps.Any(s => s.Kind == CheckInStepKind.CatchUp));
         }
 
+        private static CheckInMealDay YesterdayWith(CheckInMission mission, params CheckInLoggedMeal[] meals)
+        {
+            CheckInInputs inputs = Inputs(mission);
+            foreach (CheckInLoggedMeal meal in meals)
+            {
+                inputs.LoggedMeals.Add(meal);
+                if (!inputs.LoggedMealTypes.TryGetValue(meal.AtLocal.Date, out HashSet<string> types))
+                {
+                    types = new HashSet<string>();
+                    inputs.LoggedMealTypes[meal.AtLocal.Date] = types;
+                }
+                types.Add(meal.TypeOfMeal);
+            }
+            return CheckInPlanner.Plan(inputs).MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
+        }
+
+        private static DateTime YesterdayAt(int hour) => Now.Date.AddDays(-1).AddHours(hour);
+
+        [Test]
+        public void DoneMeals_AreTheLoggedOnes_WithOnlyWhatTheMissionsAsk()
+        {
+            CheckInMealDay day = YesterdayWith(PerMeal(Now.Date.AddDays(-1)),
+                new CheckInLoggedMeal(YesterdayAt(20), "DINNER"),
+                new CheckInLoggedMeal(YesterdayAt(13), "LUNCH", new[] { ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealVegan }),
+                new CheckInLoggedMeal(YesterdayAt(14), "LUNCH"));
+
+            CollectionAssert.AreEqual(new[] { "LUNCH", "DINNER" }, day.DoneMeals.Select(m => m.MealType).ToArray(), "once each, in meal order");
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, day.DoneMeals[0].Marked.Select(q => q.EventType).ToArray());
+            Assert.IsEmpty(day.DoneMeals[1].Marked);
+            CollectionAssert.AreEqual(new[] { "BREAKFAST", "SNACK" }, day.OpenMealTypes);
+        }
+
+        [Test]
+        public void DoneMeals_ShowTheSwapsOfTheMeal()
+        {
+            CheckInMealDay day = YesterdayWith(PerMeal(Now.Date.AddDays(-1), ClientEventTypes.SwapBeefToChicken),
+                new CheckInLoggedMeal(YesterdayAt(13), "LUNCH", null, new[] { ClientEventTypes.SwapBeefToChicken }));
+
+            Assert.AreEqual(ClientEventTypes.SwapBeefToChicken, day.DoneMeals.Single().Marked.Single().EventType);
+        }
+
+        [Test]
+        public void DoneMeals_LeaveOutMealsThatDontCount()
+        {
+            CheckInMealDay beforeStart = YesterdayWith(PerMeal(YesterdayAt(12)), new CheckInLoggedMeal(YesterdayAt(8), "BREAKFAST"));
+            CheckInMealDay otherMeal = YesterdayWith(PerMeal(Now.Date.AddDays(-1), mealTypes: new[] { "LUNCH", "DINNER" }), new CheckInLoggedMeal(YesterdayAt(8), "BREAKFAST"));
+
+            Assert.IsEmpty(beforeStart.DoneMeals, "logged before the mission started");
+            Assert.IsEmpty(otherMeal.DoneMeals, "the mission is not about breakfast");
+        }
+
         [Test]
         public void MealDay_OpenTypes_AreTheUnloggedOnes()
         {
@@ -692,19 +743,6 @@ namespace eu.foodmission.platform.Tests
 
             Assert.IsNotNull(SwapsOn(plan, Now.Date));
             Assert.IsTrue(plan.MealDays.All(d => d.Questions.Count == 0));
-        }
-
-        [Test]
-        public void SwapMission_WithPerMealMissionOutsideTheCheckIn_StaysInMealBlock()
-        {
-            var inputs = Inputs(M("M.B1.5", Now.Date));
-            inputs.QuestMissions.Add(M("M.B1.1", Now.Date));
-
-            var plan = CheckInPlanner.Plan(inputs);
-
-            Assert.IsTrue(plan.MealDays.All(d => d.SwapQuestion == null));
-            CollectionAssert.AreEquivalent(new[] { ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes },
-                plan.MealDays.Single().Questions.Select(q => q.EventType).ToArray());
         }
 
         [Test]

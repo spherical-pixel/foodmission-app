@@ -127,7 +127,6 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(No, CheckInDayRules.ShownOption(question, CheckInAnswers.For(plan).MealDays[0]));
             Assert.IsTrue(plan.MealDays.Single().IsDecided);
             Assert.AreEqual(-1, plan.FirstOpenStep);
-            Assert.IsEmpty(plan.AskedMissions);
             Assert.AreEqual("MISSION_HINT_FIBRE_DAY_LOST", MealStepHints.ForLostDay(question.Step.PromptKey));
         }
 

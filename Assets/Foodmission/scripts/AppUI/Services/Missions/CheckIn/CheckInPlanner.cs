@@ -26,7 +26,6 @@ namespace eu.foodmission.platform
             var counterSteps = new List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window)>();
             var missionSteps = new List<CheckInMissionStep>();
             var swapMissions = new List<(CheckInSwapMission Mission, IReadOnlyList<DateTime> Window)>();
-            var asked = new List<CheckInMissionRef>();
             var secured = new List<CheckInMissionRef>();
             int order = 0;
 
@@ -45,11 +44,8 @@ namespace eu.foodmission.platform
                 }
                 askable.Add(mission);
             }
-            // Swaps join the meal block when another mission of the quest asks per meal anyway, even one this check-in
-            // doesn't cover (spec 2026-10-27 swaps §4)
-            bool mealsAsked = askable
-                .Concat(inputs.QuestMissions.Where(m => IsAskable(m, inputs.NowLocal) && !MissionProgressState.IsSecured(m.Interaction, m.Progress * 100f)))
-                .Any(m => m.Interaction.Steps.Any(s => s.Type == MissionStepType.MealReport));
+            // Swaps join the meal block when another mission of the quest asks per meal anyway (spec 2026-10-27 swaps §4)
+            bool mealsAsked = askable.Any(m => m.Interaction.Steps.Any(s => s.Type == MissionStepType.MealReport));
 
             // With meat asked per meal in this check-in (M.B1.1), those answers count for the meat questions too
             MissionReportStep mealMeat = askable.SelectMany(m => m.Interaction.Steps)
@@ -247,11 +243,8 @@ namespace eu.foodmission.platform
                         .Select(g => g.First())
                         .ToList();
                 }
-                AddAsked(asked, mealMissions);
-                AddAsked(asked, dayAsked.Where(q => !q.IsLost).Select(q => new CheckInMissionRef(q.MissionCode, q.MissionTitle, q.StartLocal)));
-                AddAsked(asked, counterMissions);
-                AddAsked(asked, swapQuestion?.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)));
-                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, pending, counters, mealMissions));
+                mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, pending, counters, mealMissions,
+                    open.Length > 0 ? DoneMealsFor(inputs, dayKey, entry.Value, questions) : null));
             }
 
             var openDayEvents = new List<CheckInDayEvent>();
@@ -265,11 +258,10 @@ namespace eu.foodmission.platform
                 }
             }
 
-            AddAsked(asked, openDayEvents.Select(e => new CheckInMissionRef(e.MissionCode, e.MissionTitle, e.StartLocal)));
-            AddAsked(asked, missionSteps.Select(m => new CheckInMissionRef(m.MissionCode, m.MissionTitle, m.StartLocal)));
             DateTime today = inputs.NowLocal.Date;
             DateTime firstDay = askable.Select(m => MissionReportDays.Allowed(m.StartLocal, inputs.NowLocal)[0]).DefaultIfEmpty(today).Min();
-            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured, asked, today, firstDay, inputs.NowLocal);
+            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured,
+                inputs.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)).ToList(), today, firstDay, inputs.NowLocal);
         }
 
         /// <summary>Reportable and before its deadline (past it nothing counts any more; the backend fails it within the hour).</summary>
@@ -280,17 +272,6 @@ namespace eu.foodmission.platform
         /// <summary>The user already answered for this mission and day.</summary>
         private static bool IsDecided(CheckInInputs inputs, string missionCode, DateTime day) =>
             inputs.DecidedDays.TryGetValue(missionCode, out HashSet<DateTime> decided) && decided.Contains(day);
-
-        private static void AddAsked(List<CheckInMissionRef> asked, IEnumerable<CheckInMissionRef> missions)
-        {
-            foreach (CheckInMissionRef mission in missions ?? Enumerable.Empty<CheckInMissionRef>())
-            {
-                if (!asked.Any(m => string.Equals(m.Code, mission.Code, StringComparison.OrdinalIgnoreCase)))
-                {
-                    asked.Add(mission);
-                }
-            }
-        }
 
         /// <summary>
         /// Counters of a day, one per flag whatever the missions behind it (spec 2026-12-10 §4.1). A flag-day question that
@@ -523,6 +504,22 @@ namespace eu.foodmission.platform
 
         private static bool MatchesFixedMetadata(MissionReportStep step, CheckInProductReport report) =>
             step.FixedMetadata.All(kv => report.Metadata.TryGetValue(kv.Key, out string value) && string.Equals(value, kv.Value?.ToString(), StringComparison.Ordinal));
+
+        /// <summary>Meals of the day already logged that count for a mission asking about them, with the questions they answer.</summary>
+        private static List<CheckInDoneMeal> DoneMealsFor(CheckInInputs inputs, DateTime day, List<MealContribution> contributions, List<CheckInMealQuestion> questions)
+        {
+            bool CountsFor(MealContribution contribution, CheckInLoggedMeal meal) =>
+                (contribution.MealTypes.Count == 0 || contribution.MealTypes.Contains(meal.TypeOfMeal)) &&
+                (!contribution.Start.HasValue || meal.AtLocal >= contribution.Start.Value);
+
+            List<CheckInLoggedMeal> meals = inputs.LoggedMeals.Where(m => m.AtLocal.Date == day && contributions.Any(c => CountsFor(c, m))).ToList();
+            return CheckInMealTypes.All
+                .Where(type => meals.Any(m => m.TypeOfMeal == type))
+                .Select(type => new CheckInDoneMeal(type, questions.Where(q => meals.Any(m => m.TypeOfMeal == type &&
+                    (m.Flags.Contains(q.EventType) || m.Swaps.Contains(q.EventType)) &&
+                    contributions.Any(c => c.EventType == q.EventType && CountsFor(c, m)))).ToList()))
+                .ToList();
+        }
 
         private static bool Counts(MealContribution contribution, DateTime day, string mealType, DateTime nowLocal) =>
             (contribution.MealTypes.Count == 0 || contribution.MealTypes.Contains(mealType)) &&
