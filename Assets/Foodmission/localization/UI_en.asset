@@ -3560,7 +3560,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "You're up to date, I have nothing to ask you right now \U0001F60A"
+    m_Localized: You're up to date, I have nothing to ask you right now
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
@@ -5635,7 +5635,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123791
-    m_Localized: Change my answers
+    m_Localized: Add something else
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123792

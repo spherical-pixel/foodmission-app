@@ -3558,7 +3558,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Du er \xE0 jour. Jeg har ingenting \xE5 sp\xF8rre om n\xE5 \U0001F60A"
+    m_Localized: "Du er \xE0 jour. Jeg har ingenting \xE5 sp\xF8rre om n\xE5"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
@@ -5666,7 +5666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123791
-    m_Localized: Endre svarene mine
+    m_Localized: Legg til noe mer
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123792

@@ -3566,7 +3566,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Sei in pari, non ho nulla da chiederti ora \U0001F60A"
+    m_Localized: Sei in pari, non ho nulla da chiederti ora
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
@@ -5669,7 +5669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123791
-    m_Localized: Modifica le mie risposte
+    m_Localized: Aggiungi qualcos'altro
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123792
