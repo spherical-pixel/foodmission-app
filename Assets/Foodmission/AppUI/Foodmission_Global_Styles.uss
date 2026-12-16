@@ -2949,8 +2949,11 @@
     margin-right: 16px;
 }
 
-.fm-mission-result__day {
+/* One line always: the width is worked out before the bold of the last day, which then broke in two */
+.fm-mission-result__card .fm-mission-result__day {
     flex-shrink: 0;
+    white-space: nowrap;
+    -unity-text-align: upper-right;
 }
 
 /* Last check-in step: what will be recorded, by day and mission */
