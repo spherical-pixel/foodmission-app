@@ -3556,7 +3556,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347453
-    m_Localized: "Got it, thanks for telling me! \U0001F64C"
+    m_Localized: Got it, thanks for telling me!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
@@ -5649,6 +5649,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123794
     m_Localized: 'Missions: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Tell me if this meal had meat or fish.
     m_Metadata:
       m_Items: []
   references:

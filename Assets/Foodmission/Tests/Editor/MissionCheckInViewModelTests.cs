@@ -101,6 +101,108 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public async Task ChosenMeal_NeedsMeatOrMeatFree_ToGoOn()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
+            Assert.IsTrue(_vm.IsStepValid(0), "no meal chosen");
+
+            _vm.ToggleMeal(0, "LUNCH");
+            Assert.IsFalse(_vm.IsStepValid(0));
+
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatConsumed);
+            Assert.IsTrue(_vm.IsStepValid(0));
+
+            _vm.ToggleMeal(0, "DINNER");
+            Assert.IsFalse(_vm.IsStepValid(0), "every chosen meal");
+        }
+
+        [Test]
+        public async Task GoNext_WithAMealUnanswered_IsOffered_AndPointsAtIt()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
+            int asked = -1;
+            _vm.AnswerMissing += step => asked = step;
+            _vm.ToggleMeal(0, "LUNCH");
+            _vm.ToggleMealCollapsed(0, "LUNCH");
+
+            Assert.IsTrue(_vm.CanGoNext, "a disabled button doesn't say what is missing");
+            Assert.IsFalse(_vm.IsMissingHighlighted(0), "not before trying to go on");
+            await _vm.GoNextAsync();
+
+            Assert.AreEqual(0, _vm.CurrentStepIndex);
+            Assert.AreEqual(0, asked);
+            Assert.IsTrue(_vm.IsMissingHighlighted(0));
+            Assert.IsFalse(_vm.IsMealCollapsed(0, "LUNCH"), "what is missing is unfolded");
+
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
+            Assert.IsFalse(_vm.IsMissingHighlighted(0), "answered");
+            _vm.ToggleMeal(0, "DINNER");
+            Assert.IsFalse(_vm.IsMissingHighlighted(0), "a meal just marked is not a mistake yet");
+        }
+
+        [Test]
+        public async Task DayLeftUnanswered_IsHighlightedWhenComingBack()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date.AddDays(-1)));
+            int yesterday = DayStep(1);
+            await _vm.GoToDayAsync(Now.Date.AddDays(-1));
+            Assert.AreEqual(yesterday, _vm.CurrentStepIndex);
+            _vm.ToggleMeal(yesterday, "LUNCH");
+
+            await _vm.GoPreviousAsync();
+
+            Assert.IsTrue(_vm.IsMissingHighlighted(yesterday));
+        }
+
+        [Test]
+        public async Task DayWithAMealUnanswered_IsNotDone_EvenWithAnotherMealTold()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
+            _vm.ToggleMeal(0, "DINNER");
+            _vm.ToggleMealEvent(0, "DINNER", ClientEventTypes.MealMeatConsumed);
+            Assert.IsTrue(_vm.IsDayAnswered(Now.Date));
+
+            _vm.ToggleMeal(0, "LUNCH");
+
+            Assert.IsFalse(_vm.IsDayAnswered(Now.Date));
+        }
+
+        [Test]
+        public async Task ToggleMeal_OffAndOn_KeepsWhatItHad()
+        {
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date));
+            _vm.ToggleMeal(0, "LUNCH");
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealLegumeConsumed);
+
+            _vm.ToggleMeal(0, "LUNCH");
+            Assert.IsFalse(_vm.Answers.MealDays[0].Meals.ContainsKey("LUNCH"), "not recorded while unmarked");
+            Assert.IsEmpty(_vm.BuildSummary());
+            _vm.ToggleMeal(0, "LUNCH");
+
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, _vm.Answers.MealDays[0].Meals["LUNCH"]);
+        }
+
+        [Test]
+        public async Task ToggleMealCollapsed_FoldsAChosenMeal_WithoutChangingIt()
+        {
+            await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date));
+            _vm.ToggleMealCollapsed(0, "LUNCH");
+            Assert.IsFalse(_vm.IsMealCollapsed(0, "LUNCH"), "only a chosen meal folds");
+
+            _vm.ToggleMeal(0, "LUNCH");
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealLegumeConsumed);
+            _vm.ToggleMealCollapsed(0, "LUNCH");
+
+            Assert.IsTrue(_vm.IsMealCollapsed(0, "LUNCH"));
+            Assert.IsFalse(_vm.IsMealCollapsed(0, "DINNER"));
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, _vm.Answers.MealDays[0].Meals["LUNCH"]);
+
+            _vm.ToggleMeal(0, "LUNCH");
+            _vm.ToggleMeal(0, "LUNCH");
+            Assert.IsFalse(_vm.IsMealCollapsed(0, "LUNCH"), "marking it again opens it");
+        }
+
+        [Test]
         public async Task ToggleMeal_OnlyOpenTypes()
         {
             var inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date));
@@ -807,6 +909,7 @@ namespace eu.foodmission.platform.Tests
         {
             await LoadAsync(CheckInPlannerTests.M("M.B1.1", Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
 
             _vm.Clock = () => Now.AddHours(8);
             await _vm.GoNextAsync();
@@ -964,6 +1067,8 @@ namespace eu.foodmission.platform.Tests
 
             Assert.IsFalse(_vm.IsDayAnswered(Now.Date));
             _vm.ToggleMeal(0, "LUNCH");
+            Assert.IsFalse(_vm.IsDayAnswered(Now.Date), "with or without meat is still open");
+            _vm.ToggleMealEvent(0, "LUNCH", ClientEventTypes.MealMeatFree);
             Assert.IsTrue(_vm.IsDayAnswered(Now.Date));
             await CompleteAsync();
 

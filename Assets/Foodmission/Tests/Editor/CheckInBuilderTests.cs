@@ -146,16 +146,35 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_ChosenMealWithMeatQuestionUnchecked_IsSentAsMeatFree()
+        public void Build_MeatQuestionLeftUnanswered_IsNeverTakenAsMeatFree()
         {
-            // The user saw "had meat?" for this meal and left it unchecked: the meal had no meat
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string>();
 
-            var log = CheckInBuilder.Build(plan, answers, "r1", Now).Single().MealLog;
+            Assert.IsEmpty(CheckInBuilder.Build(plan, answers, "r1", Now));
+        }
 
-            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatFree }, log.flags);
+        [Test]
+        public void IsMeatUnanswered_UntilMeatOrMeatFreeIsTold()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(
+                CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date))).MealDays[0];
+            bool Unanswered(params string[] events) => CheckInBuilder.IsMeatUnanswered(day, "LUNCH", new HashSet<string>(events));
+
+            Assert.IsTrue(Unanswered());
+            Assert.IsTrue(Unanswered(ClientEventTypes.SwapBeefToLegumes), "a swap to legumes doesn't say the meal had no meat");
+            Assert.IsFalse(Unanswered(ClientEventTypes.MealMeatFree));
+            Assert.IsFalse(Unanswered(ClientEventTypes.MealMeatConsumed));
+            Assert.IsFalse(Unanswered(ClientEventTypes.SwapBeefToChicken), "a swap that ends in meat does");
+        }
+
+        [Test]
+        public void IsMeatUnanswered_NeverWhenMeatIsNotAsked()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date))).MealDays[0];
+
+            Assert.IsFalse(CheckInBuilder.IsMeatUnanswered(day, "LUNCH", new HashSet<string>()));
         }
 
         [Test]

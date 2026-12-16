@@ -3578,7 +3578,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347453
-    m_Localized: "Begrepen, fijn dat je me het hebt laten weten! \U0001F64C"
+    m_Localized: Begrepen, fijn dat je me het hebt laten weten!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
@@ -5711,6 +5711,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123794
     m_Localized: 'Missies: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Vertel me of er vlees of vis in deze maaltijd zat.
     m_Metadata:
       m_Items: []
   references:

@@ -33,6 +33,7 @@ namespace eu.foodmission.platform
         private VisualElement _bubbleCard;
         private readonly Dictionary<int, VisualElement> _bodies = new Dictionary<int, VisualElement>();
         private readonly Dictionary<int, VisualElement> _cards = new Dictionary<int, VisualElement>();
+        private const string MissingClass = "fm-checkin-missing";
         private SwipeView _swipeView;
         private const float StepPadding = 64f;
         private readonly Dictionary<int, List<(VisualElement Cell, CheckInStripDay Day)>> _strips =
@@ -158,6 +159,7 @@ namespace eu.foodmission.platform
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
                 _viewModel.CheckInCompleted += OnCheckInCompleted;
                 _viewModel.CheckInDismissed += OnCheckInDismissed;
+                _viewModel.AnswerMissing += OnAnswerMissing;
             }
         }
 
@@ -168,6 +170,7 @@ namespace eu.foodmission.platform
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 _viewModel.CheckInCompleted -= OnCheckInCompleted;
                 _viewModel.CheckInDismissed -= OnCheckInDismissed;
+                _viewModel.AnswerMissing -= OnAnswerMissing;
             }
             _bodies.Clear();
             _cards.Clear();
@@ -342,6 +345,7 @@ namespace eu.foodmission.platform
             RenderStrip(stepIndex, null, body);
             var row = new VisualElement();
             row.AddToClassList("fm-mission-report-row");
+            row.AddToClassList("fm-mission-report-row--wide");
             row.Add(Chip(L("MISSION_NUDGE_NOT_NOW"), false, SkipCatchUp));
             body.Add(row);
         }
@@ -522,21 +526,30 @@ namespace eu.foodmission.platform
                 }
                 return;
             }
-            if (dayQuestions.Count > 0 || swapOptions.Count > 0 || counters.Count > 0)
+            RenderMeals(stepIndex, day, answer, Section(body));
+        }
+
+        /// <summary>One full-width row per meal; a marked one unfolds what it had right under it.</summary>
+        private void RenderMeals(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement section)
+        {
+            AddMissionHeader(section, day.MealMissions.Select(m => m.Title));
+            // Once per day, not under every meal: says what to look for before a meal is picked
+            foreach (string dayHintKey in day.HintKeys)
             {
-                var separator = new VisualElement();
-                separator.AddToClassList("fm-mission-report-day-separator");
-                body.Add(separator);
+                section.Add(Line(L(dayHintKey), "fm-mission-report-meal-hint"));
             }
 
-            AddMissionHeader(body, day.MealMissions.Select(m => m.Title));
-            var mealRow = new VisualElement();
-            mealRow.AddToClassList("fm-mission-report-row");
             foreach (string mealType in CheckInMealTypes.All)
             {
-                if (day.DoneMeals.Any(m => m.MealType == mealType))
+                // Logged before, here or in the meal log: what it had is only read
+                CheckInDoneMeal done = day.DoneMeals.FirstOrDefault(m => m.MealType == mealType);
+                if (done != null)
                 {
-                    mealRow.Add(LockedChip(L("TYPE_" + mealType)));
+                    section.Add(MealChip(LockedChip(L("TYPE_" + mealType))));
+                    if (done.Marked.Count > 0)
+                    {
+                        MealDetails(section).Add(Line(string.Join(", ", done.Marked.Select(q => L(q.LabelKey))), "fm-checkin-meal__done"));
+                    }
                     continue;
                 }
                 if (!day.OpenMealTypes.Contains(mealType))
@@ -544,67 +557,111 @@ namespace eu.foodmission.platform
                     continue;
                 }
 
-                string captured = mealType;
-                mealRow.Add(Chip(L("TYPE_" + mealType), answer.Meals.ContainsKey(mealType), () =>
+                string mealCaptured = mealType;
+                bool isChosen = answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents);
+                FMButton chip = MealChip(Chip(L("TYPE_" + mealType), isChosen, () =>
                 {
-                    _viewModel.ToggleMeal(stepIndex, captured);
+                    _viewModel.ToggleMeal(stepIndex, mealCaptured);
                     RenderDayCardsLater();
                 }));
-            }
-            body.Add(mealRow);
-
-            // Once per day, not under every meal: says what to look for before a meal is picked
-            foreach (string hintKey in day.HintKeys)
-            {
-                var hint = new Text { text = L(hintKey) };
-                hint.AddToClassList("fm-mission-report-meal-hint");
-                body.Add(hint);
-            }
-
-            foreach (string mealType in CheckInMealTypes.All)
-            {
-                // Logged before, here or in the meal log: what it had, only to see it
-                CheckInDoneMeal done = day.DoneMeals.FirstOrDefault(m => m.MealType == mealType);
-                if (done != null && done.Marked.Count > 0)
+                if (!isChosen)
                 {
-                    body.Add(Line(L("TYPE_" + mealType), "fm-mission-report-meal-title"));
-                    var marked = new VisualElement();
-                    marked.AddToClassList("fm-mission-report-row");
-                    foreach (CheckInMealQuestion question in done.Marked)
-                    {
-                        marked.Add(LockedChip(L(question.LabelKey)));
-                    }
-                    body.Add(marked);
-                }
-
-                if (done != null || !answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
-                {
+                    section.Add(chip);
                     continue;
                 }
 
-                body.Add(Line(L("TYPE_" + mealType), "fm-mission-report-meal-title"));
+                bool isCollapsed = _viewModel.IsMealCollapsed(stepIndex, mealType);
+                section.Add(FoldableMealRow(chip, isCollapsed, () =>
+                {
+                    _viewModel.ToggleMealCollapsed(stepIndex, mealCaptured);
+                    RenderDayCardsLater();
+                }));
+                VisualElement details = MealDetails(section);
+                bool isMeatMissing = CheckInBuilder.IsMeatUnanswered(day, mealType, checkedEvents);
+                string hintKey = isMeatMissing ? "MISSION_CHECKIN_MEAL_MEAT_HINT"
+                    : !CheckInBuilder.CanSendMeal(day, mealType, checkedEvents) ? "MISSION_CHECKIN_MEAL_EMPTY_HINT"
+                    : null;
+                if (isCollapsed)
+                {
+                    details.Add(hintKey != null
+                        ? MissingHint(stepIndex, hintKey, isMeatMissing)
+                        : Line(string.Join(", ", CheckInBuilder.MealEvents(day, mealType, checkedEvents)
+                            .Select(MealFlagLabels.KeyFor).Where(k => k != null).Select(k => L(k))), "fm-checkin-meal__done"));
+                    continue;
+                }
 
-                var questions = new VisualElement();
-                questions.AddToClassList("fm-mission-report-row");
                 foreach (CheckInMealQuestion question in day.QuestionsFor(mealType))
                 {
-                    string mealCaptured = mealType;
                     string eventCaptured = question.EventType;
-                    questions.Add(Chip(L(question.LabelKey), checkedEvents.Contains(question.EventType), () =>
+                    details.Add(MealChip(Chip(L(question.LabelKey), checkedEvents.Contains(question.EventType), () =>
                     {
                         _viewModel.ToggleMealEvent(stepIndex, mealCaptured, eventCaptured);
                         RenderDayCardsLater();
-                    }));
+                    })));
                 }
-                body.Add(questions);
-
-                if (!CheckInBuilder.CanSendMeal(day, mealType, checkedEvents))
+                if (hintKey != null)
                 {
-                    var emptyHint = new Text { text = L("MISSION_CHECKIN_MEAL_EMPTY_HINT") };
-                    emptyHint.AddToClassList("fm-mission-report-meal-hint");
-                    body.Add(emptyHint);
+                    details.Add(MissingHint(stepIndex, hintKey, isMeatMissing));
                 }
             }
+        }
+
+        private static FMButton MealChip(FMButton chip)
+        {
+            chip.AddToClassList("fm-checkin-meal");
+            return chip;
+        }
+
+        /// <summary>A chosen meal with a caret over its right end: folds what it had without unmarking it.</summary>
+        private static VisualElement FoldableMealRow(FMButton chip, bool isCollapsed, Action onFold)
+        {
+            var row = new VisualElement();
+            chip.AddToClassList("fm-checkin-meal--foldable");
+            row.Add(chip);
+            // A sibling, not a child: a tap on it never reaches the meal's own button
+            var fold = new IconButton { icon = isCollapsed ? "caret-down" : "caret-up", size = Size.S };
+            // Same colours as the marked row under it
+            fold.AddToClassList("appui-button--accent");
+            fold.AddToClassList("fm-checkin-meal__fold");
+            fold.clicked += onFold;
+            row.Add(fold);
+            return row;
+        }
+
+        /// <summary>Indented block under a meal row, with a thin line that ties it to its meal.</summary>
+        private static VisualElement MealDetails(VisualElement section)
+        {
+            var details = new VisualElement();
+            details.AddToClassList("fm-checkin-meal__details");
+            section.Add(details);
+            return details;
+        }
+
+        /// <summary>What an answer is missing; a required one stands out once the user has tried to go on without it.</summary>
+        private Text MissingHint(int stepIndex, string key, bool isRequired)
+        {
+            Text hint = Line(L(key), "fm-mission-report-meal-hint");
+            hint.EnableInClassList(MissingClass, isRequired && _viewModel.IsMissingHighlighted(stepIndex));
+            return hint;
+        }
+
+        /// <summary>Takes the user to the first missing answer of the page.</summary>
+        private void OnAnswerMissing(int stepIndex)
+        {
+            RenderDayCardsLater();
+            // After the new rows have their size
+            schedule.Execute(() =>
+            {
+                if (_viewModel == null || _viewModel.CurrentStepIndex != stepIndex || !_bodies.TryGetValue(stepIndex, out VisualElement body))
+                {
+                    return;
+                }
+                VisualElement hint = body.Q(className: MissingClass);
+                if (hint != null)
+                {
+                    contentContainer.Q<ScrollView>("step-body-scroll")?.ScrollTo(hint);
+                }
+            }).StartingIn(150);
         }
 
         private static Text Line(string text, string className)
@@ -689,7 +746,7 @@ namespace eu.foodmission.platform
 
             if (isMissing)
             {
-                body.Add(Line(L("MISSION_CHECKIN_DAY_REQUIRED_HINT"), "fm-mission-report-meal-hint"));
+                body.Add(MissingHint(stepIndex, "MISSION_CHECKIN_DAY_REQUIRED_HINT", true));
             }
         }
 

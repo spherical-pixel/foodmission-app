@@ -160,7 +160,20 @@ namespace eu.foodmission.platform
 
         /// <summary>Whether a chosen meal would produce a meal log (otherwise the screen tells the user to mark something).</summary>
         public static bool CanSendMeal(CheckInMealDay day, string mealType, ISet<string> checkedEvents) =>
-            TryBuildMeal(day, mealType, checkedEvents, out _, out _);
+            TryBuildMeal(day, mealType, checkedEvents, out _, out _) && !IsMeatUnanswered(day, mealType, checkedEvents);
+
+        /// <summary>The meal is asked "meat or meat-free?" and neither was told: never guessed, it would pass silence off as meat-free.</summary>
+        public static bool IsMeatUnanswered(CheckInMealDay day, string mealType, ISet<string> checkedEvents)
+        {
+            IReadOnlyList<CheckInMealQuestion> questions = day.QuestionsFor(mealType);
+            if (!questions.Any(q => q.EventType == ClientEventTypes.MealMeatConsumed) || !questions.Any(q => q.EventType == ClientEventTypes.MealMeatFree))
+            {
+                return false;
+            }
+            TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out _);
+            return !flags.Contains(ClientEventTypes.MealMeatConsumed) && !flags.Contains(ClientEventTypes.MealMeatFree) &&
+                   !flags.Contains(ClientEventTypes.MealVegan);
+        }
 
         /// <summary>Flags and swaps a chosen meal is recorded with.</summary>
         public static IReadOnlyList<string> MealEvents(CheckInMealDay day, string mealType, ISet<string> checkedEvents)
@@ -189,12 +202,6 @@ namespace eu.foodmission.platform
             if (flags.Contains(ClientEventTypes.MealMeatFree) || flags.Contains(ClientEventTypes.MealVegan))
             {
                 flags.Remove(ClientEventTypes.MealMeatConsumed);
-            }
-            // The user was asked "had meat?" for this meal and left it unchecked: the meal was meat-free
-            if (!flags.Contains(ClientEventTypes.MealMeatConsumed) && !flags.Contains(ClientEventTypes.MealMeatFree) &&
-                !flags.Contains(ClientEventTypes.MealVegan) && questions.Any(q => q.EventType == ClientEventTypes.MealMeatConsumed))
-            {
-                flags.Add(ClientEventTypes.MealMeatFree);
             }
 
             return flags.Count > 0 || swaps.Count > 0;

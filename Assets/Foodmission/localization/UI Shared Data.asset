@@ -5271,6 +5271,10 @@ MonoBehaviour:
     m_Key: MISSION_CHECKIN_MISSIONS
     m_Metadata:
       m_Items: []
+  - m_Id: 79629781459525632
+    m_Key: MISSION_CHECKIN_MEAL_MEAT_HINT
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

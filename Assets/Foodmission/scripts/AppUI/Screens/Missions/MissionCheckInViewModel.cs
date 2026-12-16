@@ -69,6 +69,11 @@ namespace eu.foodmission.platform
         private bool _catchUpSkipped;
         // The strip can jump over week steps: they are still asked before the summary
         private readonly HashSet<int> _enteredSteps = new HashSet<int>();
+        // Day pages the user tried to leave with an answer missing, until it is given
+        private readonly HashSet<int> _highlightedSteps = new HashSet<int>();
+        // Meal rows of the day pages: folded ones, and what an unmarked one had
+        private readonly HashSet<(int Step, string MealType)> _collapsedMeals = new HashSet<(int, string)>();
+        private readonly Dictionary<(int Step, string MealType), HashSet<string>> _unmarkedMeals = new Dictionary<(int, string), HashSet<string>>();
 
         public event Action<CheckInOutcome> CheckInCompleted;
 
@@ -117,6 +122,9 @@ namespace eu.foodmission.platform
                 StepCount = GetStepCount();
                 CurrentStepIndex = Math.Max(0, first);
                 _enteredSteps.Clear();
+                _highlightedSteps.Clear();
+                _collapsedMeals.Clear();
+                _unmarkedMeals.Clear();
                 _enteredSteps.Add(CurrentStepIndex);
                 OnPropertyChanged(nameof(NutriPromptKey));
                 RefreshStepState();
@@ -179,11 +187,36 @@ namespace eu.foodmission.platform
             }
 
             Dictionary<string, HashSet<string>> meals = Answers.MealDays[ItemIndexOf(stepIndex)].Meals;
-            if (!meals.Remove(mealType))
+            if (meals.TryGetValue(mealType, out HashSet<string> told))
             {
-                meals[mealType] = new HashSet<string>();
+                _unmarkedMeals[(stepIndex, mealType)] = told;
+                meals.Remove(mealType);
             }
+            else
+            {
+                // Unmarked by mistake: it comes back with what it had
+                meals[mealType] = _unmarkedMeals.TryGetValue((stepIndex, mealType), out HashSet<string> before) ? before : new HashSet<string>();
+            }
+            _collapsedMeals.Remove((stepIndex, mealType));
             Changed();
+        }
+
+        /// <summary>Next was pressed with an answer missing on this day page: the screen takes the user to it.</summary>
+        public event Action<int> AnswerMissing;
+
+        /// <summary>The page's missing answers stand out: the user tried to go on, or left the page, without them.</summary>
+        public bool IsMissingHighlighted(int stepIndex) => _highlightedSteps.Contains(stepIndex);
+
+        public bool IsMealCollapsed(int stepIndex, string mealType) => _collapsedMeals.Contains((stepIndex, mealType));
+
+        /// <summary>Folds or unfolds what a chosen meal had; its answers don't change.</summary>
+        public void ToggleMealCollapsed(int stepIndex, string mealType)
+        {
+            if (KindOf(stepIndex) == CheckInStepKind.MealDay && Answers.MealDays[ItemIndexOf(stepIndex)].Meals.ContainsKey(mealType) &&
+                !_collapsedMeals.Remove((stepIndex, mealType)))
+            {
+                _collapsedMeals.Add((stepIndex, mealType));
+            }
         }
 
         public void ToggleMealEvent(int stepIndex, string mealType, string eventType)
@@ -639,7 +672,36 @@ namespace eu.foodmission.platform
                 // An empty summary stays valid so the user can always leave
                 return !IsSubmitting;
             }
-            return stepIndex >= 0 && stepIndex < Plan.StepCount && MissingRequired(stepIndex).Count == 0;
+            return stepIndex >= 0 && stepIndex < Plan.StepCount && MissingRequired(stepIndex).Count == 0 && MealsMissingMeat(stepIndex).Count == 0;
+        }
+
+        /// <summary>Next stays enabled on a day page with something missing: pressing it shows what.</summary>
+        protected override bool ValidateStep(int stepIndex, bool showError)
+        {
+            bool isValid = ValidateStep(stepIndex);
+            if (!showError)
+            {
+                return isValid || KindOf(stepIndex) == CheckInStepKind.MealDay;
+            }
+            if (!isValid && stepIndex == CurrentStepIndex && KindOf(stepIndex) == CheckInStepKind.MealDay)
+            {
+                HighlightMissing(stepIndex);
+                AnswerMissing?.Invoke(stepIndex);
+            }
+            return isValid;
+        }
+
+        private IReadOnlyList<string> MealsMissingMeat(int stepIndex) => KindOf(stepIndex) == CheckInStepKind.MealDay
+            ? CheckInDayRules.MealsMissingMeat(Plan.MealDays[ItemIndexOf(stepIndex)], Answers.MealDays[ItemIndexOf(stepIndex)])
+            : Array.Empty<string>();
+
+        private void HighlightMissing(int stepIndex)
+        {
+            _highlightedSteps.Add(stepIndex);
+            foreach (string mealType in MealsMissingMeat(stepIndex))
+            {
+                _collapsedMeals.Remove((stepIndex, mealType));
+            }
         }
 
         // Past days with nothing pending are passed over: they are opened from the day strip
@@ -734,7 +796,14 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            await GoToStepAsync(FirstInvalidDay(CurrentStepIndex, target) ?? target);
+            int step = FirstInvalidDay(CurrentStepIndex, target) ?? target;
+            if (step == CurrentStepIndex && step != target)
+            {
+                // Held on this page: say why
+                ValidateStep(step, true);
+                return;
+            }
+            await GoToStepAsync(step);
         }
 
         protected override string GetStepTitle(int stepIndex) => string.Empty;
@@ -747,10 +816,22 @@ namespace eu.foodmission.platform
                 _catchUpSkipped = false;
             }
             OnPropertyChanged(nameof(NutriPromptKey));
+            if (IsMissingHighlighted(stepIndex))
+            {
+                AnswerMissing?.Invoke(stepIndex);
+            }
             return Task.CompletedTask;
         }
 
-        protected override Task OnStepExitingAsync(int stepIndex) => Task.CompletedTask;
+        protected override Task OnStepExitingAsync(int stepIndex)
+        {
+            // Back and the strip can leave a day behind without an answer: it stands out when the user is brought back
+            if (KindOf(stepIndex) == CheckInStepKind.MealDay && !ValidateStep(stepIndex))
+            {
+                HighlightMissing(stepIndex);
+            }
+            return Task.CompletedTask;
+        }
 
         protected override async Task OnFlowCompletedAsync()
         {
@@ -897,6 +978,7 @@ namespace eu.foodmission.platform
         private void Changed()
         {
             _pendingItems = null;
+            _highlightedSteps.RemoveWhere(ValidateStep);
             InvalidateValidation();
             OnPropertyChanged(nameof(Answers));
         }

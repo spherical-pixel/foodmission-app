@@ -3566,7 +3566,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347453
-    m_Localized: "Razumem, hvala, ker si mi povedal/-a! \U0001F64C"
+    m_Localized: Razumem, hvala, ker si mi povedal/-a!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
@@ -5698,6 +5698,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123794
     m_Localized: 'Misije: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Povej mi, ali je ta obrok vseboval meso ali ribe.
     m_Metadata:
       m_Items: []
   references:

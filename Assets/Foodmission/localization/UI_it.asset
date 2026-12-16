@@ -3562,7 +3562,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347453
-    m_Localized: "Fatto, grazie per avermelo detto! \U0001F64C"
+    m_Localized: Fatto, grazie per avermelo detto!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
@@ -5683,6 +5683,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 71273129698123794
     m_Localized: 'Missioni: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Dimmi se in questo pasto c'era carne o pesce.
     m_Metadata:
       m_Items: []
   references:

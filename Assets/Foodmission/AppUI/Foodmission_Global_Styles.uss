@@ -2735,18 +2735,21 @@
     margin-bottom: 12px;
 }
 
-.fm-mission-report-meal-title {
-    -unity-font-style: bold;
-    margin: 12px 0 4px 0;
-    color: var(--appui-foregrounds-100);
-}
-
 /* Mint like .box-background: the body is translucent over the green background */
 .fm-mission-report-meal-hint {
     color: var(--appui-primary-1000);
     -unity-font-style: italic;
     white-space: normal;
     margin: 0 0 20px 0;
+}
+
+/* The answer that stops the user from going on, after pressing Next */
+.fm-mission-report-meal-hint.fm-checkin-missing {
+    color: #FFFFFF;
+    background-color: var(--fm-color-negative);
+    -unity-font-style: bold;
+    border-radius: 16px;
+    padding: 16px 20px;
 }
 
 /* Counter row: the texts wrap in their column and the stepper stays on the right */
@@ -2906,12 +2909,6 @@
     flex-shrink: 0;
 }
 
-.fm-mission-report-day-separator {
-    border-top-width: 1px;
-    border-top-color: var(--appui-foregrounds-25);
-    margin: 4px 0 8px 0;
-}
-
 /* Check-in day strip: weekday initial over a circle (day number, or a check when nothing is left to ask) */
 .fm-checkin-strip {
     flex-direction: row;
@@ -3022,6 +3019,47 @@
 
 .fm-mission-report-chip--selected {
     border-color: var(--appui-accent-100);
+}
+
+/* Meals of a day page: one full-width row each, what it had indented under it */
+.fm-mission-report-chip.fm-checkin-meal {
+    align-self: stretch;
+    justify-content: flex-start;
+    margin: 0 0 16px 0;
+}
+
+.fm-mission-report-chip.fm-checkin-meal .appui-button__title {
+    -unity-text-align: middle-left;
+}
+
+/* Room for the caret, which sits inside the row's border and above its bottom margin */
+.fm-mission-report-chip.fm-checkin-meal--foldable {
+    padding-right: 104px;
+}
+
+.appui-button.fm-checkin-meal__fold {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    bottom: 19px;
+    width: 100px;
+    height: auto;
+    min-height: 0;
+    border-width: 0;
+}
+
+.fm-checkin-meal__details {
+    /* The last option brings its own bottom margin */
+    margin: 0 0 8px 28px;
+    padding-left: 24px;
+    border-left-width: 3px;
+    border-left-color: var(--fm-checkin-border);
+}
+
+.fm-checkin-meal__done {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+    margin-bottom: 16px;
 }
 
 /* A single answer as wide as the boxes above it */
