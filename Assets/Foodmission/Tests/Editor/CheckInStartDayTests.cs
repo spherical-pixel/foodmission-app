@@ -116,8 +116,14 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void MissionHeader_NamesEachMissionOnce_AndIsLeftOutWithoutTitles()
         {
-            Assert.AreEqual(("MISSION_CHECKIN_MISSION", "A"), MissionCheckInScreen.MissionHeader(new[] { "A", "A" }));
-            Assert.AreEqual(("MISSION_CHECKIN_MISSIONS", "A, B"), MissionCheckInScreen.MissionHeader(new[] { "A", null, "B" }));
+            var one = MissionCheckInScreen.MissionHeader(new[] { "A", "A" });
+            Assert.AreEqual("MISSION_CHECKIN_MISSION", one.Key);
+            CollectionAssert.AreEqual(new[] { "A" }, one.Titles);
+
+            var several = MissionCheckInScreen.MissionHeader(new[] { "A", null, "B" });
+            Assert.AreEqual("MISSION_CHECKIN_MISSIONS", several.Key);
+            CollectionAssert.AreEqual(new[] { "A", "B" }, several.Titles, "one line per mission");
+
             Assert.IsNull(MissionCheckInScreen.MissionHeader(new string[] { null, "" }).Key);
         }
 

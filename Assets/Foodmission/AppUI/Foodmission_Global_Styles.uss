@@ -2821,6 +2821,35 @@
     margin: 24px 0 8px 0;
 }
 
+/* Several missions: "Missions:" and one bulleted line per title */
+.fm-mission-report-mission__row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 10px;
+}
+
+.fm-mission-report-mission__text,
+.fm-mission-report-mission__bullet {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+}
+
+.fm-mission-report-section > .fm-mission-report-mission .fm-mission-report-mission__text,
+.fm-mission-report-section > .fm-mission-report-mission .fm-mission-report-mission__bullet {
+    color: var(--appui-foregrounds-100);
+}
+
+.fm-mission-report-mission__bullet {
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+
+.fm-mission-report-mission__title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
 .fm-mission-report-day-question {
     -unity-font-style: bold;
     white-space: normal;

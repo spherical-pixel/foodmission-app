@@ -680,25 +680,46 @@ namespace eu.foodmission.platform
             return section;
         }
 
-        /// <summary>"Mission: …" above every section, so it's clear which mission is asking.</summary>
+        /// <summary>"Mission: …" above every section, so it's clear which mission is asking; several go one per line.</summary>
         private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles)
         {
-            (string key, string titles) = MissionHeader(missionTitles);
-            if (key != null)
+            (string key, IReadOnlyList<string> titles) = MissionHeader(missionTitles);
+            if (key == null)
             {
-                body.Add(Line(LF(key, titles), "fm-mission-report-mission"));
+                return;
             }
+            if (titles.Count == 1)
+            {
+                body.Add(Line(LF(key, titles[0]), "fm-mission-report-mission"));
+                return;
+            }
+
+            var header = new VisualElement();
+            header.AddToClassList("fm-mission-report-mission");
+            header.Add(Line(L(key), "fm-mission-report-mission__text"));
+            foreach (string title in titles)
+            {
+                // The bullet is its own element, so a title on two lines stays aligned
+                var row = new VisualElement();
+                row.AddToClassList("fm-mission-report-mission__row");
+                row.Add(Line("•", "fm-mission-report-mission__bullet"));
+                Text name = Line(title, "fm-mission-report-mission__text");
+                name.AddToClassList("fm-mission-report-mission__title");
+                row.Add(name);
+                header.Add(row);
+            }
+            body.Add(header);
         }
 
-        /// <summary>UI.csv key and joined titles of a section header; a null key when no mission has a title.</summary>
-        public static (string Key, string Titles) MissionHeader(IEnumerable<string> missionTitles)
+        /// <summary>UI.csv key and titles of a section header; a null key when no mission has a title.</summary>
+        public static (string Key, IReadOnlyList<string> Titles) MissionHeader(IEnumerable<string> missionTitles)
         {
             List<string> titles = missionTitles.Where(t => !string.IsNullOrEmpty(t)).Distinct().ToList();
             if (titles.Count == 0)
             {
                 return (null, null);
             }
-            return (titles.Count == 1 ? "MISSION_CHECKIN_MISSION" : "MISSION_CHECKIN_MISSIONS", string.Join(", ", titles));
+            return (titles.Count == 1 ? "MISSION_CHECKIN_MISSION" : "MISSION_CHECKIN_MISSIONS", titles);
         }
 
         /// <summary>One question of the day, with the missions it answers for and, on a counted "Yes", its counter.</summary>
