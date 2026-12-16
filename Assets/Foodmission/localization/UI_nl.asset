@@ -1028,7 +1028,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Boodschappenlijst"
+    m_Localized: Boodschappenlijst
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -3063,7 +3063,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232909
-    m_Localized: "\u2696\uFE0F MILIEU-MINIDUEL"
+    m_Localized: MILIEU-MINIDUEL
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232910
