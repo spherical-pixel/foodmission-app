@@ -278,14 +278,13 @@ namespace eu.foodmission.platform
                 label.AddToClassList("fm-quest-timeline-label");
                 row.Add(label);
 
+                IconButton startButton = null;
                 if (act.CanStart)
                 {
                     var capturedStart = act;
-                    var startButton = new IconButton { icon = "play", quiet = true, size = Size.L };
+                    startButton = new IconButton { icon = "play", quiet = true, size = Size.L };
                     startButton.AddToClassList("fm-quest-timeline-start");
                     startButton.tooltip = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_START_A11Y", new object[] { act.Title });
-                    // The row opens the mission; this button only starts it
-                    startButton.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
                     startButton.clicked += () =>
                     {
                         _audioService?.PlaySfx(SfxType.PositiveButton);
@@ -316,8 +315,14 @@ namespace eu.foodmission.platform
                     row.AddToClassList("fm-quest-timeline-row--clickable");
 
                     var capturedAct = act;
-                    row.RegisterCallback<ClickEvent>(_ =>
+                    row.RegisterCallback<ClickEvent>(evt =>
                     {
+                        // The start button only starts the mission. Stopping its ClickEvent isn't enough: UI Toolkit sends
+                        // the row a second one of its own, and the detail opened behind the confirmation
+                        if (startButton != null && startButton.worldBound.Contains(evt.position))
+                        {
+                            return;
+                        }
                         _audioService?.PlaySfx(SfxType.PositiveButton);
                         _viewModel?.OpenActivity(capturedAct);
                     });
