@@ -61,8 +61,8 @@ namespace eu.foodmission.platform
             }
             return days;
         }
-        private static string ShownKey(string userId) => "mission_last_day_shown_" + userId;
-        private static string SecuredKey(string userId) => "mission_secured_shown_" + userId;
+        public static string ShownKey(string userId) => "mission_last_day_shown_" + userId;
+        public static string SecuredKey(string userId) => "mission_secured_shown_" + userId;
 
         private static string AttemptOf(MissionDeadlines.ActiveMission mission) =>
             mission.Code + "|" + (mission.StartLocal?.ToUniversalTime().ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) ?? "-");

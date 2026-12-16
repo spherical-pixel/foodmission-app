@@ -940,7 +940,7 @@ namespace eu.foodmission.platform
                    (!string.IsNullOrEmpty(questCode) && celebratedQuests.Contains(questCode));
         }
 
-        private static string CelebratedQuestsKey(string userId) => $"celebrated_quest_ids_{userId}";
+        public static string CelebratedQuestsKey(string userId) => $"celebrated_quest_ids_{userId}";
 
         private const string LevelUpEventType = "DIMENSION_LEVEL_UP";
         private static readonly string[] CelebrationEventTypes = { "MISSION_COMPLETED", "QUEST_COMPLETED", LevelUpEventType };
