@@ -318,10 +318,10 @@ namespace eu.foodmission.platform
                     RenderMealDay(stepIndex, _viewModel.Plan.MealDays[index], _viewModel.Answers.MealDays[index], body);
                     break;
                 case CheckInStepKind.DayEvent:
-                    RenderDayEvent(stepIndex, _viewModel.Plan.DayEvents[index], _viewModel.Answers.DayEvents[index], body);
+                    RenderDayEvent(stepIndex, _viewModel.Plan.DayEvents[index], _viewModel.Answers.DayEvents[index], Section(body));
                     break;
                 case CheckInStepKind.MissionStep:
-                    RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], body);
+                    RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], Section(body));
                     break;
                 case CheckInStepKind.CatchUp:
                     RenderCatchUp(stepIndex, body);
@@ -677,7 +677,7 @@ namespace eu.foodmission.platform
             return line;
         }
 
-        /// <summary>Thin-bordered box around what one mission (or the same ones) asks on a day page.</summary>
+        /// <summary>Thin-bordered box around what one mission (or the same ones) asks.</summary>
         private static VisualElement Section(VisualElement body)
         {
             var section = new VisualElement();
@@ -910,7 +910,12 @@ namespace eu.foodmission.platform
             switch (step.Type)
             {
                 case MissionStepType.Count:
-                    body.Add(Stepper(answer.Count, step.MaxAnswer, v => _viewModel.SetCount(stepIndex, v)));
+                    // Nutri asks the question: the counter needs no label
+                    var counter = new VisualElement();
+                    counter.AddToClassList("fm-mission-report-stepper-row");
+                    counter.AddToClassList("fm-mission-report-stepper-row--single");
+                    counter.Add(Stepper(answer.Count, step.MaxAnswer, v => _viewModel.SetCount(stepIndex, v)));
+                    body.Add(counter);
                     break;
                 case MissionStepType.YesNo:
                     var row = new VisualElement();
@@ -952,7 +957,7 @@ namespace eu.foodmission.platform
                 variant = ButtonVariant.Default,
                 size = Size.S
             };
-            button.AddToClassList("fm-mission-report-find-product");
+            button.AddToClassList("fm-mission-report-wide-button");
             button.clicked += () => Leave(() => _viewModel?.OpenProductSearch());
             return button;
         }
@@ -1004,7 +1009,7 @@ namespace eu.foodmission.platform
                 variant = ButtonVariant.Default,
                 size = Size.S
             };
-            add.AddToClassList("fm-mission-checklist-add");
+            add.AddToClassList("fm-mission-report-wide-button");
             add.SetEnabled(answer.Products.Count < step.MaxCount);
             add.clicked += () =>
             {

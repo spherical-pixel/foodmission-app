@@ -2803,6 +2803,11 @@
     margin-bottom: 40px;
 }
 
+.fm-mission-report-stepper-row--single {
+    justify-content: center;
+    margin-top: 12px;
+}
+
 .fm-mission-report-stepper-row__texts {
     flex-grow: 1;
     flex-shrink: 1;
@@ -2839,7 +2844,7 @@
 }
 
 /* Check-in day card: day questions above the meals */
-/* One box per mission on a day page. The rows inside bring their own bottom margin */
+/* One box per mission. The rows inside bring their own bottom margin */
 .fm-mission-report-section {
     border-width: 2px;
     border-color: var(--fm-checkin-border);
@@ -3203,16 +3208,22 @@
     -unity-font-style: italic;
 }
 
-.fm-mission-checklist-add {
-    align-self: flex-start;
-    margin-top: 4px;
-}
-
-.fm-mission-report-find-product {
-    align-self: center;
-    margin-top: 40px;
+/* "Add product", "Find a product": as wide as the box, with the border of the answer buttons */
+.fm-mission-report-wide-button {
+    align-self: stretch;
+    justify-content: center;
+    margin: 4px 0 20px 0;
     border-width: 3px;
     border-color: var(--fm-checkin-border);
+}
+
+/* Icon and text centred together, instead of the text stretching next to an icon on the left */
+.fm-mission-report-wide-button .appui-button__titlecontainer {
+    flex-grow: 0;
+}
+
+.fm-mission-report-wide-button .appui-button__title {
+    width: auto;
 }
 
 .fm-mission-report-chip--locked {
