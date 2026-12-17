@@ -3635,12 +3635,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Powiedz {global.PET_NAME}"
+    m_Localized: Powiedz {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Zapisz w moim dzienniku posi\u0142k\xF3w"
+    m_Localized: "Zapisz w moim dzienniku posi\u0142k\xF3w"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4012,7 +4012,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Zamelduj si\u0119 u {global.PET_NAME}"
+    m_Localized: "Zamelduj si\u0119 u {global.PET_NAME}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411

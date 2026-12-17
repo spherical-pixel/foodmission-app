@@ -3585,12 +3585,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC {global.PET_NAME} erz\xE4hlen"
+    m_Localized: "{global.PET_NAME} erz\xE4hlen"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690407
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F In mein Ern\xE4hrungstagebuch eintragen"
+    m_Localized: "In mein Ern\xE4hrungstagebuch eintragen"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3960,7 +3960,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Bei {global.PET_NAME} melden"
+    m_Localized: Bei {global.PET_NAME} melden
     m_Metadata:
       m_Items:
       - rid: 4008881209995690407

@@ -4455,15 +4455,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC \u0395\u03BD\u03B7\u03BC\u03AD\u03C1\u03C9\u03C3\u03B7
-      \u03C4\u03BF\u03C5 {global.PET_NAME}"
+    m_Localized: "\u0395\u03BD\u03B7\u03BC\u03AD\u03C1\u03C9\u03C3\u03B7 \u03C4\u03BF\u03C5
+      {global.PET_NAME}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690408
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F \u039A\u03B1\u03C4\u03B1\u03B3\u03C1\u03B1\u03C6\u03AE
-      \u03C3\u03C4\u03BF \u03B7\u03BC\u03B5\u03C1\u03BF\u03BB\u03CC\u03B3\u03B9\u03BF
-      \u03B3\u03B5\u03C5\u03BC\u03AC\u03C4\u03C9\u03BD"
+    m_Localized: "\u039A\u03B1\u03C4\u03B1\u03B3\u03C1\u03B1\u03C6\u03AE \u03C3\u03C4\u03BF
+      \u03B7\u03BC\u03B5\u03C1\u03BF\u03BB\u03CC\u03B3\u03B9\u03BF \u03B3\u03B5\u03C5\u03BC\u03AC\u03C4\u03C9\u03BD"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4916,8 +4915,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC \u039A\u03BF\u03C5\u03B2\u03AD\u03BD\u03C4\u03B1 \u03BC\u03B5
-      \u03C4\u03BF\u03BD {global.PET_NAME}"
+    m_Localized: "\u039A\u03BF\u03C5\u03B2\u03AD\u03BD\u03C4\u03B1 \u03BC\u03B5 \u03C4\u03BF\u03BD
+      {global.PET_NAME}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690408

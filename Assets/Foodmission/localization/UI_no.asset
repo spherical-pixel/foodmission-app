@@ -3586,12 +3586,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Fortell {global.PET_NAME}"
+    m_Localized: Fortell {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690410
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Legg inn i m\xE5ltidsloggen"
+    m_Localized: "Legg inn i m\xE5ltidsloggen"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3959,7 +3959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Ta en prat med {global.PET_NAME}"
+    m_Localized: Ta en prat med {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690410

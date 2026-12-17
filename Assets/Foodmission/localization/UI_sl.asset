@@ -3598,12 +3598,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Povej prijatelju {global.PET_NAME}"
+    m_Localized: Povej prijatelju {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690412
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Zabele\u017Ei v moj dnevnik obrokov"
+    m_Localized: "Zabele\u017Ei v moj dnevnik obrokov"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3973,7 +3973,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Preveri pri {global.PET_NAME}"
+    m_Localized: Preveri pri {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690412

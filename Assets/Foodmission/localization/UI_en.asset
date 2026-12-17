@@ -3588,12 +3588,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Tell {global.PET_NAME}"
+    m_Localized: Tell {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Log it in my meal diary"
+    m_Localized: Log it in my meal diary
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3961,7 +3961,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Check in with {global.PET_NAME}"
+    m_Localized: Check in with {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406

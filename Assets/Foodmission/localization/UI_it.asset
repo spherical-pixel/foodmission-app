@@ -3594,12 +3594,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Raccontalo a {global.PET_NAME}"
+    m_Localized: Raccontalo a {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690409
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Registralo nel mio diario dei pasti"
+    m_Localized: Registralo nel mio diario dei pasti
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3968,7 +3968,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Check-in con {global.PET_NAME}"
+    m_Localized: Check-in con {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690409
