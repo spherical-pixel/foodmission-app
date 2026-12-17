@@ -2980,10 +2980,12 @@
     margin-top: 8px;
 }
 
+/* One word or a number: its box fits it exactly, so rounding could break "No" in two lines */
 .fm-checkin-summary__value {
     -unity-font-style: bold;
     color: var(--appui-foregrounds-100);
     flex-shrink: 0;
+    white-space: nowrap;
 }
 
 /* Check-in day strip: weekday initial over a circle (day number, or a check when nothing is left to ask) */
