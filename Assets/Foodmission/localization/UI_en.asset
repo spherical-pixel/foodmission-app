@@ -5659,6 +5659,16 @@ MonoBehaviour:
     m_Localized: 'So far: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: You already have meals logged on this day. Your answer applies to
+      all of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: You already have meals logged on this day. With this answer, the
+      mission can't be completed this time.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -339,6 +339,7 @@ namespace eu.foodmission.platform
                 IReadOnlyList<string> mealsToLog = Array.Empty<string>();
                 bool open;
                 bool isLost = false;
+                IReadOnlyList<CheckInLoggedMeal> unflaggedMeals = null;
                 if (spec.MealTypes.Count > 0)
                 {
                     mealsToLog = MealsToLog(step, day, inputs, logged, mission.StartLocal, out isLost);
@@ -359,8 +360,14 @@ namespace eu.foodmission.platform
                 }
                 else if (spec.AllMeals)
                 {
-                    // Still needed for new meals
-                    open = !dayHasLog || openMeals.Length > 0;
+                    // Still needed for new meals, and for the ones logged without the flag: each of them blocks the mission
+                    string flag = step.Options[spec.CountingOptions[0]].EventType;
+                    List<CheckInLoggedMeal> meals = inputs.LoggedMeals
+                        .Where(m => m.Id != null && m.AtLocal.Date == day && CountsFrom(mission.StartLocal, m)).ToList();
+                    unflaggedMeals = meals.Where(m => !HasFlag(inputs, m, flag)).ToList();
+                    open = !dayHasLog || openMeals.Length > 0 || unflaggedMeals.Count > 0;
+                    // A "Yes" flags them all: one without it next to flagged ones was logged after the answer
+                    isDecided &= unflaggedMeals.Count == 0 || unflaggedMeals.Count == meals.Count;
                 }
                 else
                 {
@@ -376,7 +383,7 @@ namespace eu.foodmission.platform
                 if (open)
                 {
                     asked.Add(new CheckInDayQuestion(mission.Code, mission.Title, step, mission.StartLocal, remaining, derivedFromMeals,
-                        loggedUnits, dayHasLog, isDecided, mealsToLog, isLost));
+                        loggedUnits, dayHasLog, isDecided, mealsToLog, isLost, unflaggedMeals));
                 }
             }
             return asked;
@@ -391,6 +398,10 @@ namespace eu.foodmission.platform
 
         /// <summary>The rules ignore what was logged before the mission started.</summary>
         private static bool CountsFrom(DateTime? startLocal, CheckInLoggedMeal meal) => !startLocal.HasValue || meal.AtLocal >= startLocal.Value;
+
+        /// <summary>The flag counts for this meal: told when logging it or afterwards with an event.</summary>
+        private static bool HasFlag(CheckInInputs inputs, CheckInLoggedMeal meal, string flag) => meal.Flags.Contains(flag) ||
+            (inputs.MealsFlaggedByEvent.TryGetValue(flag, out HashSet<string> ids) && ids.Contains(meal.Id));
 
         /// <summary>Start day whose meal logs are all from before the start: for this mission the day has no log.</summary>
         private static bool IsOnlyLoggedBefore(CheckInInputs inputs, DateTime day, DateTime? startLocal)

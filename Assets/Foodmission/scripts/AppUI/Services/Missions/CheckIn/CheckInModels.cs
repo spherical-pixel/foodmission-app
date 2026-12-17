@@ -47,6 +47,8 @@ namespace eu.foodmission.platform
         public readonly List<CheckInProductReport> ProductReports = new List<CheckInProductReport>();
         /// <summary>Meal logs of the window, with the flags that count for the rules.</summary>
         public readonly List<CheckInLoggedMeal> LoggedMeals = new List<CheckInLoggedMeal>();
+        /// <summary>Flag → ids of the meal logs it was told for afterwards with an event: a logged meal keeps its flags.</summary>
+        public readonly Dictionary<string, HashSet<string>> MealsFlaggedByEvent = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         public DateTime NowLocal;
 
         /// <summary>How many of that day's meal logs carry the flag, from <paramref name="sinceLocal"/> on (the rules ignore earlier ones).</summary>
@@ -57,14 +59,17 @@ namespace eu.foodmission.platform
     /// <summary>A meal log of the window.</summary>
     public sealed class CheckInLoggedMeal
     {
+        /// <summary>Meal log id, null for a draft: it counts toward nothing.</summary>
+        public string Id { get; }
         public DateTime AtLocal { get; }
         public string TypeOfMeal { get; }
         /// <summary>Flags that count for the rules: none for a draft.</summary>
         public IReadOnlyList<string> Flags { get; }
         public IReadOnlyList<string> Swaps { get; }
 
-        public CheckInLoggedMeal(DateTime atLocal, string typeOfMeal, IReadOnlyList<string> flags = null, IReadOnlyList<string> swaps = null)
+        public CheckInLoggedMeal(DateTime atLocal, string typeOfMeal, IReadOnlyList<string> flags = null, IReadOnlyList<string> swaps = null, string id = null)
         {
+            Id = id;
             Swaps = swaps ?? Array.Empty<string>();
             AtLocal = atLocal;
             TypeOfMeal = typeOfMeal;
@@ -138,6 +143,8 @@ namespace eu.foodmission.platform
         public bool IsDecided { get; }
         /// <summary>The day's logs already lost it for the mission: shown with the reason, never asked.</summary>
         public bool IsLost { get; }
+        /// <summary>All-meals questions: meals of that day logged without the flag. "Yes" is told for them, otherwise they block the mission.</summary>
+        public IReadOnlyList<CheckInLoggedMeal> UnflaggedMeals { get; }
         /// <summary>Its counted option asks "in how many meals?".</summary>
         public bool IsCounted => Step.DayQuestion?.CountedOption != null;
         /// <summary>Flag counted by the counted option, null when the question has none.</summary>
@@ -145,8 +152,9 @@ namespace eu.foodmission.platform
 
         public CheckInDayQuestion(string missionCode, string missionTitle, MissionReportStep step, DateTime? startLocal, int? remaining,
             bool derivedFromMeals = false, int loggedUnits = 0, bool dayHasLog = false, bool isDecided = false,
-            IReadOnlyList<string> mealTypes = null, bool isLost = false)
+            IReadOnlyList<string> mealTypes = null, bool isLost = false, IReadOnlyList<CheckInLoggedMeal> unflaggedMeals = null)
         {
+            UnflaggedMeals = unflaggedMeals ?? Array.Empty<CheckInLoggedMeal>();
             IsLost = isLost;
             MealTypes = mealTypes ?? Array.Empty<string>();
             LoggedUnits = loggedUnits;

@@ -5701,6 +5701,16 @@ MonoBehaviour:
     m_Localized: 'Bisher: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Du hast an diesem Tag schon Mahlzeiten eingetragen. Deine Antwort
+      gilt f\xFCr alle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: Du hast an diesem Tag schon Mahlzeiten eingetragen. Mit dieser Antwort
+      kann die Mission diesmal nicht abgeschlossen werden.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

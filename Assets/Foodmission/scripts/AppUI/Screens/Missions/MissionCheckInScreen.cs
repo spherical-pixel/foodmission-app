@@ -793,13 +793,14 @@ namespace eu.foodmission.platform
             CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
             AddMissionHeader(body, questions.Select(q => (q.MissionCode, q.MissionTitle)));
             body.Add(Line(L(question.Step.PromptKey), "fm-mission-report-day-question"));
-            string hintKey = question.IsLost ? MealStepHints.ForLostDay(question.Step.PromptKey) : MealStepHints.ForDayQuestion(question.Step.PromptKey);
+            int? shown = CheckInDayRules.ShownOption(questions, answer);
+            string hintKey = question.IsLost ? MealStepHints.ForLostDay(question.Step.PromptKey)
+                : MealStepHints.ForUnflaggedMeals(question, shown) ?? MealStepHints.ForDayQuestion(question.Step.PromptKey);
             if (hintKey != null)
             {
                 body.Add(Line(L(hintKey), "fm-mission-report-meal-hint"));
             }
 
-            int? shown = CheckInDayRules.ShownOption(questions, answer);
             // Meat already logged that day: "Yes" can't be taken back, only raised. A lost day can't be answered
             bool locked = question.LoggedUnits > 0 || question.IsLost;
             var row = new VisualElement();

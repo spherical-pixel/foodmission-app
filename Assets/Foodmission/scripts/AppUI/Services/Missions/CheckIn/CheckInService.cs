@@ -92,6 +92,7 @@ namespace eu.foodmission.platform
                         return (null, logsError);
                     }
                     RecordMealLogs(inputs, logs?.data);
+                    await LoadMealsFlaggedByEventAsync(inputs);
                 }
 
                 List<MissionReportStep> daySteps = inputs.Missions
@@ -198,7 +199,47 @@ namespace eu.foodmission.platform
                 }
                 types.Add(log.typeOfMeal);
                 bool isDraft = string.Equals(log.status, "DRAFT", StringComparison.OrdinalIgnoreCase);
-                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags, isDraft ? null : log.swaps));
+                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags, isDraft ? null : log.swaps, isDraft ? null : log.id));
+            }
+        }
+
+        /// <summary>
+        /// All-meals missions: meals whose flag was told after logging them. Failures are ignored: the day is asked again
+        /// and the same events are sent, which the backend counts once.
+        /// </summary>
+        private async Task LoadMealsFlaggedByEventAsync(CheckInInputs inputs)
+        {
+            string[] flags = inputs.Missions
+                .SelectMany(m => m.Interaction.Steps)
+                .Where(s => s.DayQuestion != null && s.DayQuestion.AllMeals)
+                .SelectMany(s => s.DayQuestion.CountingOptions.Select(i => s.Options[i].EventType))
+                .Where(f => inputs.LoggedMeals.Any(m => m.Id != null && !m.Flags.Contains(f)))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (flags.Length == 0)
+            {
+                return;
+            }
+
+            var (events, error) = await LoadRecentEventsAsync(_gamificationService, flags, EventsLimit);
+            if (error != null)
+            {
+                Debug.LogWarning($"[CheckInService] Meal flag events not loaded: {error.message}");
+                return;
+            }
+            foreach (UserEvent userEvent in events ?? Array.Empty<UserEvent>())
+            {
+                string mealLogId = userEvent?.metadata != null ? ReadString(userEvent.metadata, "mealLogId") : null;
+                if (string.IsNullOrEmpty(mealLogId) || string.IsNullOrEmpty(userEvent.eventType))
+                {
+                    continue;
+                }
+                if (!inputs.MealsFlaggedByEvent.TryGetValue(userEvent.eventType, out HashSet<string> ids))
+                {
+                    ids = new HashSet<string>(StringComparer.Ordinal);
+                    inputs.MealsFlaggedByEvent[userEvent.eventType] = ids;
+                }
+                ids.Add(mealLogId);
             }
         }
 

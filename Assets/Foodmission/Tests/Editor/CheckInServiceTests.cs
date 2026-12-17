@@ -130,6 +130,68 @@ namespace eu.foodmission.platform.Tests
             Assert.AreSame(apiError, error);
         }
 
+        private void LogLunchYesterday(params string[] flags) =>
+            _mealLogs.Setup(m => m.GetLogsAsync(1, CheckInService.MealLogsLimit, null, It.IsAny<string>(), It.IsAny<string>()))
+                .ReturnsAsync((new PaginatedMealLogResponse { data = new[]
+                {
+                    new MealLog { id = "log1", typeOfMeal = "LUNCH", flags = flags, timestamp = Now.Date.AddDays(-1).AddHours(13).ToUniversalTime().ToString("o") }
+                } }, (ApiErrorResponse)null));
+
+        [Test]
+        public async Task LoadPlan_AllMealsMission_AsksForTheMealLoggedWithoutTheFlag()
+        {
+            SetQuest("M.A6.3");
+            StartMissionToo("M.A6.3", Now.Date.AddDays(-2));
+            LogLunchYesterday();
+            _recentEvents = Array.Empty<UserEvent>();
+
+            var (plan, _) = await _service.LoadPlanAsync();
+
+            CheckInDayQuestion question = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1)).DayQuestions.Single();
+            CollectionAssert.AreEqual(new[] { "log1" }, question.UnflaggedMeals.Select(m => m.Id));
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.NutritionAddedSugarAvoided }, _requestedTypes);
+        }
+
+        [Test]
+        public async Task LoadPlan_AllMealsMission_MealFlaggedByAnEvent_IsNotAskedAgain()
+        {
+            SetQuest("M.A6.3");
+            StartMissionToo("M.A6.3", Now.Date.AddDays(-2));
+            LogLunchYesterday();
+            _recentEvents = new[] { new UserEvent { eventType = ClientEventTypes.NutritionAddedSugarAvoided, metadata = JObject.Parse("{\"mealLogId\":\"log1\"}") } };
+
+            var (plan, _) = await _service.LoadPlanAsync();
+
+            Assert.IsFalse(plan.MealDays.Any(d => d.Day == Now.Date.AddDays(-1)));
+        }
+
+        [Test]
+        public async Task LoadPlan_AllMealsMission_EventsError_StillAsks()
+        {
+            SetQuest("M.A6.3");
+            StartMissionToo("M.A6.3", Now.Date.AddDays(-2));
+            LogLunchYesterday();
+            _gamification.Setup(g => g.GetRecentEventsAsync(It.IsAny<IReadOnlyCollection<string>>(), CheckInService.EventsLimit))
+                .ReturnsAsync(((UserEvent[])null, new ApiErrorResponse { message = "x" }));
+
+            var (plan, error) = await _service.LoadPlanAsync();
+
+            Assert.IsNull(error);
+            Assert.AreEqual(1, plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1)).DayQuestions.Single().UnflaggedMeals.Count);
+        }
+
+        [Test]
+        public async Task LoadPlan_AllMealsMission_EveryMealFlagged_LoadsNoEvents()
+        {
+            SetQuest("M.A6.3");
+            StartMissionToo("M.A6.3", Now.Date.AddDays(-2));
+            LogLunchYesterday(ClientEventTypes.NutritionAddedSugarAvoided);
+
+            await _service.LoadPlanAsync();
+
+            Assert.IsNull(_requestedTypes);
+        }
+
         [Test]
         public void ReadDayBucket_AcceptsStringOrDateToken()
         {

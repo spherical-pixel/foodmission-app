@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace eu.foodmission.platform
 {
@@ -33,6 +34,17 @@ namespace eu.foodmission.platform
         /// <summary>UI.csv key of why a lost day doesn't count, null when the question can't be lost.</summary>
         public static string ForLostDay(string promptKey) =>
             promptKey == "MISSION_QDAY_FIBRE_MAIN_MEALS" ? "MISSION_HINT_FIBRE_DAY_LOST" : null;
+
+        /// <summary>UI.csv key of the hint on a day with meals logged without the flag, null when there are none.</summary>
+        public static string ForUnflaggedMeals(CheckInDayQuestion question, int? shownOption)
+        {
+            if (question.UnflaggedMeals.Count == 0)
+            {
+                return null;
+            }
+            bool isNo = shownOption.HasValue && !question.Step.DayQuestion.CountingOptions.Contains(shownOption.Value);
+            return isNo ? "MISSION_HINT_DAY_MEALS_LOGGED_NO" : "MISSION_HINT_DAY_MEALS_LOGGED";
+        }
 
         /// <summary>UI.csv key of the hint under a counter, null when its label says it all.</summary>
         public static string ForFlag(string eventType) => eventType switch

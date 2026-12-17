@@ -5707,6 +5707,16 @@ MonoBehaviour:
     m_Localized: 'Do zdaj: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Za ta dan \u017Ee ima\u0161 zabele\u017Eene obroke. Tvoj odgovor
+      velja za vse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Za ta dan \u017Ee ima\u0161 zabele\u017Eene obroke. S tem odgovorom
+      misije tokrat ni mogo\u010De dokon\u010Dati."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

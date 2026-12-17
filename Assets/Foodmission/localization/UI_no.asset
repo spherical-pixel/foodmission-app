@@ -5690,6 +5690,16 @@ MonoBehaviour:
     m_Localized: "S\xE5 langt: {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Du har allerede registrert m\xE5ltider denne dagen. Svaret ditt
+      gjelder for alle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Du har allerede registrert m\xE5ltider denne dagen. Med dette svaret
+      kan ikke oppdraget fullf\xF8res denne gangen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

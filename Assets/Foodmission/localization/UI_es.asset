@@ -5694,6 +5694,16 @@ MonoBehaviour:
     m_Localized: 'Hasta ahora: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Ya tienes comidas registradas este d\xEDa. Tu respuesta vale para
+      todas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Ya tienes comidas registradas este d\xEDa. Con esta respuesta,
+      la misi\xF3n no se podr\xE1 completar esta vez."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

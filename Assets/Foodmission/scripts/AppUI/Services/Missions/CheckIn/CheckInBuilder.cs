@@ -69,6 +69,15 @@ namespace eu.foodmission.platform
                     }));
                 }
 
+                foreach (CheckInDayQuestion question in dayQuestions)
+                {
+                    string flag = CheckInDayRules.EventOf(question, dayAnswer);
+                    if (flag != null)
+                    {
+                        items.AddRange(question.UnflaggedMeals.Select(m => FlagEvent(flag, m)));
+                    }
+                }
+
                 AddDayLogs(items, plan, answers, i, dayQuestions, allMealsFlags, nowLocal);
             }
 
@@ -90,6 +99,17 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
+        /// Flag of a meal already logged: the backend keeps a confirmed log's flags, but its rules count the events by mealLogId.
+        /// </summary>
+        private static PendingReportItem FlagEvent(string flag, CheckInLoggedMeal meal) => new PendingReportItem(new CreateClientEventRequest
+        {
+            eventType = flag,
+            metadata = new Dictionary<string, object> { ["mealLogId"] = meal.Id, ["mealType"] = meal.TypeOfMeal },
+            idempotencyKey = $"meal-flag:{flag}:{meal.Id}",
+            createdAt = meal.AtLocal.ToUniversalTime().ToString("o")
+        });
+
+        /// <summary>
         /// Day answers, counters and swaps of one day in OTHER meal logs: no food, only flags and swaps, never claiming which
         /// meal it was. A log carries a flag or swap once (backend @ArrayUnique), so N meals are N logs; what is told together
         /// shares them (log i carries everything counted at least i times).
@@ -103,7 +123,8 @@ namespace eu.foodmission.platform
             var swapUnits = new List<(string Type, int Units)>();
             var starts = new List<DateTime?>();
 
-            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0))
+            // With meals to flag the day is logged already
+            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0 && q.UnflaggedMeals.Count == 0))
             {
                 string flag = CheckInDayRules.EventOf(question, answer);
                 if (flag != null)

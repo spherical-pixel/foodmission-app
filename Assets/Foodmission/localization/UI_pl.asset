@@ -5800,6 +5800,16 @@ MonoBehaviour:
     m_Localized: 'Do tej pory: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Masz ju\u017C zapisane posi\u0142ki z tego dnia. Twoja odpowied\u017A
+      dotyczy wszystkich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Masz ju\u017C zapisane posi\u0142ki z tego dnia. Przy tej odpowiedzi
+      misji nie da si\u0119 tym razem uko\u0144czy\u0107."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

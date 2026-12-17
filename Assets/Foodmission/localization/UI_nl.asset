@@ -5721,6 +5721,16 @@ MonoBehaviour:
     m_Localized: 'Tot nu toe: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: Je hebt op deze dag al maaltijden geregistreerd. Je antwoord geldt
+      voor allemaal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: Je hebt op deze dag al maaltijden geregistreerd. Met dit antwoord
+      kan de missie deze keer niet worden voltooid.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

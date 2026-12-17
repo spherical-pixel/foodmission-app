@@ -5693,6 +5693,16 @@ MonoBehaviour:
     m_Localized: 'Finora: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Hai gi\xE0 registrato dei pasti in questo giorno. La tua risposta
+      vale per tutti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Hai gi\xE0 registrato dei pasti in questo giorno. Con questa risposta,
+      la missione non pu\xF2 essere completata questa volta."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
