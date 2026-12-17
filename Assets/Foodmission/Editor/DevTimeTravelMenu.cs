@@ -23,8 +23,20 @@ namespace eu.foodmission.platform.Editor
         [MenuItem("Foodmission/Dev/Advance 1 day")]
         private static void Advance1() => Advance(1);
 
+        [MenuItem("Foodmission/Dev/Advance 2 days")]
+        private static void Advance2() => Advance(2);
+
         [MenuItem("Foodmission/Dev/Advance 3 days")]
         private static void Advance3() => Advance(3);
+
+        [MenuItem("Foodmission/Dev/Advance 4 days")]
+        private static void Advance4() => Advance(4);
+
+        [MenuItem("Foodmission/Dev/Advance 5 days")]
+        private static void Advance5() => Advance(5);
+
+        [MenuItem("Foodmission/Dev/Advance 6 days")]
+        private static void Advance6() => Advance(6);
 
         [MenuItem("Foodmission/Dev/Advance 7 days")]
         private static void Advance7() => Advance(7);
