@@ -5689,6 +5689,10 @@ MonoBehaviour:
     m_Localized: Dimmi se in questo pasto c'era carne o pesce.
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Finora: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

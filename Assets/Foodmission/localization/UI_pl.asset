@@ -5796,6 +5796,10 @@ MonoBehaviour:
     m_Localized: "Powiedz mi, czy w tym posi\u0142ku by\u0142o mi\u0119so lub ryba."
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Do tej pory: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

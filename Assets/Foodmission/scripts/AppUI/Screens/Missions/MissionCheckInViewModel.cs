@@ -36,6 +36,9 @@ namespace eu.foodmission.platform
         private bool _isSubmitting;
 
         [ObservableProperty]
+        private bool _isLoadingInfo;
+
+        [ObservableProperty]
         private bool _isUpToDate;
 
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
@@ -76,6 +79,9 @@ namespace eu.foodmission.platform
         private readonly Dictionary<(int Step, string MealType), HashSet<string>> _unmarkedMeals = new Dictionary<(int, string), HashSet<string>>();
 
         public event Action<CheckInOutcome> CheckInCompleted;
+
+        /// <summary>A mission's goal and progress were asked for (<see cref="ShowMissionInfoAsync"/>) and are ready to show.</summary>
+        public event Action<CheckInMissionInfo> MissionInfoReady;
 
         /// <summary>Completed with nothing to send: the screen just closes.</summary>
         public event Action CheckInDismissed;
@@ -906,6 +912,42 @@ namespace eu.foodmission.platform
         {
             (CheckInMissionRef, MissionProgress)[] missions = await Task.WhenAll(Plan.ActiveMissions.Select(async m => (m, await TryGetProgressAsync(m.Code))));
             return CheckInMissionResults.Build(missions, Clock());
+        }
+
+        /// <summary>Reads what a mission asks for and its recorded progress (<see cref="MissionInfoReady"/>); the answers don't change.</summary>
+        public async Task ShowMissionInfoAsync(string missionCode)
+        {
+            if (IsLoadingInfo || IsSubmitting || _missionService == null || string.IsNullOrEmpty(missionCode))
+            {
+                return;
+            }
+
+            IsLoadingInfo = true;
+            ErrorDetail = null;
+            CheckInMissionInfo info = null;
+            try
+            {
+                Task<MissionProgress> progress = TryGetProgressAsync(missionCode);
+                var (content, error) = await _missionService.GetMissionAsync(missionCode);
+                if (error != null)
+                {
+                    ErrorDetail = error;
+                    return;
+                }
+                CheckInMissionRef mission = Plan.ActiveMissions.FirstOrDefault(m => m.Code == missionCode) ?? new CheckInMissionRef(missionCode, missionCode, null);
+                info = CheckInMissionInfo.For(mission, content, await progress, Clock());
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInViewModel] ShowMissionInfoAsync error: {ex.Message}");
+                ErrorDetail = new ApiErrorResponse { message = ex.Message };
+                return;
+            }
+            finally
+            {
+                IsLoadingInfo = false;
+            }
+            MissionInfoReady?.Invoke(info);
         }
 
         private async Task<MissionProgress> TryGetProgressAsync(string missionCode)

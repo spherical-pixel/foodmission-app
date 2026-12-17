@@ -52,7 +52,7 @@ namespace eu.foodmission.platform
                 .ToList();
         }
 
-        private static CheckInMissionResult For(CheckInMissionRef mission, MissionProgress progress, DateTime nowLocal)
+        public static CheckInMissionResult For(CheckInMissionRef mission, MissionProgress progress, DateTime nowLocal)
         {
             CheckInMissionState state = MissionProgressState.IsCompleted(progress) ? CheckInMissionState.Done
                 : MissionProgressState.IsFailed(progress) ? CheckInMissionState.Failed

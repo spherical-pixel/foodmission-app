@@ -24,15 +24,20 @@ namespace eu.foodmission.platform.Components
             card.AddToClassList("fm-mission-result__card");
             card.EnableInClassList("fm-mission-result__card--failed", mission.State == CheckInMissionState.Failed);
             card.Add(Label(mission.Title, "fm-mission-result__title"));
+            AddProgress(card, mission, Localize(mission.Line.Key, mission.Line.Args));
+            return card;
+        }
 
-            var bar = new LinearProgress { variant = Progress.Variant.Determinate, value = mission.Fraction };
-            bar.AddToClassList("appui-progress--rounded-corners");
-            bar.AddToClassList("fm-mission-result__bar");
-            card.Add(bar);
-
+        /// <summary>Progress bar, concrete progress and day of its week; without <paramref name="progressText"/>, only the day.</summary>
+        internal static void AddProgress(VisualElement parent, CheckInMissionResult mission, string progressText)
+        {
             var row = new VisualElement();
             row.AddToClassList("fm-mission-result__row");
-            row.Add(Label(Localize(mission.Line.Key, mission.Line.Args), "fm-mission-result__progress"));
+            if (progressText != null)
+            {
+                parent.Add(Bar(mission.Fraction));
+                row.Add(Label(progressText, "fm-mission-result__progress"));
+            }
             if (mission.ScheduleDay.HasValue)
             {
                 bool isLastDay = mission.ScheduleDay == MissionDeadlines.WindowDays;
@@ -41,17 +46,24 @@ namespace eu.foodmission.platform.Components
                 day.EnableInClassList("fm-mission-result__day--last", isLastDay);
                 row.Add(day);
             }
-            card.Add(row);
-            return card;
+            parent.Add(row);
         }
 
-        private static Text Label(string text, string className)
+        private static VisualElement Bar(float fraction)
+        {
+            var bar = new LinearProgress { variant = Progress.Variant.Determinate, value = fraction };
+            bar.AddToClassList("appui-progress--rounded-corners");
+            bar.AddToClassList("fm-mission-result__bar");
+            return bar;
+        }
+
+        internal static Text Label(string text, string className)
         {
             var label = new Text { text = text };
             label.AddToClassList(className);
             return label;
         }
 
-        private static string Localize(string key, params object[] args) => LocalizationSettings.StringDatabase.GetLocalizedString("UI", key, args);
+        internal static string Localize(string key, params object[] args) => LocalizationSettings.StringDatabase.GetLocalizedString("UI", key, args);
     }
 }

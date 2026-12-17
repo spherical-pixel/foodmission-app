@@ -5697,6 +5697,10 @@ MonoBehaviour:
     m_Localized: Sag mir, ob diese Mahlzeit Fleisch oder Fisch enthielt.
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Bisher: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

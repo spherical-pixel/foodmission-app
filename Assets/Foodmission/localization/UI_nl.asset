@@ -5717,6 +5717,10 @@ MonoBehaviour:
     m_Localized: Vertel me of er vlees of vis in deze maaltijd zat.
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Tot nu toe: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -5686,6 +5686,10 @@ MonoBehaviour:
     m_Localized: "Fortell meg om dette m\xE5ltidet hadde kj\xF8tt eller fisk."
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: "S\xE5 langt: {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

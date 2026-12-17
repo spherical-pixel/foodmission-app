@@ -158,14 +158,15 @@ namespace eu.foodmission.platform
         protected override void OnViewModelBound()
         {
             base.OnViewModelBound();
-            TrackLoadingOverlay(() => _viewModel.IsLoading || _viewModel.IsSubmitting,
-                nameof(MissionCheckInViewModel.IsLoading), nameof(MissionCheckInViewModel.IsSubmitting));
+            TrackLoadingOverlay(() => _viewModel.IsLoading || _viewModel.IsSubmitting || _viewModel.IsLoadingInfo,
+                nameof(MissionCheckInViewModel.IsLoading), nameof(MissionCheckInViewModel.IsSubmitting), nameof(MissionCheckInViewModel.IsLoadingInfo));
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
                 _viewModel.CheckInCompleted += OnCheckInCompleted;
                 _viewModel.CheckInDismissed += OnCheckInDismissed;
                 _viewModel.AnswerMissing += OnAnswerMissing;
+                _viewModel.MissionInfoReady += OnMissionInfoReady;
             }
         }
 
@@ -177,6 +178,7 @@ namespace eu.foodmission.platform
                 _viewModel.CheckInCompleted -= OnCheckInCompleted;
                 _viewModel.CheckInDismissed -= OnCheckInDismissed;
                 _viewModel.AnswerMissing -= OnAnswerMissing;
+                _viewModel.MissionInfoReady -= OnMissionInfoReady;
             }
             _bodies.Clear();
             _cards.Clear();
@@ -538,7 +540,7 @@ namespace eu.foodmission.platform
         /// <summary>One full-width row per meal; a marked one unfolds what it had right under it.</summary>
         private void RenderMeals(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement section)
         {
-            AddMissionHeader(section, day.MealMissions.Select(m => m.Title));
+            AddMissionHeader(section, day.MealMissions.Select(m => (m.Code, m.Title)));
             // Once per day, not under every meal: says what to look for before a meal is picked
             foreach (string dayHintKey in day.HintKeys)
             {
@@ -687,21 +689,40 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>"Mission: …" above every section, so it's clear which mission is asking; several go one per line.</summary>
-        private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles)
+        private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles) => AddMissionHeader(body, missionTitles, null);
+
+        /// <summary>The header of a question: each mission opens what it asks for (<see cref="OnMissionInfoReady"/>).</summary>
+        private void AddMissionHeader(VisualElement body, IEnumerable<(string Code, string Title)> missions)
+        {
+            List<(string Code, string Title)> list = missions.ToList();
+            AddMissionHeader(body, list.Select(m => m.Title), title => ShowMissionInfo(list.First(m => m.Title == title).Code));
+        }
+
+        private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles, Action<string> onInfo)
         {
             (string key, IReadOnlyList<string> titles) = MissionHeader(missionTitles);
             if (key == null)
             {
                 return;
             }
-            if (titles.Count == 1)
-            {
-                body.Add(Line(LF(key, titles[0]), "fm-mission-report-mission"));
-                return;
-            }
 
             var header = new VisualElement();
             header.AddToClassList("fm-mission-report-mission");
+            header.EnableInClassList("fm-mission-report-mission--info", onInfo != null);
+            if (titles.Count == 1)
+            {
+                var single = new VisualElement();
+                single.AddToClassList("fm-mission-report-mission__row");
+                single.AddToClassList("fm-mission-report-mission__row--single");
+                Text text = Line(LF(key, titles[0]), "fm-mission-report-mission__text");
+                text.AddToClassList("fm-mission-report-mission__title");
+                single.Add(text);
+                AddInfo(single, titles[0], onInfo);
+                header.Add(single);
+                body.Add(header);
+                return;
+            }
+
             header.Add(Line(L(key), "fm-mission-report-mission__text"));
             foreach (string title in titles)
             {
@@ -712,9 +733,47 @@ namespace eu.foodmission.platform
                 Text name = Line(title, "fm-mission-report-mission__text");
                 name.AddToClassList("fm-mission-report-mission__title");
                 row.Add(name);
+                AddInfo(row, title, onInfo);
                 header.Add(row);
             }
             body.Add(header);
+        }
+
+        /// <summary>The icon says it opens; the whole row can be pressed, the icon alone is too small for a finger.</summary>
+        private static void AddInfo(VisualElement row, string title, Action<string> onInfo)
+        {
+            if (onInfo == null)
+            {
+                return;
+            }
+            var icon = new Icon { iconName = "info", size = IconSize.S };
+            icon.AddToClassList("fm-mission-report-mission__info");
+            row.Add(icon);
+            row.AddManipulator(new Pressable(() => onInfo(title)));
+        }
+
+        private async void ShowMissionInfo(string missionCode)
+        {
+            try
+            {
+                if (_viewModel != null)
+                {
+                    await _viewModel.ShowMissionInfoAsync(missionCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInScreen] ShowMissionInfo error: {ex.Message}");
+            }
+        }
+
+        private void OnMissionInfoReady(CheckInMissionInfo info)
+        {
+            if (panel == null)
+            {
+                return;
+            }
+            FMBottomSheet.Show(this, info.Title, new MissionInfoContent(info), "@UI:txtGotIt");
         }
 
         /// <summary>UI.csv key and titles of a section header; a null key when no mission has a title.</summary>
@@ -732,7 +791,7 @@ namespace eu.foodmission.platform
         private void RenderDayQuestion(int stepIndex, IReadOnlyList<CheckInDayQuestion> questions, CheckInMealDayAnswer answer, bool isMissing, VisualElement body)
         {
             CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
-            AddMissionHeader(body, questions.Select(q => q.MissionTitle));
+            AddMissionHeader(body, questions.Select(q => (q.MissionCode, q.MissionTitle)));
             body.Add(Line(L(question.Step.PromptKey), "fm-mission-report-day-question"));
             string hintKey = question.IsLost ? MealStepHints.ForLostDay(question.Step.PromptKey) : MealStepHints.ForDayQuestion(question.Step.PromptKey);
             if (hintKey != null)
@@ -796,7 +855,7 @@ namespace eu.foodmission.platform
             foreach (IReadOnlyList<CheckInCounter> group in groups)
             {
                 VisualElement section = Section(body);
-                AddMissionHeader(section, group[0].Missions.Select(m => m.Title));
+                AddMissionHeader(section, group[0].Missions.Select(m => (m.Code, m.Title)));
                 if (groups.Count == 1)
                 {
                     section.Add(question);
@@ -840,7 +899,7 @@ namespace eu.foodmission.platform
         private void RenderSwapQuestion(int stepIndex, CheckInSwapQuestion question, CheckInMealDayAnswer answer,
             IReadOnlyList<CheckInSwapOption> options, VisualElement body)
         {
-            AddMissionHeader(body, question.Missions.Select(m => m.Title));
+            AddMissionHeader(body, question.Missions.Select(m => (m.Code, m.Title)));
             body.Add(Line(L(MissionSwaps.PromptKey), "fm-mission-report-day-question"));
 
             foreach (CheckInSwapOption option in options)
@@ -871,7 +930,7 @@ namespace eu.foodmission.platform
 
         private void RenderDayEvent(int stepIndex, CheckInDayEvent dayEvent, HashSet<DateTime> selected, VisualElement body)
         {
-            AddMissionHeader(body, new[] { dayEvent.MissionTitle });
+            AddMissionHeader(body, new[] { (dayEvent.MissionCode, dayEvent.MissionTitle) });
             // Same cells as the day strip: here tapping a day marks it
             var row = new VisualElement();
             row.AddToClassList("fm-checkin-strip");
@@ -891,7 +950,7 @@ namespace eu.foodmission.platform
 
         private void RenderMissionStep(int stepIndex, CheckInMissionStep missionStep, MissionStepAnswer answer, VisualElement body)
         {
-            AddMissionHeader(body, new[] { missionStep.MissionTitle });
+            AddMissionHeader(body, new[] { (missionStep.MissionCode, missionStep.MissionTitle) });
 
             if (missionStep.Step.AddsUpAcrossReports)
             {

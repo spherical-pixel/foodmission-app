@@ -262,6 +262,101 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(_vm.HasUnsentAnswers);
         }
 
+        private void SetupMission(string code, string goal, float progress, DateTime? startedAt = null)
+        {
+            _missions.Setup(m => m.GetMissionAsync(code, null)).ReturnsAsync((new Mission { code = code, title = "Title " + code, goal = goal }, (ApiErrorResponse)null));
+            _missions.Setup(m => m.GetMissionProgressAsync(code, null)).ReturnsAsync((
+                new MissionProgress { missionCode = code, progress = progress, status = ProgressStatus.InProgress, startedAt = startedAt }, (ApiErrorResponse)null));
+        }
+
+        [Test]
+        public async Task MissionInfo_TellsTheGoalTheRecordedProgressAndTheDay()
+        {
+            SetupMission("M.B6.5", "Make 5 swaps.", 40, Now.Date.AddDays(-2).AddHours(9).ToUniversalTime());
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0.4f));
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 3);
+            CheckInMissionInfo info = null;
+            _vm.MissionInfoReady += i => info = i;
+
+            await _vm.ShowMissionInfoAsync("M.B6.5");
+
+            Assert.AreEqual("Title M.B6.5", info.Title);
+            Assert.AreEqual("Make 5 swaps.", info.Goal);
+            Assert.IsTrue(info.ShowsProgress);
+            Assert.AreEqual(CheckInResultLines.SwapsKey, info.Result.Line.Key);
+            CollectionAssert.AreEqual(new object[] { 2, 5 }, info.Result.Line.Args, "what is marked now is not recorded yet");
+            Assert.AreEqual(3, info.Result.ScheduleDay);
+            Assert.AreEqual(3, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts], "looking at the mission keeps the answers");
+            Assert.IsFalse(_vm.IsLoadingInfo);
+        }
+
+        [Test]
+        public async Task MissionInfo_WithALimit_HidesThePercentage()
+        {
+            SetupMission("M.A1.1", "Below four meat meals.", 43, Now.Date.ToUniversalTime());
+            await LoadAsync(CheckInPlannerTests.M("M.A1.1"));
+            CheckInMissionInfo info = null;
+            _vm.MissionInfoReady += i => info = i;
+
+            await _vm.ShowMissionInfoAsync("M.A1.1");
+
+            Assert.IsFalse(info.ShowsProgress);
+            Assert.AreEqual(1, info.Result.ScheduleDay);
+        }
+
+        [Test]
+        public async Task MissionInfo_WithoutProgress_StillTellsTheGoal()
+        {
+            SetupMission("M.B6.5", "Make 5 swaps.", 40);
+            _missions.Setup(m => m.GetMissionProgressAsync("M.B6.5", null)).ReturnsAsync(((MissionProgress)null, new ApiErrorResponse { message = "x" }));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
+            CheckInMissionInfo info = null;
+            _vm.MissionInfoReady += i => info = i;
+
+            await _vm.ShowMissionInfoAsync("M.B6.5");
+
+            Assert.AreEqual("Make 5 swaps.", info.Goal);
+            Assert.IsNull(info.Result);
+            Assert.IsFalse(info.ShowsProgress);
+            Assert.IsNull(_vm.ErrorDetail);
+        }
+
+        [Test]
+        public async Task MissionInfo_GoalFails_ShowsTheErrorAndStaysInTheCheckIn()
+        {
+            SetupMission("M.B6.5", null, 40);
+            _missions.Setup(m => m.GetMissionAsync("M.B6.5", null)).ReturnsAsync(((Mission)null, new ApiErrorResponse { message = "offline" }));
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
+            bool shown = false;
+            _vm.MissionInfoReady += _ => shown = true;
+
+            await _vm.ShowMissionInfoAsync("M.B6.5");
+
+            Assert.IsFalse(shown);
+            Assert.AreEqual("offline", _vm.ErrorDetail.message);
+            Assert.IsFalse(_vm.LoadFailed, "OK on the error must not leave the check-in");
+            Assert.IsFalse(_vm.IsLoadingInfo);
+        }
+
+        [Test]
+        public async Task MissionInfo_SecondTapWhileLoading_OpensOnlyOnce()
+        {
+            SetupMission("M.B6.5", "Make 5 swaps.", 40);
+            var pending = new TaskCompletionSource<(Mission, ApiErrorResponse)>();
+            _missions.Setup(m => m.GetMissionAsync("M.B6.5", null)).Returns(pending.Task);
+            await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0f));
+            int shown = 0;
+            _vm.MissionInfoReady += _ => shown++;
+
+            Task first = _vm.ShowMissionInfoAsync("M.B6.5");
+            Assert.IsTrue(_vm.IsLoadingInfo);
+            await _vm.ShowMissionInfoAsync("M.B6.5");
+            pending.SetResult((new Mission { goal = "g" }, null));
+            await first;
+
+            Assert.AreEqual(1, shown);
+        }
+
         [Test]
         public async Task WeekCounters_CanPassTheTarget_AndTheSummaryShowsIt()
         {

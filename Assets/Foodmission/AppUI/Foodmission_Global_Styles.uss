@@ -2899,6 +2899,31 @@
     flex-basis: 0;
 }
 
+/* Missions of a question open their info: taller rows, easier to press */
+.fm-mission-report-section > .fm-mission-report-mission--info {
+    padding: 4px 28px;
+}
+
+.fm-mission-report-mission--info > .fm-mission-report-mission__text {
+    margin-top: 14px;
+}
+
+.fm-mission-report-mission--info > .fm-mission-report-mission__row {
+    align-items: center;
+    margin-top: 0;
+    padding: 16px 0;
+}
+
+.fm-mission-report-mission__row--single {
+    margin-top: 0;
+}
+
+.fm-mission-report-mission__info {
+    --unity-image-tint-color: var(--appui-foregrounds-100);
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
 .fm-mission-report-day-question {
     -unity-font-style: bold;
     white-space: normal;
@@ -2955,10 +2980,66 @@
 }
 
 /* One line always: the width is worked out before the bold of the last day, which then broke in two */
-.fm-mission-result__card .fm-mission-result__day {
+.fm-mission-result__card .fm-mission-result__day,
+.fm-mission-info .fm-mission-result__day {
     flex-shrink: 0;
     white-space: nowrap;
     -unity-text-align: upper-right;
+}
+
+/* Bottom sheet (FMBottomSheet): App UI's tray is measured for a smaller reference size */
+.appui-tray--bottom .appui-tray__tray {
+    max-width: 100%;
+    max-height: 80%;
+    border-top-left-radius: 48px;
+    border-top-right-radius: 48px;
+    background-color: var(--appui-backgrounds-100);
+}
+
+.appui-tray--bottom .appui-tray__handle-zone {
+    padding: 24px;
+}
+
+.appui-tray--bottom .appui-tray__handle {
+    width: 120px;
+    height: 12px;
+    border-radius: 6px;
+    margin: 0;
+    background-color: var(--appui-foregrounds-100);
+    opacity: 0.5;
+}
+
+.fm-bottom-sheet__safe-area,
+.fm-bottom-sheet {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.fm-bottom-sheet {
+    padding: 16px 64px 48px 64px;
+}
+
+.fm-bottom-sheet .fm-bottom-sheet__title {
+    -unity-font-style: bold;
+    flex-shrink: 0;
+    white-space: normal;
+    margin-bottom: 24px;
+}
+
+.fm-bottom-sheet__scroll {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.fm-bottom-sheet__close {
+    flex-shrink: 0;
+    margin-top: 48px;
+}
+
+/* Mission info of the check-in: goal, then progress */
+.fm-mission-info__goal {
+    white-space: normal;
+    margin-bottom: 24px;
 }
 
 /* Last check-in step: what will be recorded, by day and mission */

@@ -508,7 +508,7 @@ namespace eu.foodmission.platform.Components
             modal.Show();
         }
 
-        private static void NotifyScreenReaderOfDialog(Modal modal, string title, string content)
+        internal static void NotifyScreenReaderOfDialog<T>(Popup<T> modal, string title, string content) where T : Popup<T>
         {
             if (!AssistiveSupport.isScreenReaderEnabled) return;
 

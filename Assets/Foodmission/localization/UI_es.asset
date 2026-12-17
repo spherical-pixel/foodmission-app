@@ -5690,6 +5690,10 @@ MonoBehaviour:
     m_Localized: Dime si esta comida llevaba carne o pescado.
     m_Metadata:
       m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Hasta ahora: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
