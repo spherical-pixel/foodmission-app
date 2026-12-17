@@ -183,7 +183,7 @@ namespace eu.foodmission.platform
                         Order = g.Min(c => c.Order),
                         // Restricted only if every contributing mission restricts it to the same meal type
                         Only = g.All(c => c.MealTypes.Count == 1) && g.Select(c => c.MealTypes[0]).Distinct().Count() == 1 ? g.First().MealTypes[0] : null,
-                        MealTypes = CheckInMealTypes.All.Where(t => g.Any(c => Counts(c, entry.Key, t, inputs.NowLocal))).ToArray()
+                        MealTypes = CheckInMealTypes.All.Where(t => g.Any(c => Counts(c, t))).ToArray()
                     })
                     .Where(q => q.MealTypes.Length > 0)
                     .OrderBy(q => q.EventType.StartsWith("SWAP_", StringComparison.Ordinal) ? 1 : 0)
@@ -210,14 +210,14 @@ namespace eu.foodmission.platform
                 }
                 // Only missions still asked on one of the open meals that day
                 string[] hints = entry.Value
-                    .Where(c => c.HintKey != null && open.Any(t => Counts(c, entry.Key, t, inputs.NowLocal)))
+                    .Where(c => c.HintKey != null && open.Any(t => Counts(c, t)))
                     .OrderBy(c => c.Order)
                     .Select(c => c.HintKey)
                     .Distinct()
                     .ToArray();
                 bool Undecided(string code) => !IsDecided(inputs, code, dayKey);
                 List<CheckInMissionRef> mealMissions = entry.Value
-                    .Where(c => open.Any(t => Counts(c, dayKey, t, inputs.NowLocal)))
+                    .Where(c => open.Any(t => Counts(c, t)))
                     .OrderBy(c => c.Order)
                     .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start))
                     .GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase)
@@ -400,7 +400,7 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
-        /// Meals a "Yes" would log for a question about certain meals (spec 2026-12-10 §4.3), dated after the mission start;
+        /// Meals a "Yes" would log for a question about certain meals (spec 2026-12-10 §4.3);
         /// empty when the day is already settled by its logs. When every meal must carry the flag, one logged without it
         /// loses the day (<paramref name="isLost"/>) and the logged ones aren't sent again; otherwise only a meal with the flag settles it.
         /// </summary>
@@ -414,10 +414,7 @@ namespace eu.foodmission.platform
             {
                 return Array.Empty<string>();
             }
-            return spec.MealTypes
-                .Where(t => !(spec.HasLimit && logged.Contains(t)) &&
-                            (!startLocal.HasValue || MissionReportDays.TimestampFor(day, t, inputs.NowLocal) >= startLocal.Value))
-                .ToList();
+            return spec.MealTypes.Where(t => !(spec.HasLimit && logged.Contains(t))).ToList();
         }
 
         /// <summary>What a swap mission still needs (spec 2026-10-27 swaps §6); null when nothing.</summary>
@@ -521,8 +518,7 @@ namespace eu.foodmission.platform
                 .ToList();
         }
 
-        private static bool Counts(MealContribution contribution, DateTime day, string mealType, DateTime nowLocal) =>
-            (contribution.MealTypes.Count == 0 || contribution.MealTypes.Contains(mealType)) &&
-            (!contribution.Start.HasValue || MissionReportDays.TimestampFor(day, mealType, nowLocal) >= contribution.Start.Value);
+        private static bool Counts(MealContribution contribution, string mealType) =>
+            contribution.MealTypes.Count == 0 || contribution.MealTypes.Contains(mealType);
     }
 }

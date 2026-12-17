@@ -214,38 +214,38 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void MealDays_StartDay_OffersOnlyMealsDatedAfterTheStart()
+        public void MealDays_StartDay_OffersEveryMeal()
         {
-            // Rules ignore events before startedAt: a 13:00 lunch can't count for a mission started at 14:00
+            // A lunch eaten before starting at 14:00 counts too: CheckInBuilder dates it at the start
             var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(14))));
 
             CheckInMealDay startDay = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
-            CollectionAssert.AreEqual(new[] { "SNACK", "DINNER" }, startDay.OpenMealTypes.ToArray());
-            Assert.AreEqual(0, startDay.QuestionsFor("LUNCH").Count);
+            CollectionAssert.AreEqual(CheckInMealTypes.All, startDay.OpenMealTypes.ToArray());
+            Assert.AreEqual(1, startDay.QuestionsFor("LUNCH").Count);
             Assert.AreEqual(1, startDay.QuestionsFor("DINNER").Count);
         }
 
         [Test]
-        public void MealDays_StartDay_KeepsQuestionsOfMissionsStartedEarlier()
+        public void MealDays_StartDay_AsksNextToMissionsStartedEarlier()
         {
             var plan = CheckInPlanner.Plan(Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(14)), M("M.B1.4", Now.Date.AddDays(-3))));
 
             CheckInMealDay day = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1));
             Assert.AreEqual(CheckInMealTypes.All.Length, day.OpenMealTypes.Count);
-            Assert.IsFalse(day.QuestionsFor("LUNCH").Any(q => q.EventType == ClientEventTypes.MealLegumeConsumed), "A1.3 had not started at lunch");
-            Assert.IsTrue(day.QuestionsFor("LUNCH").All(q => q.IsSwap));
+            Assert.IsTrue(day.QuestionsFor("LUNCH").Any(q => q.EventType == ClientEventTypes.MealLegumeConsumed));
+            Assert.IsTrue(day.QuestionsFor("LUNCH").Any(q => q.IsSwap));
             Assert.IsTrue(day.QuestionsFor("DINNER").Any(q => q.EventType == ClientEventTypes.MealLegumeConsumed));
         }
 
         [Test]
-        public void MealDays_StartedAfterTheLastMeal_OffersNothingThatDay()
+        public void MealDays_StartedAfterTheLastMeal_StillOffersThatDay()
         {
             var inputs = Inputs(PerMeal(Now.Date.AddDays(-1).AddHours(21)));
 
             var plan = CheckInPlanner.Plan(inputs);
 
-            Assert.IsFalse(plan.MealDays.Any(d => d.Day == Now.Date.AddDays(-1)));
-            Assert.AreEqual(0, plan.PendingPastDays(Now));
+            Assert.IsTrue(plan.MealDays.Any(d => d.Day == Now.Date.AddDays(-1)));
+            Assert.AreEqual(1, plan.PendingPastDays(Now));
         }
 
         [Test]

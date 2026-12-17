@@ -38,20 +38,23 @@ namespace eu.foodmission.platform
             _ => 13
         };
 
-        /// <summary>Local moment used for a reported meal: a typical hour of the meal type, clamped to now.</summary>
-        public static DateTime TimestampFor(DateTime day, string mealType, DateTime nowLocal)
-        {
-            DateTime moment = day.Date.AddHours(TypicalHour(mealType));
-            return moment > nowLocal ? nowLocal : moment;
-        }
+        /// <summary>
+        /// Local moment used for a reported meal: a typical hour of the meal type, never before the mission start
+        /// (a breakfast eaten before starting that day counts, but rules ignore earlier events) nor after now.
+        /// </summary>
+        public static DateTime TimestampFor(DateTime day, string mealType, DateTime nowLocal, DateTime? missionStartLocal = null) =>
+            Clamped(day, TypicalHour(mealType), missionStartLocal, nowLocal);
 
         /// <summary>
         /// Local moment a day event is dated at: noon (same UTC date as the local day in Europe), never before the
         /// mission start (rules ignore earlier events) nor after now.
         /// </summary>
-        public static DateTime EventTimestampFor(DateTime day, DateTime? missionStartLocal, DateTime nowLocal)
+        public static DateTime EventTimestampFor(DateTime day, DateTime? missionStartLocal, DateTime nowLocal) =>
+            Clamped(day, 12, missionStartLocal, nowLocal);
+
+        private static DateTime Clamped(DateTime day, int hour, DateTime? missionStartLocal, DateTime nowLocal)
         {
-            DateTime moment = day.Date.AddHours(12);
+            DateTime moment = day.Date.AddHours(hour);
             if (missionStartLocal.HasValue && missionStartLocal.Value.Date == day.Date && moment < missionStartLocal.Value)
             {
                 moment = missionStartLocal.Value;

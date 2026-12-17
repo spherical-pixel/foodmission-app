@@ -44,6 +44,23 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void Build_MealOnStartDay_IsDatedAtTheLatestStartOfItsMissions()
+        {
+            DateTime yesterday = Now.Date.AddDays(-1);
+            DateTime start = yesterday.AddHours(14);
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(start), CheckInPlannerTests.M("M.B1.1", Now.Date.AddDays(-3))));
+            var answers = CheckInAnswers.For(plan);
+            CheckInMealDayAnswer day = answers.MealDays[plan.MealDays.FindIndex(d => d.Day == yesterday)];
+            day.Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+            day.Meals["DINNER"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+
+            var items = CheckInBuilder.Build(plan, answers, "r1", Now);
+
+            CollectionAssert.AreEqual(new[] { start, yesterday.AddHours(20) }.Select(t => t.ToUniversalTime().ToString("o")),
+                items.Select(i => i.MealLog.timestamp));
+        }
+
+        [Test]
         public void Build_DropsQuestionsNotApplicableToTheMealOrNotInPlan()
         {
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date, ClientEventTypes.NutritionHighFibreMeal, 0f, "BREAKFAST")));

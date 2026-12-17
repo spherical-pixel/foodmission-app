@@ -75,7 +75,7 @@ namespace eu.foodmission.platform.Tests
 
             CheckInDayQuestion question = CheckInPlanner.Plan(inputs).MealDays.Single().DayQuestions.Single();
 
-            CollectionAssert.AreEqual(new[] { "DINNER" }, question.MealTypes);
+            CollectionAssert.AreEqual(new[] { "LUNCH", "DINNER" }, question.MealTypes);
         }
 
         [Test]

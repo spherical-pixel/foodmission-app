@@ -56,7 +56,10 @@ namespace eu.foodmission.platform
                         continue;
                     }
 
-                    DateTime moment = MissionReportDays.TimestampFor(day.Day, mealType, nowLocal);
+                    DateTime? latestStart = day.MealMissions.Select(m => m.StartLocal)
+                        .Concat(dayQuestions.Where(q => q.MealTypes.Contains(mealType)).Select(q => q.StartLocal))
+                        .Max();
+                    DateTime moment = MissionReportDays.TimestampFor(day.Day, mealType, nowLocal, latestStart);
                     items.Add(new PendingReportItem(new CreateMealLogRequest
                     {
                         typeOfMeal = mealType,

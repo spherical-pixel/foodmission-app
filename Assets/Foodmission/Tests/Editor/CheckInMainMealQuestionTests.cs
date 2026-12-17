@@ -83,9 +83,26 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void A62_StartDay_AfterBreakfastHour_IsNotAsked()
+        public void A62_StartDay_AfterBreakfastHour_IsDatedAtTheStart()
         {
-            Assert.IsFalse(IsAsked(Inputs(Breakfast, Now.Date.AddHours(9))));
+            // Rules ignore what is dated before the start
+            DateTime start = Now.Date.AddHours(9);
+
+            CreateMealLogRequest log = Answer(Inputs(Breakfast, start), Breakfast, Yes).Single();
+
+            Assert.AreEqual("BREAKFAST", log.typeOfMeal);
+            Assert.AreEqual(start.ToUniversalTime().ToString("o"), log.timestamp);
+        }
+
+        [Test]
+        public void A62_StartDay_BreakfastSentAtTheStart_SettlesTheDay()
+        {
+            DateTime start = Now.Date.AddHours(9);
+            CheckInInputs inputs = Inputs(Breakfast, start);
+            inputs.LoggedMealTypes[Now.Date] = new HashSet<string> { "BREAKFAST" };
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(start, "BREAKFAST", new[] { Fibre }));
+
+            Assert.IsFalse(IsAsked(inputs));
         }
 
         [Test]
@@ -101,11 +118,15 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void I62_StartDay_SendsOnlyMealsAfterTheStart()
+        public void I62_StartDay_SendsEveryMainMeal_NoneBeforeTheStart()
         {
-            List<CreateMealLogRequest> logs = Answer(Inputs(MainMeals, Now.Date.AddHours(10)), MainMeals, Yes);
+            DateTime start = Now.Date.AddHours(10);
 
-            CollectionAssert.AreEqual(new[] { "LUNCH", "DINNER" }, logs.Select(l => l.typeOfMeal).ToArray());
+            List<CreateMealLogRequest> logs = Answer(Inputs(MainMeals, start), MainMeals, Yes);
+
+            CollectionAssert.AreEqual(CheckInMealTypes.Main, logs.Select(l => l.typeOfMeal).ToArray());
+            Assert.AreEqual(start.ToUniversalTime().ToString("o"), logs[0].timestamp);
+            Assert.AreEqual(MissionReportDays.TimestampFor(Now.Date, "LUNCH", Now).ToUniversalTime().ToString("o"), logs[1].timestamp);
         }
 
         [Test]
