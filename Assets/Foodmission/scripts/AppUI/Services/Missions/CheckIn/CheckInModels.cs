@@ -194,7 +194,7 @@ namespace eu.foodmission.platform
         public IReadOnlyList<CheckInSwapMission> Missions { get; }
         /// <summary>Union of the missions' swaps, in catalog order.</summary>
         public IReadOnlyList<string> Swaps { get; }
-        /// <summary>Swap → times already logged that day (shown checked and locked).</summary>
+        /// <summary>Swap → times already logged that day (its counter starts there).</summary>
         public IReadOnlyDictionary<string, int> Logged { get; }
 
         public CheckInSwapQuestion(IReadOnlyList<CheckInSwapMission> missions, IReadOnlyList<string> swaps, IReadOnlyDictionary<string, int> logged = null)

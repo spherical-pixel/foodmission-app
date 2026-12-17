@@ -836,14 +836,14 @@ namespace eu.foodmission.platform
             return row;
         }
 
-        /// <summary>"Did you make any of these food swaps?": counters for repeatable swaps, chips for the rest, plus "No".</summary>
+        /// <summary>"Did you make any of these food swaps?": a counter per swap, plus "No".</summary>
         private void RenderSwapQuestion(int stepIndex, CheckInSwapQuestion question, CheckInMealDayAnswer answer,
             IReadOnlyList<CheckInSwapOption> options, VisualElement body)
         {
             AddMissionHeader(body, question.Missions.Select(m => m.Title));
             body.Add(Line(L(MissionSwaps.PromptKey), "fm-mission-report-day-question"));
 
-            foreach (CheckInSwapOption option in options.Where(o => o.IsCounter))
+            foreach (CheckInSwapOption option in options)
             {
                 string swap = option.Swap;
                 int logged = option.Logged;
@@ -860,21 +860,7 @@ namespace eu.foodmission.platform
 
             var row = new VisualElement();
             row.AddToClassList("fm-mission-report-row");
-            foreach (CheckInSwapOption option in options.Where(o => !o.IsCounter))
-            {
-                string swap = option.Swap;
-                FMButton chip = Chip(L(MealFlagLabels.KeyFor(swap)), option.Logged > 0 || answer.Swaps.ContainsKey(swap), () =>
-                {
-                    _viewModel.ToggleDaySwap(stepIndex, swap);
-                    RenderDayCardsLater();
-                });
-                if (option.Max == 0)
-                {
-                    chip.SetEnabled(false);
-                    chip.AddToClassList("fm-mission-report-chip--locked");
-                }
-                row.Add(chip);
-            }
+            row.AddToClassList("fm-mission-report-row--wide");
             row.Add(Chip(L("MISSION_QDAY_NONE"), CheckInDayRules.ShowsNoSwaps(_viewModel.Plan, _viewModel.Answers, _viewModel.ItemIndexOf(stepIndex)), () =>
             {
                 _viewModel.SetNoSwaps(stepIndex);
@@ -924,7 +910,7 @@ namespace eu.foodmission.platform
             switch (step.Type)
             {
                 case MissionStepType.Count:
-                    body.Add(Stepper(answer.Count, step.MaxCount, v => _viewModel.SetCount(stepIndex, v)));
+                    body.Add(Stepper(answer.Count, step.MaxAnswer, v => _viewModel.SetCount(stepIndex, v)));
                     break;
                 case MissionStepType.YesNo:
                     var row = new VisualElement();
@@ -939,7 +925,7 @@ namespace eu.foodmission.platform
                         int optionIndex = o;
                         answer.OptionCounts.TryGetValue(o, out int current);
                         body.Add(StepperRow(L(step.Options[o].LabelKey), null,
-                            Stepper(current, step.MaxCount, v => _viewModel.SetOptionCount(stepIndex, optionIndex, v))));
+                            Stepper(current, step.MaxAnswer, v => _viewModel.SetOptionCount(stepIndex, optionIndex, v))));
                     }
                     break;
                 case MissionStepType.ProductChecklist:

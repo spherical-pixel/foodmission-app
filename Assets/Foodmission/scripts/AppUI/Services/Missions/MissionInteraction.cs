@@ -162,6 +162,8 @@ namespace eu.foodmission.platform
     /// <summary>One question Nutri asks in the manual report (spec §3.2).</summary>
     public sealed class MissionReportStep
     {
+        private const int AnswerCap = 20;
+
         public MissionStepType Type { get; }
         public string PromptKey { get; }
         /// <summary>Count / YesNo / DayPicker: event sent. MealReport: fixed meal-log flag or swap (null when chosen per meal).</summary>
@@ -171,8 +173,13 @@ namespace eu.foodmission.platform
         /// <summary>Metadata always sent (rule where filters), e.g. comparedWith = GREEN_SCORE.</summary>
         public IReadOnlyDictionary<string, object> FixedMetadata { get; }
         public IReadOnlyList<MissionStepOption> Options { get; }
-        /// <summary>Count: max value. OptionPicker: max per option. MealReport: max meals. DayPicker: max days.</summary>
+        /// <summary>What the mission asks for. Count: value. OptionPicker: per option. MealReport: meals. DayPicker: days.</summary>
         public int MaxCount { get; }
+        /// <summary>
+        /// Count / OptionPicker: most that can be told at once. People can do more than the mission asks for, so it is only a guard
+        /// against slips; options that count once (distinct protein sources) stay at one.
+        /// </summary>
+        public int MaxAnswer => MaxCount > 1 ? Math.Max(MaxCount, AnswerCap) : MaxCount;
         /// <summary>MealReport: at most one meal per day (rules counted by mealDayBucket).</summary>
         public bool OnePerDay { get; }
         /// <summary>MealReport: meal types that count (e.g. BREAKFAST, or the main meals), empty = any meal.</summary>

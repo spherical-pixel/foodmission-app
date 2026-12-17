@@ -39,7 +39,7 @@ namespace eu.foodmission.platform
                 switch (step.Type)
                 {
                     case MissionStepType.Count:
-                        int count = Math.Clamp(answer.Count, 0, step.MaxCount);
+                        int count = Math.Clamp(answer.Count, 0, step.MaxAnswer);
                         for (int i = 0; i < count; i++)
                         {
                             AddEvent(items, indexOffset, missionCode, reportId, step.EventType, step, null);
@@ -69,7 +69,7 @@ namespace eu.foodmission.platform
                                 continue;
                             }
                             MissionStepOption option = step.Options[kv.Key];
-                            int optionCount = Math.Clamp(kv.Value, 0, step.MaxCount);
+                            int optionCount = Math.Clamp(kv.Value, 0, step.MaxAnswer);
                             for (int i = 0; i < optionCount; i++)
                             {
                                 AddEvent(items, indexOffset, missionCode, reportId, option.EventType, step, option.Metadata);

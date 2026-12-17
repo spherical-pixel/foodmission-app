@@ -786,6 +786,18 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void SwapMission_WithItsSwapLoggedThatDay_IsStillAsked()
+        {
+            var inputs = Inputs(MP("M.I6.1", 0.5f));
+            inputs.LoggedSwaps.Add((Now.Date.AddDays(-1).AddHours(13), ClientEventTypes.SwapProcessedMeatToLegumes));
+
+            CheckInSwapQuestion question = SwapsOn(CheckInPlanner.Plan(inputs), Now.Date.AddDays(-1));
+
+            Assert.IsNotNull(question, "dinner can have the same swap as lunch");
+            Assert.AreEqual(1, question.LoggedCount(ClientEventTypes.SwapProcessedMeatToLegumes));
+        }
+
+        [Test]
         public void LoggedSwaps_AreCountedPerDay()
         {
             var inputs = Inputs(MP("M.B6.5", 0f));

@@ -262,6 +262,31 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(_vm.HasUnsentAnswers);
         }
 
+        [Test]
+        public async Task WeekCounters_CanPassTheTarget_AndTheSummaryShowsIt()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B3.2"));
+
+            _vm.SetCount(0, 7);
+
+            Assert.AreEqual(7, _vm.Answers.MissionSteps[0].Count, "the mission asks for 3");
+            Assert.AreEqual(7, _vm.BuildSummary().SelectMany(g => g.Sections).SelectMany(s => s.Rows).Single().Count);
+            _vm.SetCount(0, 99);
+            Assert.AreEqual(20, _vm.Answers.MissionSteps[0].Count);
+        }
+
+        [Test]
+        public async Task OptionCounters_CanPassTheTarget_ButDistinctSourcesCountOnce()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.I4.5"));
+            _vm.SetOptionCount(0, 0, 9);
+            Assert.AreEqual(9, _vm.Answers.MissionSteps[0].OptionCounts[0], "the mission asks for 4");
+
+            await LoadAsync(CheckInPlannerTests.M("M.I1.5"));
+            _vm.SetOptionCount(0, 0, 9);
+            Assert.AreEqual(1, _vm.Answers.MissionSteps[0].OptionCounts[0], "what counts is how many different sources");
+        }
+
         [TestCase("M.B3.2", true, TestName = "CanFindProduct_CountOfProducts")]
         [TestCase("M.A2.1", true, TestName = "CanFindProduct_ProductChecklist")]
         [TestCase("M.B4.4", false, TestName = "CanFindProduct_NotAboutProducts_IsFalse")]
@@ -723,28 +748,29 @@ namespace eu.foodmission.platform.Tests
         // ── Day swaps (spec 2026-10-27 swaps) ─────────────────
 
         [Test]
-        public async Task ToggleDaySwap_ChecksAndUnchecks_AndClearsNone()
+        public async Task SetDaySwapUnits_SetsAndRemoves_AndClearsNone()
         {
             await LoadAsync(CheckInPlannerTests.MP("M.I1.1", 0f));
             _vm.SetNoSwaps(0);
 
-            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToLegumes, 2);
 
-            Assert.AreEqual(1, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapBeefToLegumes]);
+            Assert.AreEqual(2, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapBeefToLegumes]);
             Assert.IsFalse(_vm.Answers.MealDays[0].NoSwaps);
-            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToLegumes, 0);
             Assert.IsFalse(_vm.Answers.MealDays[0].Swaps.ContainsKey(ClientEventTypes.SwapBeefToLegumes));
         }
 
         [Test]
-        public async Task SetDaySwapUnits_ClampsToMax()
+        public async Task SetDaySwapUnits_CanPassTheTarget_UpToTheDayCap()
         {
             await LoadAsync(CheckInPlannerTests.MP("M.B6.5", 0.6f));
 
             _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 4);
+            Assert.AreEqual(4, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts]);
 
-            Assert.AreEqual(2, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts]);
-            Assert.AreEqual(2, _vm.VisibleSwapOptions(0).Single().Max);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapSnackToFruitNuts, 9);
+            Assert.AreEqual(6, _vm.Answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts]);
             Assert.IsEmpty(_vm.VisibleSwapOptions(DayStep(1)), "the 2 still needed are told on day 0");
         }
 
@@ -772,7 +798,7 @@ namespace eu.foodmission.platform.Tests
         public async Task Send_RemembersSwapDays_ForEveryMissionOfTheQuestion()
         {
             await LoadAsync(CheckInPlannerTests.MP("M.I1.1", 0f), CheckInPlannerTests.MP("M.I1.2", 0f));
-            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToLegumes, 1);
             _vm.SetNoSwaps(DayStep(1));
             List<(string, DateTime?, DateTime)> remembered = null;
             _checkIn.Setup(c => c.RememberDayAnswers(It.IsAny<IEnumerable<(string, DateTime?, DateTime)>>()))
@@ -1241,15 +1267,30 @@ namespace eu.foodmission.platform.Tests
             CheckInMealDayAnswer answer = _vm.Answers.MealDays[0];
 
             _vm.SetDayAnswer(0, "M.B1.2", 1);
-            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToChicken);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToChicken, 1);
             Assert.AreEqual(0, answer.DayAnswers["M.B1.2"], "chicken is meat");
             Assert.AreEqual(1, answer.Counters[ClientEventTypes.MealMeatConsumed]);
 
             _vm.SetDayAnswer(0, "M.B1.2", 1);
             Assert.IsFalse(answer.Swaps.ContainsKey(ClientEventTypes.SwapBeefToChicken));
 
-            _vm.ToggleDaySwap(0, ClientEventTypes.SwapBeefToLegumes);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToLegumes, 1);
             Assert.AreEqual(1, answer.DayAnswers["M.B1.2"], "legumes go with No");
+        }
+
+        [Test]
+        public async Task SwapThatEndsInMeat_ToldTwice_IsAtLeastTwoMealsWithMeat()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B1.2", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date));
+            CheckInMealDayAnswer answer = _vm.Answers.MealDays[0];
+
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToChicken, 1);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToChicken, 2);
+            Assert.AreEqual(2, answer.Counters[ClientEventTypes.MealMeatConsumed]);
+
+            _vm.SetCounterUnits(0, ClientEventTypes.MealMeatConsumed, 3);
+            _vm.SetDaySwapUnits(0, ClientEventTypes.SwapBeefToChicken, 1);
+            Assert.AreEqual(3, answer.Counters[ClientEventTypes.MealMeatConsumed], "fewer swaps don't take meals away");
         }
 
         [Test]

@@ -308,8 +308,8 @@ namespace eu.foodmission.platform
             Changed();
         }
 
-        /// <summary>Beef → chicken is still meat: telling it turns an open or "No" meat question into "Yes".</summary>
-        private void AnswerMeatFromSwap(int stepIndex)
+        /// <summary>Beef → chicken is still meat: telling it turns an open or "No" meat question into "Yes", in at least that many meals.</summary>
+        private void AnswerMeatFromSwap(int stepIndex, int units)
         {
             CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
             List<CheckInDayQuestion> meat = VisibleDayQuestions(stepIndex)
@@ -320,14 +320,11 @@ namespace eu.foodmission.platform
                 return;
             }
             int yes = question.Step.Options.ToList().FindIndex(o => o.EventType == ClientEventTypes.MealMeatConsumed);
-            if (answer.DayAnswers.TryGetValue(question.MissionCode, out int option) && option == yes)
-            {
-                return;
-            }
             SetSharedAnswer(stepIndex, question.Step.PromptKey, yes);
             if (question.IsCounted)
             {
-                answer.Counters[question.CountedFlag] = CheckInDayRules.ClampUnits(question, 1);
+                answer.Counters.TryGetValue(question.CountedFlag, out int told);
+                answer.Counters[question.CountedFlag] = CheckInDayRules.ClampUnits(question, Math.Max(told, units));
             }
             CheckInDayRules.ClearHidden(Plan, Answers);
         }
@@ -380,29 +377,7 @@ namespace eu.foodmission.platform
             Changed();
         }
 
-        /// <summary>Chip of the day swap question: checks or unchecks one unit (spec 2026-10-27 swaps §5.1).</summary>
-        public void ToggleDaySwap(int stepIndex, string swap)
-        {
-            CheckInSwapOption option = EditableSwapOption(stepIndex, swap);
-            if (option == null)
-            {
-                return;
-            }
-
-            CheckInMealDayAnswer answer = Answers.MealDays[ItemIndexOf(stepIndex)];
-            if (!answer.Swaps.Remove(swap))
-            {
-                answer.Swaps[swap] = 1;
-                answer.NoSwaps = false;
-                if (MeatSwaps.EndsInMeat(swap))
-                {
-                    AnswerMeatFromSwap(stepIndex);
-                }
-            }
-            SwapsChanged();
-        }
-
-        /// <summary>Counter of the day swap question (water, snack): new units, clamped to the option's max.</summary>
+        /// <summary>Counter of the day swap question: new units, clamped to the option's max.</summary>
         public void SetDaySwapUnits(int stepIndex, string swap, int units)
         {
             CheckInSwapOption option = EditableSwapOption(stepIndex, swap);
@@ -421,6 +396,10 @@ namespace eu.foodmission.platform
             {
                 answer.Swaps[swap] = units;
                 answer.NoSwaps = false;
+                if (MeatSwaps.EndsInMeat(swap))
+                {
+                    AnswerMeatFromSwap(stepIndex, units);
+                }
             }
             SwapsChanged();
         }
@@ -555,7 +534,7 @@ namespace eu.foodmission.platform
         {
             if (TryMissionStep(stepIndex, MissionStepType.Count, out MissionReportStep step, out MissionStepAnswer answer))
             {
-                answer.Count = Math.Clamp(value, 0, step.MaxCount);
+                answer.Count = Math.Clamp(value, 0, step.MaxAnswer);
                 Changed();
             }
         }
@@ -577,7 +556,7 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            int clamped = Math.Clamp(value, 0, step.MaxCount);
+            int clamped = Math.Clamp(value, 0, step.MaxAnswer);
             if (clamped == 0)
             {
                 answer.OptionCounts.Remove(optionIndex);

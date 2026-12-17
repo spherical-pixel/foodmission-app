@@ -61,9 +61,10 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_Count_IsClampedToMax_AndZeroSendsNothing()
+        public void Build_Count_CanPassTheTarget_UpToTwenty_AndZeroSendsNothing()
         {
-            Assert.AreEqual(5, Build("M.B2.1", new MissionStepAnswer { Count = 99 }).Count);
+            Assert.AreEqual(8, Build("M.B2.1", new MissionStepAnswer { Count = 8 }).Count, "the mission asks for 5");
+            Assert.AreEqual(20, Build("M.B2.1", new MissionStepAnswer { Count = 99 }).Count);
             Assert.AreEqual(0, Build("M.B2.1", new MissionStepAnswer { Count = 0 }).Count);
         }
 

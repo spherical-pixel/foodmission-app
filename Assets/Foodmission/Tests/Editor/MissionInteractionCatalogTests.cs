@@ -201,22 +201,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void MissionSwaps_OnlyWaterAndSnackAreRepeatable()
-        {
-            string[] all =
-            {
-                ClientEventTypes.SwapBeefToPork, ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes,
-                ClientEventTypes.SwapPorkToChicken, ClientEventTypes.SwapPorkToLegumes, ClientEventTypes.SwapChickenToLegumes,
-                ClientEventTypes.SwapSugaryDrinkToWater, ClientEventTypes.SwapSnackToFruitNuts, ClientEventTypes.SwapSugaryCerealToOats,
-                ClientEventTypes.SwapReadyMealToHomecooked, ClientEventTypes.SwapProcessedMeatToLegumes
-            };
-
-            CollectionAssert.AreEquivalent(new[] { ClientEventTypes.SwapSugaryDrinkToWater, ClientEventTypes.SwapSnackToFruitNuts },
-                all.Where(MissionSwaps.IsRepeatable).ToArray());
-            Assert.AreEqual(5, MissionSwaps.MaxPerDay);
-        }
-
-        [Test]
         public void MissionSwaps_AsMealReport_KeepsOptionsAndTarget()
         {
             MissionReportStep daySwaps = MissionInteractionCatalog.Get("M.B1.5").Steps.Single();

@@ -4,20 +4,18 @@ using System.Linq;
 
 namespace eu.foodmission.platform
 {
-    /// <summary>One chip or counter of a day's swap question.</summary>
+    /// <summary>One counter of a day's swap question: lunch and dinner can both have the same swap.</summary>
     public sealed class CheckInSwapOption
     {
         public string Swap { get; }
-        public bool IsCounter { get; }
-        /// <summary>Times already logged that day (checked and locked).</summary>
+        /// <summary>Times already logged that day: the counter starts there.</summary>
         public int Logged { get; }
-        /// <summary>New units allowed: 0 or 1 for a chip, up to the counter cap for a counter.</summary>
+        /// <summary>New units allowed, up to the cap of the day: more than the missions need is fine. 0 = only logged.</summary>
         public int Max { get; }
 
-        public CheckInSwapOption(string swap, bool isCounter, int logged, int max)
+        public CheckInSwapOption(string swap, int logged, int max)
         {
             Swap = swap;
-            IsCounter = isCounter;
             Logged = logged;
             Max = max;
         }
@@ -27,8 +25,8 @@ namespace eu.foodmission.platform
     public static class CheckInSwapRules
     {
         /// <summary>
-        /// Chips and counters of a day's swap question: a swap is offered while a mission behind the question still needs
-        /// it after the answers of earlier days, and shown locked when it was already logged that day. Empty = no question.
+        /// Counters of a day's swap question: a swap is offered while a mission behind the question still needs
+        /// it after the answers of earlier days, and shown without room when it was only logged that day. Empty = no question.
         /// </summary>
         public static IReadOnlyList<CheckInSwapOption> Visible(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
         {
@@ -48,23 +46,16 @@ namespace eu.foodmission.platform
             foreach (string swap in question.Swaps)
             {
                 int logged = question.LoggedCount(swap);
-                List<int> lefts = question.Missions
-                    .Where(m => m.Swaps.Contains(swap))
-                    .Select(m => needs[m.Code](swap))
-                    .Where(left => left > 0)
-                    .ToList();
-                if (lefts.Count == 0 && logged == 0)
+                bool isNeeded = question.Missions.Any(m => m.Swaps.Contains(swap) && needs[m.Code](swap));
+                if (!isNeeded && logged == 0)
                 {
                     continue;
                 }
 
-                bool isCounter = MissionSwaps.IsRepeatable(swap);
-                int max = lefts.Count == 0 ? 0
-                    : isCounter ? Math.Max(0, Math.Min(MissionSwaps.MaxPerDay - logged, lefts.Max()))
-                    : logged > 0 ? 0 : 1;
-                options.Add(new CheckInSwapOption(swap, isCounter, logged, max));
+                int max = isNeeded ? Math.Max(0, MissionSwaps.MaxPerDay - logged) : 0;
+                options.Add(new CheckInSwapOption(swap, logged, max));
             }
-            // Only locked chips left: nothing to ask that day
+            // No counter has room: nothing to ask that day
             return options.Any(o => o.Max > 0) ? options : (IReadOnlyList<CheckInSwapOption>)Array.Empty<CheckInSwapOption>();
         }
 
@@ -109,8 +100,8 @@ namespace eu.foodmission.platform
         public static bool IsAnswered(CheckInMealDayAnswer answer) =>
             answer != null && (answer.NoSwaps || answer.Swaps.Values.Any(units => units > 0));
 
-        /// <summary>For one mission: how many more of a swap it still takes after earlier days (0 = not needed).</summary>
-        private static Func<string, int> Needs(CheckInPlan plan, CheckInAnswers answers, int dayIndex, CheckInSwapMission mission)
+        /// <summary>For one mission: whether it still needs a swap after earlier days.</summary>
+        private static Func<string, bool> Needs(CheckInPlan plan, CheckInAnswers answers, int dayIndex, CheckInSwapMission mission)
         {
             var told = new Dictionary<string, int>(StringComparer.Ordinal);
             for (int i = 0; i < dayIndex && i < answers.MealDays.Count; i++)
@@ -129,10 +120,10 @@ namespace eu.foodmission.platform
             if (mission.Spec.IsLevels)
             {
                 var missing = new HashSet<int>(mission.MissingLevels.Where(level => !mission.Spec.Levels[level].Any(told.ContainsKey)));
-                return swap => missing.Any(level => mission.Spec.Levels[level].Contains(swap)) ? 1 : 0;
+                return swap => missing.Any(level => mission.Spec.Levels[level].Contains(swap));
             }
-            int left = Math.Max(0, (mission.Remaining ?? 0) - told.Values.Sum());
-            return _ => left;
+            bool needsMore = (mission.Remaining ?? 0) > told.Values.Sum();
+            return _ => needsMore;
         }
     }
 }

@@ -79,11 +79,14 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void DayWhoseOnlySwapIsLogged_HasNoPage()
+        public void DayWhoseOnlySwapIsAtTheDayCap_HasNoPage()
         {
             CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.I6.1", Now.Date.AddDays(-1)));
             string swap = MissionInteractionCatalog.Get("M.I6.1").Steps[0].Options.Single().EventType;
-            inputs.LoggedSwaps.Add((Now.Date.AddDays(-1).AddHours(13), swap));
+            for (int i = 0; i < MissionSwaps.MaxPerDay; i++)
+            {
+                inputs.LoggedSwaps.Add((Now.Date.AddDays(-1).AddHours(13 + i), swap));
+            }
 
             CheckInPlan plan = CheckInPlanner.Plan(inputs);
 

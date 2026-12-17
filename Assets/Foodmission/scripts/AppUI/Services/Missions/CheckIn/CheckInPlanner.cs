@@ -466,10 +466,10 @@ namespace eu.foodmission.platform
                     logged[swap] = logged.TryGetValue(swap, out int count) ? count + 1 : 1;
                 }
             }
-            // Every swap still needed is already logged that day: nothing left to add
+            // Every swap still needed is at the day's cap: nothing left to add
             bool hasRoom = missions.Any(m => m.Swaps.Any(swap =>
                 (!m.Spec.IsLevels || m.MissingLevels.Any(level => m.Spec.Levels[level].Contains(swap))) &&
-                (!logged.TryGetValue(swap, out int count) || (MissionSwaps.IsRepeatable(swap) && count < MissionSwaps.MaxPerDay))));
+                (!logged.TryGetValue(swap, out int count) || count < MissionSwaps.MaxPerDay)));
             return hasRoom ? new CheckInSwapQuestion(missions, swaps, logged) : null;
         }
 

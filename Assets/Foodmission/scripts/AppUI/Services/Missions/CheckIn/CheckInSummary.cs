@@ -153,7 +153,7 @@ namespace eu.foodmission.platform
             switch (step.Type)
             {
                 case MissionStepType.Count:
-                    int count = Math.Clamp(answer.Count, 0, step.MaxCount);
+                    int count = Math.Clamp(answer.Count, 0, step.MaxAnswer);
                     if (count > 0)
                     {
                         AddWeekSection(week, groups, missionStep.MissionTitle, null, new[] { new CheckInSummaryRow { LabelKey = step.PromptKey, Count = count } });
@@ -169,7 +169,7 @@ namespace eu.foodmission.platform
                     AddWeekSection(week, groups, missionStep.MissionTitle, step.PromptKey, answer.OptionCounts
                         .Where(o => o.Key >= 0 && o.Key < step.Options.Count && o.Value > 0)
                         .OrderBy(o => o.Key)
-                        .Select(o => new CheckInSummaryRow { LabelKey = step.Options[o.Key].LabelKey, Count = Math.Min(o.Value, step.MaxCount) }));
+                        .Select(o => new CheckInSummaryRow { LabelKey = step.Options[o.Key].LabelKey, Count = Math.Min(o.Value, step.MaxAnswer) }));
                     break;
                 case MissionStepType.ProductChecklist:
                     AddWeekSection(week, groups, missionStep.MissionTitle, step.PromptKey, answer.Products
