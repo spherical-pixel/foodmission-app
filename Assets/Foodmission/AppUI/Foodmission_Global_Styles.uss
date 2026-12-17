@@ -3208,6 +3208,13 @@
     margin-top: 4px;
 }
 
+.fm-mission-report-find-product {
+    align-self: center;
+    margin-top: 40px;
+    border-width: 3px;
+    border-color: var(--fm-checkin-border);
+}
+
 .fm-mission-report-chip--locked {
     opacity: 0.6;
 }

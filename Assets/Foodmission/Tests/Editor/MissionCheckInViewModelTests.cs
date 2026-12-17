@@ -262,6 +262,30 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(_vm.HasUnsentAnswers);
         }
 
+        [TestCase("M.B3.2", true, TestName = "CanFindProduct_CountOfProducts")]
+        [TestCase("M.A2.1", true, TestName = "CanFindProduct_ProductChecklist")]
+        [TestCase("M.B4.4", false, TestName = "CanFindProduct_NotAboutProducts_IsFalse")]
+        public async Task CanFindProduct_OnlyOnProductSteps(string code, bool expected)
+        {
+            await LoadAsync(CheckInPlannerTests.M(code));
+
+            Assert.AreEqual(CheckInStepKind.MissionStep, _vm.KindOf(0));
+            Assert.AreEqual(expected, _vm.CanFindProduct(0));
+            Assert.IsFalse(_vm.CanFindProduct(_vm.SummaryStepIndex));
+        }
+
+        [Test]
+        public async Task OpenProductSearch_GoesToTheQuickSearch()
+        {
+            await LoadAsync(CheckInPlannerTests.M("M.B3.2"));
+            string action = null;
+            _vm.NavigationRequested += (a, _) => action = a;
+
+            _vm.OpenProductSearch();
+
+            Assert.AreEqual(Unity.AppUI.Navigation.Generated.Actions.go_to_quicksearch, action);
+        }
+
         [Test]
         public async Task HasUnsentAnswers_AfterPartialSend_IsTrue()
         {

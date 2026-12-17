@@ -173,6 +173,12 @@ namespace eu.foodmission.platform
         /// <summary>Index of the step's item in the plan's list of its kind (MealDays, DayEvents, MissionSteps); -1 for the summary.</summary>
         public int ItemIndexOf(int stepIndex) => stepIndex >= 0 && stepIndex < Plan.StepCount ? Plan.Steps[stepIndex].Index : -1;
 
+        /// <summary>The step asks about products: the search finds them, and their detail also reports for the mission.</summary>
+        public bool CanFindProduct(int stepIndex) => KindOf(stepIndex) == CheckInStepKind.MissionStep &&
+            ProductMissionPlanner.IdFieldOf(Plan.MissionSteps[ItemIndexOf(stepIndex)].Step) != null;
+
+        public void OpenProductSearch() => RaiseNavigationRequested(MissionInteractionCatalog.FindProduct.Action);
+
         public bool IsStepValid(int stepIndex) => ValidateStep(stepIndex);
 
         public IReadOnlyList<CheckInSummaryGroup> BuildSummary() => CheckInSummary.Build(Plan, Answers);

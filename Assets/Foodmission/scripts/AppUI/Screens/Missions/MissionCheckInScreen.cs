@@ -127,15 +127,21 @@ namespace eu.foodmission.platform
 
         protected override void OnCloseRequested()
         {
+            NavController navController = _navController;
+            Leave(() => navController?.PopBackStack());
+        }
+
+        /// <summary>Leaves the check-in, asking first when there are answers that would be lost: coming back starts it again.</summary>
+        private void Leave(Action navigate)
+        {
             if (_viewModel == null || _viewModel.IsSubmitting)
             {
                 return;
             }
-            NavController navController = _navController;
             if (!_viewModel.HasUnsentAnswers)
             {
                 ResetNutriToIdle();
-                navController?.PopBackStack();
+                navigate();
                 return;
             }
             string messageKey = _viewModel.HasPartialSend ? "MISSION_CHECKIN_CLOSE_PARTIAL_MESSAGE" : "MISSION_CHECKIN_CLOSE_MESSAGE";
@@ -143,7 +149,7 @@ namespace eu.foodmission.platform
                 () =>
                 {
                     ResetNutriToIdle();
-                    navController?.PopBackStack();
+                    navigate();
                 },
                 semantic: AlertSemantic.Destructive,
                 confirmLabel: "@UI:MISSION_CHECKIN_CLOSE_CONFIRM");
@@ -943,6 +949,26 @@ namespace eu.foodmission.platform
                     RenderDayChecklist(stepIndex, missionStep, answer, body);
                     break;
             }
+
+            if (_viewModel.CanFindProduct(stepIndex))
+            {
+                body.Add(FindProductButton());
+            }
+        }
+
+        /// <summary>Same search as in the mission detail: the product's data and the mission's card are in its detail.</summary>
+        private FMButton FindProductButton()
+        {
+            var button = new FMButton
+            {
+                title = L(MissionInteractionCatalog.FindProduct.ButtonKey),
+                leadingIcon = "fm-search",
+                variant = ButtonVariant.Default,
+                size = Size.S
+            };
+            button.AddToClassList("fm-mission-report-find-product");
+            button.clicked += () => Leave(() => _viewModel?.OpenProductSearch());
+            return button;
         }
 
         private void RenderProductChecklist(int stepIndex, MissionReportStep step, MissionStepAnswer answer, VisualElement body)
