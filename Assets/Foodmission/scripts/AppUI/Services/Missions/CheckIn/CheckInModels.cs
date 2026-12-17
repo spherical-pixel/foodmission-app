@@ -118,7 +118,7 @@ namespace eu.foodmission.platform
         public bool AppliesTo(string mealType) => MealTypes.Contains(mealType);
     }
 
-    /// <summary>One mission's question about one day (sent in that day's OTHER meal log).</summary>
+    /// <summary>One mission's question about one day (sent in that day's OTHER meal log, or as an event).</summary>
     public sealed class CheckInDayQuestion
     {
         public string MissionCode { get; }
@@ -145,6 +145,8 @@ namespace eu.foodmission.platform
         public bool IsLost { get; }
         /// <summary>All-meals questions: meals of that day logged without the flag. "Yes" is told for them, otherwise they block the mission.</summary>
         public IReadOnlyList<CheckInLoggedMeal> UnflaggedMeals { get; }
+        /// <summary>"Yes" isn't about a meal: sent as an event of that day instead of a meal log.</summary>
+        public bool IsEvent => Step.EventType != null;
         /// <summary>Its counted option asks "in how many meals?".</summary>
         public bool IsCounted => Step.DayQuestion?.CountedOption != null;
         /// <summary>Flag counted by the counted option, null when the question has none.</summary>
@@ -343,26 +345,6 @@ namespace eu.foodmission.platform
         public IReadOnlyList<CheckInMealQuestion> QuestionsFor(string mealType) => Questions.Where(q => q.AppliesTo(mealType)).ToList();
     }
 
-    public sealed class CheckInDayEvent
-    {
-        public string MissionCode { get; }
-        public string MissionTitle { get; }
-        public MissionReportStep Step { get; }
-        public IReadOnlyList<DateTime> OpenDays { get; }
-        /// <summary>Mission start: events dated before it don't count.</summary>
-        public DateTime? StartLocal { get; }
-
-        public CheckInDayEvent(string missionCode, MissionReportStep step, IReadOnlyList<DateTime> openDays, DateTime? startLocal = null,
-            string missionTitle = null)
-        {
-            MissionCode = missionCode;
-            MissionTitle = missionTitle;
-            Step = step;
-            OpenDays = openDays;
-            StartLocal = startLocal;
-        }
-    }
-
     public sealed class CheckInMissionStep
     {
         private static readonly IReadOnlyCollection<string> NoValues = Array.Empty<string>();
@@ -410,7 +392,7 @@ namespace eu.foodmission.platform
 
     public sealed class CheckInPlan
     {
-        public static readonly CheckInPlan Empty = new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInDayEvent>(), new List<CheckInMissionStep>());
+        public static readonly CheckInPlan Empty = new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInMissionStep>());
 
         /// <summary>Missions with nothing left to ask that only wait for their window to end (told on an up-to-date check-in).</summary>
         public IReadOnlyList<CheckInMissionRef> Secured { get; }
@@ -419,7 +401,6 @@ namespace eu.foodmission.platform
 
         /// <summary>Today first, then most recent first: a lower index is asked earlier.</summary>
         public List<CheckInMealDay> MealDays { get; }
-        public List<CheckInDayEvent> DayEvents { get; }
         public List<CheckInMissionStep> MissionSteps { get; }
 
         /// <summary>Local day the plan was made on: it stays "today" even if midnight passes before sending.</summary>
@@ -436,7 +417,7 @@ namespace eu.foodmission.platform
         public int StepCount => Steps.Count;
         public bool IsEmpty => StepCount == 0;
 
-        public CheckInPlan(List<CheckInMealDay> mealDays, List<CheckInDayEvent> dayEvents, List<CheckInMissionStep> missionSteps,
+        public CheckInPlan(List<CheckInMealDay> mealDays, List<CheckInMissionStep> missionSteps,
             IReadOnlyList<CheckInMissionRef> secured = null, IReadOnlyList<CheckInMissionRef> activeMissions = null,
             DateTime today = default, DateTime firstDay = default, DateTime nowLocal = default)
         {
@@ -446,13 +427,11 @@ namespace eu.foodmission.platform
             Secured = secured ?? Array.Empty<CheckInMissionRef>();
             ActiveMissions = activeMissions ?? Array.Empty<CheckInMissionRef>();
             MealDays = mealDays;
-            DayEvents = dayEvents;
             MissionSteps = missionSteps;
             PastDayCount = mealDays.Count(d => d.Day < Today && !d.IsDecided);
 
             var steps = new List<CheckInStepRef>();
             steps.AddRange(Refs(CheckInStepKind.MealDay, mealDays.Count).Where(s => mealDays[s.Index].Day >= Today));
-            steps.AddRange(Refs(CheckInStepKind.DayEvent, dayEvents.Count));
             steps.AddRange(Refs(CheckInStepKind.MissionStep, missionSteps.Count));
             if (PastDayCount > 0)
             {
@@ -502,7 +481,7 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
-        /// Past days the user hasn't told anything about: no meal log at all, or an open day-event day.
+        /// Past days the user hasn't told anything about: no meal log at all, or an open colours day.
         /// Days before <paramref name="notBeforeLocal"/> (e.g. when the quest was first seen) don't count.
         /// </summary>
         public int PendingPastDays(DateTime nowLocal, DateTime? notBeforeLocal = null)
@@ -510,7 +489,6 @@ namespace eu.foodmission.platform
             DateTime today = nowLocal.Date;
             DateTime first = notBeforeLocal?.Date ?? DateTime.MinValue;
             return MealDays.Where(d => d.Waiting.Count > 0).Select(d => d.Day)
-                .Concat(DayEvents.SelectMany(e => e.OpenDays))
                 .Concat(MissionSteps.Where(s => s.Step.Type == MissionStepType.DayChecklist)
                     .SelectMany(s => s.OpenDays.Where(d => s.RecordedValuesFor(d).Count == 0)))
                 .Where(d => d < today && d >= first)
@@ -527,11 +505,6 @@ namespace eu.foodmission.platform
             foreach (CheckInMealDay day in MealDays.OrderBy(d => d.Day))
             {
                 pending.AddRange(day.Waiting.Select(m => (m, day.Day)));
-            }
-            foreach (CheckInDayEvent dayEvent in DayEvents)
-            {
-                var mission = new CheckInMissionRef(dayEvent.MissionCode, dayEvent.MissionTitle, dayEvent.StartLocal);
-                pending.AddRange(dayEvent.OpenDays.Select(d => (mission, d)));
             }
             foreach (CheckInMissionStep step in MissionSteps.Where(s => s.Step.Type == MissionStepType.DayChecklist))
             {
@@ -567,7 +540,6 @@ namespace eu.foodmission.platform
     public sealed class CheckInAnswers
     {
         public readonly List<CheckInMealDayAnswer> MealDays = new List<CheckInMealDayAnswer>();
-        public readonly List<HashSet<DateTime>> DayEvents = new List<HashSet<DateTime>>();
         public readonly List<MissionStepAnswer> MissionSteps = new List<MissionStepAnswer>();
 
         public static CheckInAnswers For(CheckInPlan plan)
@@ -576,10 +548,6 @@ namespace eu.foodmission.platform
             foreach (CheckInMealDay _ in plan.MealDays)
             {
                 answers.MealDays.Add(new CheckInMealDayAnswer());
-            }
-            foreach (CheckInDayEvent _ in plan.DayEvents)
-            {
-                answers.DayEvents.Add(new HashSet<DateTime>());
             }
             foreach (CheckInMissionStep missionStep in plan.MissionSteps)
             {

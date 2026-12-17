@@ -262,24 +262,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void DayEvents_ExcludeCoveredDays_AndRespectMissionStart()
-        {
-            var inputs = Inputs(M("M.A5.4", Now.AddDays(-3)));
-            inputs.CoveredEventDays[ClientEventTypes.FoodWasteFifoOrganized] = new HashSet<DateTime> { Now.Date.AddDays(-2) };
-
-            var plan = CheckInPlanner.Plan(inputs);
-
-            var de = plan.DayEvents.Single();
-            Assert.AreEqual("M.A5.4", de.MissionCode);
-            CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-3), Now.Date.AddDays(-1), Now.Date }, de.OpenDays);
-            Assert.AreEqual(Now.AddDays(-3), de.StartLocal);
-            Assert.AreEqual(0, plan.MealDays.Count);
-
-            inputs.CoveredEventDays[ClientEventTypes.FoodWasteFifoOrganized].UnionWith(new[] { Now.Date.AddDays(-3), Now.Date.AddDays(-1), Now.Date });
-            Assert.AreEqual(0, CheckInPlanner.Plan(inputs).DayEvents.Count, "every day already recorded");
-        }
-
-        [Test]
         public void NonMealEventSteps_AreMissionSteps()
         {
             var plan = CheckInPlanner.Plan(Inputs(M("M.A3.3"), M("M.A5.5")));
@@ -298,15 +280,14 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void PendingPastDays_CountsPastDaysWithoutAnyLog_OrWithOpenDayEvents()
+        public void PendingPastDays_CountsEachPastDayWithoutAnyLogOnce()
         {
             var inputs = Inputs(PerMeal(Now.Date.AddDays(-3)), M("M.A5.4", Now.AddDays(-1)));
             inputs.LoggedMealTypes[Now.Date.AddDays(-3)] = new HashSet<string> { "LUNCH" }; // partially logged: not "missing"
-            inputs.CoveredEventDays[ClientEventTypes.FoodWasteFifoOrganized] = new HashSet<DateTime>();
 
             var plan = CheckInPlanner.Plan(inputs);
 
-            // -2 and -1 have no meals; FIFO is open on -1 too. Today never counts.
+            // -2 and -1 have no meals; -1 waits for both missions. Today never counts.
             Assert.AreEqual(2, plan.PendingPastDays(Now));
         }
 

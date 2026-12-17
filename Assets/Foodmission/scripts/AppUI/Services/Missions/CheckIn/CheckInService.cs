@@ -97,7 +97,7 @@ namespace eu.foodmission.platform
 
                 List<MissionReportStep> daySteps = inputs.Missions
                     .SelectMany(m => m.Interaction.Steps)
-                    .Where(s => (s.Type == MissionStepType.DayPicker || s.Type == MissionStepType.DayChecklist) && !string.IsNullOrEmpty(s.EventType))
+                    .Where(s => s.Type == MissionStepType.DayChecklist && !string.IsNullOrEmpty(s.EventType))
                     .ToList();
                 // Day questions decided by a flag: the days that flag was already recorded
                 string[] dayQuestionTypes = inputs.Missions

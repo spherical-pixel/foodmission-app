@@ -3425,9 +3425,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "An welchen Tagen hast du K\xFChlschrank, Gefrierschrank oder Vorratsschrank
-      so einger\xE4umt, dass das, was zuerst abl\xE4uft, vorne steht und zuerst gegessen
-      wird?"
+    m_Localized: "Hast du K\xFChlschrank, Gefrierschrank oder Vorratsschrank so einger\xE4umt,
+      dass das, was zuerst abl\xE4uft, vorne steht und zuerst gegessen wird?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423

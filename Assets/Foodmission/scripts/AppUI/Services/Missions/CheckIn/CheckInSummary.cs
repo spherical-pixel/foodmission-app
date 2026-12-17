@@ -18,8 +18,6 @@ namespace eu.foodmission.platform
         public string ValueKey { get; set; }
         /// <summary>What was marked, listed under the label.</summary>
         public IReadOnlyList<string> DetailKeys { get; set; } = Array.Empty<string>();
-        /// <summary>Days marked, listed under the label.</summary>
-        public IReadOnlyList<DateTime> DetailDays { get; set; } = Array.Empty<DateTime>();
     }
 
     /// <summary>Rows that count for the same missions, under their "Mission: …" header.</summary>
@@ -73,9 +71,6 @@ namespace eu.foodmission.platform
                         {
                             groups.Add(new CheckInSummaryGroup(plan.MealDays[step.Index].Day, day));
                         }
-                        break;
-                    case CheckInStepKind.DayEvent:
-                        AddDayEvent(week, groups, plan.DayEvents[step.Index], answers.DayEvents[step.Index]);
                         break;
                     case CheckInStepKind.MissionStep:
                         AddMissionStep(week, groups, plan.MissionSteps[step.Index], answers.MissionSteps[step.Index]);
@@ -136,15 +131,6 @@ namespace eu.foodmission.platform
             return question.IsCounted && option == question.Step.DayQuestion.CountedOption
                 ? new CheckInSummaryRow { LabelKey = "MISSION_QDAY_MEAT_COUNT", Count = CheckInDayRules.UnitsOf(question, answer) }
                 : new CheckInSummaryRow { LabelKey = question.Step.PromptKey, ValueKey = question.Step.Options[option].LabelKey };
-        }
-
-        private static void AddDayEvent(List<CheckInSummarySection> week, List<CheckInSummaryGroup> groups, CheckInDayEvent dayEvent, HashSet<DateTime> selected)
-        {
-            List<DateTime> days = selected.Select(d => d.Date).Where(dayEvent.OpenDays.Contains).OrderBy(d => d).ToList();
-            if (days.Count > 0)
-            {
-                AddWeekSection(week, groups, dayEvent.MissionTitle, null, new[] { new CheckInSummaryRow { LabelKey = dayEvent.Step.PromptKey, DetailDays = days } });
-            }
         }
 
         private static void AddMissionStep(List<CheckInSummarySection> week, List<CheckInSummaryGroup> groups, CheckInMissionStep missionStep, MissionStepAnswer answer)

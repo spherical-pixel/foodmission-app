@@ -319,9 +319,6 @@ namespace eu.foodmission.platform
                 case CheckInStepKind.MealDay:
                     RenderMealDay(stepIndex, _viewModel.Plan.MealDays[index], _viewModel.Answers.MealDays[index], body);
                     break;
-                case CheckInStepKind.DayEvent:
-                    RenderDayEvent(stepIndex, _viewModel.Plan.DayEvents[index], _viewModel.Answers.DayEvents[index], Section(body));
-                    break;
                 case CheckInStepKind.MissionStep:
                     RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], Section(body));
                     break;
@@ -929,26 +926,6 @@ namespace eu.foodmission.platform
             body.Add(row);
         }
 
-        private void RenderDayEvent(int stepIndex, CheckInDayEvent dayEvent, HashSet<DateTime> selected, VisualElement body)
-        {
-            AddMissionHeader(body, new[] { (dayEvent.MissionCode, dayEvent.MissionTitle) });
-            // Same cells as the day strip: here tapping a day marks it
-            var row = new VisualElement();
-            row.AddToClassList("fm-checkin-strip");
-            foreach (DateTime day in dayEvent.OpenDays)
-            {
-                DateTime captured = day;
-                VisualElement cell = DayCell(day, selected.Contains(day), () =>
-                {
-                    _viewModel.ToggleEventDay(stepIndex, captured);
-                    RenderStepLater(stepIndex);
-                });
-                cell.AddToClassList("fm-checkin-strip__day--open");
-                row.Add(cell);
-            }
-            body.Add(row);
-        }
-
         private void RenderMissionStep(int stepIndex, CheckInMissionStep missionStep, MissionStepAnswer answer, VisualElement body)
         {
             AddMissionHeader(body, new[] { (missionStep.MissionCode, missionStep.MissionTitle) });
@@ -1219,7 +1196,7 @@ namespace eu.foodmission.platform
                 : row.LabelNumber.HasValue ? LF(row.LabelKey, row.LabelNumber.Value)
                 : MissionPromptText.Question(L(row.LabelKey));
             texts.Add(Line(label, "fm-mission-report-stepper-row__label"));
-            string details = string.Join(", ", row.DetailKeys.Select(L).Concat(row.DetailDays.Select(d => DayLabel(d))));
+            string details = string.Join(", ", row.DetailKeys.Select(L));
             if (details.Length > 0)
             {
                 texts.Add(Line(details, "fm-checkin-summary__details"));

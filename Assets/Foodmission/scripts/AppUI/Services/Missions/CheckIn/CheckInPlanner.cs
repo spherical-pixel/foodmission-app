@@ -21,7 +21,6 @@ namespace eu.foodmission.platform
         public static CheckInPlan Plan(CheckInInputs inputs)
         {
             var mealByDay = new SortedDictionary<DateTime, List<MealContribution>>();
-            var dayEvents = new List<(string Code, string Title, MissionReportStep Step, SortedSet<DateTime> Days, DateTime? Start)>();
             var dayQuestions = new List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window, int? Remaining)>();
             var counterSteps = new List<(CheckInMission Mission, MissionReportStep Step, IReadOnlyList<DateTime> Window)>();
             var missionSteps = new List<CheckInMissionStep>();
@@ -81,24 +80,6 @@ namespace eu.foodmission.platform
                                         HintKey = MealStepHints.KeyFor(step)
                                     });
                                 }
-                            }
-                            break;
-
-                        case MissionStepType.DayPicker:
-                            var existing = dayEvents.FindIndex(d => d.Step.EventType == step.EventType);
-                            if (existing >= 0)
-                            {
-                                dayEvents[existing].Days.UnionWith(window);
-                                // Latest start: an event dated on that day must count for every mission sharing it
-                                DateTime? start = dayEvents[existing].Start;
-                                if (mission.StartLocal.HasValue && (!start.HasValue || mission.StartLocal.Value > start.Value))
-                                {
-                                    dayEvents[existing] = (dayEvents[existing].Code, dayEvents[existing].Title, step, dayEvents[existing].Days, mission.StartLocal);
-                                }
-                            }
-                            else
-                            {
-                                dayEvents.Add((mission.Code, mission.Title, step, new SortedSet<DateTime>(window), mission.StartLocal));
                             }
                             break;
 
@@ -247,20 +228,9 @@ namespace eu.foodmission.platform
                     open.Length > 0 ? DoneMealsFor(inputs, dayKey, entry.Value, questions) : null));
             }
 
-            var openDayEvents = new List<CheckInDayEvent>();
-            foreach (var (code, title, step, days, start) in dayEvents)
-            {
-                inputs.CoveredEventDays.TryGetValue(step.EventType, out HashSet<DateTime> covered);
-                List<DateTime> open = days.Where(d => covered == null || !covered.Contains(d)).ToList();
-                if (open.Count > 0)
-                {
-                    openDayEvents.Add(new CheckInDayEvent(code, step, open, start, title));
-                }
-            }
-
             DateTime today = inputs.NowLocal.Date;
             DateTime firstDay = askable.Select(m => MissionReportDays.Allowed(m.StartLocal, inputs.NowLocal)[0]).DefaultIfEmpty(today).Min();
-            return new CheckInPlan(mealDays, openDayEvents, missionSteps, secured,
+            return new CheckInPlan(mealDays, missionSteps, secured,
                 inputs.Missions.Select(m => new CheckInMissionRef(m.Code, m.Title, m.StartLocal)).ToList(), today, firstDay, inputs.NowLocal);
         }
 

@@ -20,7 +20,6 @@ namespace eu.foodmission.platform
         Count,
         OptionPicker,
         MealReport,
-        DayPicker,
         YesNo,
         ProductChecklist,
         DayChecklist,
@@ -166,14 +165,14 @@ namespace eu.foodmission.platform
 
         public MissionStepType Type { get; }
         public string PromptKey { get; }
-        /// <summary>Count / YesNo / DayPicker: event sent. MealReport: fixed meal-log flag or swap (null when chosen per meal).</summary>
+        /// <summary>Count / YesNo: event sent. DayQuestion: set when "Yes" isn't about a meal, so it is sent as an event of that day. MealReport: fixed meal-log flag or swap (null when chosen per meal).</summary>
         public string EventType { get; }
         /// <summary>Metadata field filled with a synthetic distinct id (rule distinctBy), e.g. productId. Null = none.</summary>
         public string DistinctField { get; }
         /// <summary>Metadata always sent (rule where filters), e.g. comparedWith = GREEN_SCORE.</summary>
         public IReadOnlyDictionary<string, object> FixedMetadata { get; }
         public IReadOnlyList<MissionStepOption> Options { get; }
-        /// <summary>What the mission asks for. Count: value. OptionPicker: per option. MealReport: meals. DayPicker: days.</summary>
+        /// <summary>What the mission asks for. Count: value. OptionPicker: per option. MealReport: meals. DayQuestion: days.</summary>
         public int MaxCount { get; }
         /// <summary>
         /// Count / OptionPicker: most that can be told at once. People can do more than the mission asks for, so it is only a guard

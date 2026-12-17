@@ -3439,9 +3439,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "Ob katerih dneh si pospravil/pospravila hladilnik, zamrzovalnik
-      ali omaro tako, da so izdelki, ki jim rok uporabe pote\u010De najprej, spredaj
-      in se prvi porabijo?"
+    m_Localized: "Ali si pospravil/pospravila hladilnik, zamrzovalnik ali omaro tako,
+      da so izdelki, ki jim rok uporabe pote\u010De najprej, spredaj in se prvi porabijo?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423

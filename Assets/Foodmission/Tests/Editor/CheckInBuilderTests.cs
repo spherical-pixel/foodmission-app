@@ -86,13 +86,13 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_DayEventsAndMissionSteps_UseRunningIndexes()
+        public void Build_EventDayQuestionsAndMissionSteps_UseRunningIndexes()
         {
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(
                 CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.A5.4", Now.AddDays(-1)), CheckInPlannerTests.M("M.B2.1")));
             var answers = CheckInAnswers.For(plan);
-            answers.MealDays[plan.MealDays.Count - 1].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
-            answers.DayEvents[0].Add(Now.Date);
+            answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+            answers.MealDays[0].DayAnswers["M.A5.4"] = 0;
             answers.MissionSteps[0].Count = 2;
 
             var items = CheckInBuilder.Build(plan, answers, "r1", Now);
@@ -102,33 +102,6 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(ClientEventTypes.FoodWasteFifoOrganized, items[1].Event.eventType);
             CollectionAssert.AreEqual(new[] { "mission-report:r1:1", "mission-report:r1:2", "mission-report:r1:3" },
                 items.Skip(1).Select(i => i.Event.idempotencyKey).ToArray());
-        }
-
-        [Test]
-        public void Build_DayEvent_IgnoresDaysThatAreNotOpen()
-        {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.4", Now.AddDays(-2))));
-            var answers = CheckInAnswers.For(plan);
-            answers.DayEvents[0].Add(Now.Date.AddDays(-3));
-            answers.DayEvents[0].Add(Now.Date.AddDays(1));
-            Assert.AreEqual(0, CheckInBuilder.Build(plan, answers, "r1", Now).Count);
-
-            answers.DayEvents[0].Add(Now.Date.AddDays(-1));
-            Assert.AreEqual(1, CheckInBuilder.Build(plan, answers, "r1", Now).Count);
-        }
-
-        [Test]
-        public void Build_DayEvent_OnMissionStartDay_IsDatedAtTheStart()
-        {
-            // Started at 18:00, after the noon a past day is dated at
-            DateTime start = Now.AddDays(-2);
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.4", start)));
-            var answers = CheckInAnswers.For(plan);
-            answers.DayEvents[0].Add(start.Date);
-
-            var item = CheckInBuilder.Build(plan, answers, "r1", Now).Single();
-
-            Assert.AreEqual(start.ToUniversalTime().ToString("o"), item.Event.createdAt);
         }
 
         [Test]

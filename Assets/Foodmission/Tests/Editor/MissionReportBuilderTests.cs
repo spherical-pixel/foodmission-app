@@ -14,6 +14,8 @@ namespace eu.foodmission.platform.Tests
         private static List<PendingReportItem> Build(string code, params MissionStepAnswer[] answers) =>
             MissionReportBuilder.Build(code, MissionInteractionCatalog.Get(code).Steps, answers, "r1", null, Now);
 
+        private static void Colour(MissionStepAnswer answer, DateTime day) => answer.DayValues[day] = new HashSet<int> { 0 };
+
         private static Dictionary<string, object> Meta(PendingReportItem item) => (Dictionary<string, object>)item.Event.metadata;
 
         [Test]
@@ -91,32 +93,32 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_DayPicker_SendsOneEventPerDay_DatedAtLocalNoon()
+        public void Build_DayChecklist_SendsOneEventPerDay_DatedAtLocalNoon()
         {
             var answer = new MissionStepAnswer();
-            answer.Days.Add(Now.Date.AddDays(-1));
-            answer.Days.Add(Now.Date);
+            Colour(answer, Now.Date.AddDays(-1));
+            Colour(answer, Now.Date);
 
-            var items = Build("M.A5.4", answer);
+            var items = Build("M.A6.1", answer);
 
             Assert.AreEqual(2, items.Count);
-            Assert.IsTrue(items.All(i => i.Event.eventType == ClientEventTypes.FoodWasteFifoOrganized));
+            Assert.IsTrue(items.All(i => i.Event.eventType == ClientEventTypes.NutritionRainbowColoursLogged));
             CollectionAssert.AreEqual(
                 new[] { Now.Date.AddDays(-1).AddHours(12).ToUniversalTime().ToString("o"), Now.Date.AddHours(12).ToUniversalTime().ToString("o") },
                 items.Select(i => i.Event.createdAt).ToArray());
         }
 
         [Test]
-        public void Build_DayPicker_NeverDatesBeforeMissionStartOrAfterNow()
+        public void Build_DayChecklist_NeverDatesBeforeMissionStartOrAfterNow()
         {
             // Backend rules ignore events before the mission's startedAt
             DateTime start = Now.Date.AddDays(-2).AddHours(14);
             DateTime morning = Now.Date.AddHours(10);
             var answer = new MissionStepAnswer();
-            answer.Days.Add(start.Date);
-            answer.Days.Add(morning.Date);
+            Colour(answer, start.Date);
+            Colour(answer, morning.Date);
 
-            var items = MissionReportBuilder.Build("M.A5.4", MissionInteractionCatalog.Get("M.A5.4").Steps, new[] { answer }, "r1", start, morning);
+            var items = MissionReportBuilder.Build("M.A6.1", MissionInteractionCatalog.Get("M.A6.1").Steps, new[] { answer }, "r1", start, morning);
 
             CollectionAssert.AreEqual(
                 new[] { start.ToUniversalTime().ToString("o"), morning.ToUniversalTime().ToString("o") },
@@ -136,12 +138,12 @@ namespace eu.foodmission.platform.Tests
         public void Build_DropsDaysOutsideAllowedWindow()
         {
             var answer = new MissionStepAnswer();
-            answer.Days.Add(Now.Date.AddDays(-10));
-            answer.Days.Add(Now.Date.AddDays(1));
-            answer.Days.Add(Now.Date.AddDays(-4));
-            answer.Days.Add(Now.Date.AddDays(-3));
+            Colour(answer, Now.Date.AddDays(-10));
+            Colour(answer, Now.Date.AddDays(1));
+            Colour(answer, Now.Date.AddDays(-4));
+            Colour(answer, Now.Date.AddDays(-3));
 
-            var items = MissionReportBuilder.Build("M.A5.4", MissionInteractionCatalog.Get("M.A5.4").Steps, new[] { answer }, "r1", Now.AddDays(-3), Now);
+            var items = MissionReportBuilder.Build("M.A6.1", MissionInteractionCatalog.Get("M.A6.1").Steps, new[] { answer }, "r1", Now.AddDays(-3), Now);
 
             Assert.AreEqual(1, items.Count, "only the mission start day is inside the window");
         }

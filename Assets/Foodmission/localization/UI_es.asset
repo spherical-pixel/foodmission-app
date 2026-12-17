@@ -3434,8 +3434,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "\xBFQu\xE9 d\xEDas ordenaste la nevera, el congelador o la despensa
-      para que lo que caduca antes quede delante y se consuma primero?"
+    m_Localized: "\xBFOrdenaste la nevera, el congelador o la despensa para que lo
+      que caduca antes quede delante y se consuma primero?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423

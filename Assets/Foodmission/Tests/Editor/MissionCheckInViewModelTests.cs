@@ -76,12 +76,12 @@ namespace eu.foodmission.platform.Tests
         {
             await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.A5.4", Now), CheckInPlannerTests.M("M.B2.1"));
 
-            Assert.AreEqual(1 + 1 + 1 + 1 + 1 + 1, _vm.StepCount);
+            Assert.AreEqual(5, _vm.StepCount);
             CollectionAssert.AreEqual(
-                new[] { CheckInStepKind.MealDay, CheckInStepKind.DayEvent, CheckInStepKind.MissionStep, CheckInStepKind.CatchUp, CheckInStepKind.MealDay, CheckInStepKind.Summary },
+                new[] { CheckInStepKind.MealDay, CheckInStepKind.MissionStep, CheckInStepKind.CatchUp, CheckInStepKind.MealDay, CheckInStepKind.Summary },
                 Enumerable.Range(0, _vm.StepCount).Select(_vm.KindOf).ToArray());
-            Assert.AreEqual(0, _vm.ItemIndexOf(2));
-            Assert.AreEqual(1, _vm.ItemIndexOf(4), "yesterday is the second day page");
+            Assert.AreEqual(0, _vm.ItemIndexOf(1));
+            Assert.AreEqual(1, _vm.ItemIndexOf(3), "yesterday is the second day page");
             Assert.AreEqual("MISSION_CHECKIN_Q_MEALS_TODAY", _vm.NutriPromptKey);
         }
 
@@ -494,22 +494,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task ToggleEventDay_OnlyOpenDays()
-        {
-            await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
-
-            _vm.ToggleEventDay(0, Now.Date.AddDays(1));
-            _vm.ToggleEventDay(0, Now.Date.AddDays(-7));
-            Assert.AreEqual(0, _vm.Answers.DayEvents[0].Count, "future and out-of-window days are not open");
-
-            _vm.ToggleEventDay(0, Now.Date);
-            Assert.AreEqual(1, _vm.Answers.DayEvents[0].Count);
-
-            _vm.ToggleEventDay(0, Now.Date);
-            Assert.AreEqual(0, _vm.Answers.DayEvents[0].Count);
-        }
-
-        [Test]
         public async Task BuildSummary_HasOneGroupPerDayWithSomethingToSend()
         {
             await LoadAsync(CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B2.1"));
@@ -544,7 +528,7 @@ namespace eu.foodmission.platform.Tests
             inputs.NowLocal = beforeMidnight;
             _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((CheckInPlanner.Plan(inputs), (ApiErrorResponse)null));
             await _vm.LoadAsync();
-            _vm.ToggleEventDay(0, beforeMidnight.Date);
+            _vm.SetDayAnswer(0, "M.A5.4", 0);
 
             _vm.Clock = () => beforeMidnight.AddMinutes(20);
             await CompleteAsync();
@@ -560,7 +544,7 @@ namespace eu.foodmission.platform.Tests
             _vm.CheckInCompleted += o => outcome = o;
             _missions.Setup(m => m.GetMissionProgressAsync("M.A5.4", It.IsAny<string>())).ThrowsAsync(new Exception("boom"));
             await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
-            _vm.ToggleEventDay(0, Now.Date);
+            _vm.SetDayAnswer(0, "M.A5.4", 0);
 
             UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("boom"));
             await CompleteAsync();
@@ -576,7 +560,7 @@ namespace eu.foodmission.platform.Tests
             int completions = 0;
             _vm.CheckInCompleted += _ => completions++;
             await LoadAsync(CheckInPlannerTests.M("M.A5.4"));
-            _vm.ToggleEventDay(0, Now.Date);
+            _vm.SetDayAnswer(0, "M.A5.4", 0);
 
             await CompleteAsync();
             await _vm.GoNextAsync();
@@ -1080,7 +1064,7 @@ namespace eu.foodmission.platform.Tests
             CheckInPlan source = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.B6.2", 0f)));
             List<CheckInMealDay> days = source.MealDays
                 .Select((d, i) => new CheckInMealDay(d.Day, d.HasAnyLog, d.OpenMealTypes, d.Questions, dayQuestions: d.DayQuestions, pending: i == 2 ? CheckInPending.None : CheckInPending.Questions)).ToList();
-            await LoadPlanAsync(new CheckInPlan(days, new List<CheckInDayEvent>(), new List<CheckInMissionStep>(), today: source.Today, firstDay: source.FirstDay));
+            await LoadPlanAsync(new CheckInPlan(days, new List<CheckInMissionStep>(), today: source.Today, firstDay: source.FirstDay));
             Assert.AreEqual(2, _vm.Plan.PastDayCount);
             // today, catch-up, 2 open past days, summary
             Assert.AreEqual(5, _vm.ProgressCount);

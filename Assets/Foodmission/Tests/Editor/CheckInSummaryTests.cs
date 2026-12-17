@@ -129,25 +129,12 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Days_InPageOrder_AndTheWeekInOneGroupWithoutDay()
         {
-            Load(M("M.B6.2", Today.AddDays(-1)), M("M.A5.4", Today.AddDays(-1)));
+            Load(M("M.B6.2", Today.AddDays(-1)), M("M.B2.1", Today.AddDays(-1)));
             _answers.MealDays[0].DayAnswers["M.B6.2"] = 0;
             _answers.MealDays[1].DayAnswers["M.B6.2"] = 0;
-            _answers.DayEvents[0].Add(Today);
+            _answers.MissionSteps[0].Count = 1;
 
             CollectionAssert.AreEqual(new DateTime?[] { Today, null, Today.AddDays(-1) }, Summary().Select(g => g.Day).ToArray());
-        }
-
-        [Test]
-        public void DayEvent_ListsTheMarkedDaysInOrder()
-        {
-            Load(M("M.A5.4", Today.AddDays(-2)));
-            _answers.DayEvents[0].Add(Today);
-            _answers.DayEvents[0].Add(Today.AddDays(-2));
-
-            CheckInSummaryRow row = OnlySection().Rows.Single();
-
-            Assert.AreEqual("MISSION_QD_FOOD_WASTE_FIFO_ORGANIZED", row.LabelKey);
-            CollectionAssert.AreEqual(new[] { Today.AddDays(-2), Today }, row.DetailDays);
         }
 
         [Test]
@@ -189,7 +176,7 @@ namespace eu.foodmission.platform.Tests
             string prompt = "MISSION_Q_TEST";
             var options = new[] { new MissionStepOption("OPTION_A", "EVENT_A", null), new MissionStepOption("OPTION_B", "EVENT_B", null) };
             var step = new MissionReportStep(type, prompt, "EVENT", null, null, type == MissionStepType.OptionPicker ? options : null, 5, false, null);
-            _plan = new CheckInPlan(new List<CheckInMealDay>(), new List<CheckInDayEvent>(),
+            _plan = new CheckInPlan(new List<CheckInMealDay>(),
                 new List<CheckInMissionStep> { new CheckInMissionStep("M.T0.2", "Test mission", step, Today) }, today: Today, nowLocal: Now);
             _answers = CheckInAnswers.For(_plan);
             _answers.MissionSteps[0].Count = 3;

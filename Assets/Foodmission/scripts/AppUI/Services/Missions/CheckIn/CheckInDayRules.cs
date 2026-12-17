@@ -75,7 +75,7 @@ namespace eu.foodmission.platform
 
             CheckInMealDay day = plan.MealDays[dayIndex];
             bool sendsMeal = TellsAMeal(day, answer);
-            bool sendsDayFlag = visible.Any(q => EventOf(q, answer) != null);
+            bool sendsDayFlag = visible.Any(q => !q.IsEvent && EventOf(q, answer) != null);
             bool sendsCounter = CheckInCounterRules.Visible(plan, answers, dayIndex).Any(c => CheckInCounterRules.Units(c, answer) > 0);
             bool sendsSwap = CheckInSwapRules.Visible(plan, answers, dayIndex).Any(o => answer.Swaps.TryGetValue(o.Swap, out int units) && units > 0);
             return sendsMeal || sendsDayFlag || sendsCounter || sendsSwap ? unanswered : new List<CheckInDayQuestion>();

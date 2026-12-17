@@ -176,7 +176,7 @@ namespace eu.foodmission.platform
         public CheckInStepKind KindOf(int stepIndex) =>
             stepIndex >= 0 && stepIndex < Plan.StepCount ? Plan.Steps[stepIndex].Kind : CheckInStepKind.Summary;
 
-        /// <summary>Index of the step's item in the plan's list of its kind (MealDays, DayEvents, MissionSteps); -1 for the summary.</summary>
+        /// <summary>Index of the step's item in the plan's list of its kind (MealDays, MissionSteps); -1 for the summary.</summary>
         public int ItemIndexOf(int stepIndex) => stepIndex >= 0 && stepIndex < Plan.StepCount ? Plan.Steps[stepIndex].Index : -1;
 
         /// <summary>The step asks about products: the search finds them, and their detail also reports for the mission.</summary>
@@ -515,27 +515,6 @@ namespace eu.foodmission.platform
         public IReadOnlyList<CheckInDayQuestion> MissingRequired(int stepIndex) =>
             KindOf(stepIndex) == CheckInStepKind.MealDay ? CheckInDayRules.MissingRequired(Plan, Answers, ItemIndexOf(stepIndex)) : Array.Empty<CheckInDayQuestion>();
 
-        public void ToggleEventDay(int stepIndex, DateTime day)
-        {
-            if (!CanEdit(stepIndex, CheckInStepKind.DayEvent))
-            {
-                return;
-            }
-
-            int index = ItemIndexOf(stepIndex);
-            CheckInDayEvent dayEvent = Plan.DayEvents[index];
-            HashSet<DateTime> days = Answers.DayEvents[index];
-            if (!dayEvent.OpenDays.Contains(day.Date))
-            {
-                return;
-            }
-            if (!days.Remove(day.Date) && days.Count < dayEvent.Step.MaxCount)
-            {
-                days.Add(day.Date);
-            }
-            Changed();
-        }
-
         public void SetCount(int stepIndex, int value)
         {
             if (TryMissionStep(stepIndex, MissionStepType.Count, out MissionReportStep step, out MissionStepAnswer answer))
@@ -746,7 +725,7 @@ namespace eu.foodmission.platform
             }
             for (int i = 0; i < SummaryStepIndex; i++)
             {
-                if ((KindOf(i) == CheckInStepKind.DayEvent || KindOf(i) == CheckInStepKind.MissionStep) && !_enteredSteps.Contains(i))
+                if (KindOf(i) == CheckInStepKind.MissionStep && !_enteredSteps.Contains(i))
                 {
                     return i;
                 }
@@ -969,7 +948,6 @@ namespace eu.foodmission.platform
         private string PromptKeyFor(int stepIndex) => KindOf(stepIndex) switch
         {
             CheckInStepKind.MealDay => MealDayPromptKeyFor(Plan.MealDays[ItemIndexOf(stepIndex)]),
-            CheckInStepKind.DayEvent => Plan.DayEvents[ItemIndexOf(stepIndex)].Step.PromptKey,
             CheckInStepKind.MissionStep => Plan.MissionSteps[ItemIndexOf(stepIndex)].Step.PromptKey,
             CheckInStepKind.CatchUp => CatchUpPromptKey,
             _ => !IsSummaryEmpty ? SummaryPromptKey : AnsweredDays().Count > 0 ? ThanksPromptKey : EmptySummaryPromptKey

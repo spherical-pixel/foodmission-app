@@ -41,21 +41,16 @@ namespace eu.foodmission.platform.Tests
             };
         }
 
-        /// <summary>A plan whose FIFO day event has <paramref name="days"/> open past days.</summary>
-        private CheckInPlan PlanWithPendingDays(int days)
-        {
-            var open = new List<DateTime>();
-            for (int i = 1; i <= days; i++)
-            {
-                open.Add(_now.ToLocalTime().Date.AddDays(-i));
-            }
-            var dayEvents = new List<CheckInDayEvent>();
-            if (open.Count > 0)
-            {
-                dayEvents.Add(new CheckInDayEvent("M.A5.4", MissionInteractionCatalog.Get("M.A5.4").Steps[0], open));
-            }
-            return new CheckInPlan(new List<CheckInMealDay>(), dayEvents, new List<CheckInMissionStep>());
-        }
+        /// <summary>A plan with <paramref name="days"/> past days waiting for a mission.</summary>
+        private CheckInPlan PlanWithPendingDays(int days) =>
+            PlanOf((new CheckInMissionRef("M.A5.4", null, null), Enumerable.Range(1, days).ToArray()));
+
+        private CheckInPlan PlanOf(params (CheckInMissionRef Mission, int[] DaysAgo)[] waiting) => new CheckInPlan(
+            waiting.SelectMany(w => w.DaysAgo).Distinct().OrderBy(d => d)
+                .Select(d => new CheckInMealDay(_now.ToLocalTime().Date.AddDays(-d), false, Array.Empty<string>(), new List<CheckInMealQuestion>(),
+                    waiting: waiting.Where(w => w.DaysAgo.Contains(d)).Select(w => w.Mission).ToList()))
+                .ToList(),
+            new List<CheckInMissionStep>());
 
         /// <summary>Lets the service see the current quest <paramref name="days"/> days ago, with nothing pending then.</summary>
         private async Task SeeQuestDaysAgo(int days)
@@ -330,15 +325,11 @@ namespace eu.foodmission.platform.Tests
 
         // ── Missing-days nudge names the mission (spec 2026-10-27 §7) ──
 
-        private CheckInDayEvent TitledDayEvent(string code, string title, DateTime startLocal, params int[] daysAgo) =>
-            new CheckInDayEvent(code, MissionInteractionCatalog.Get("M.A5.4").Steps[0],
-                daysAgo.Select(d => _now.ToLocalTime().Date.AddDays(-d)).ToList(), startLocal, title);
+        private static (CheckInMissionRef, int[]) Waiting(string code, string title, DateTime startLocal, params int[] daysAgo) =>
+            (new CheckInMissionRef(code, title, startLocal), daysAgo);
 
-        private void PlanWith(params CheckInDayEvent[] dayEvents)
-        {
-            var plan = new CheckInPlan(new List<CheckInMealDay>(), dayEvents.ToList(), new List<CheckInMissionStep>());
-            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((plan, (ApiErrorResponse)null));
-        }
+        private void PlanWith(params (CheckInMissionRef, int[])[] waiting) =>
+            _checkIn.Setup(c => c.LoadPlanAsync()).ReturnsAsync((PlanOf(waiting), (ApiErrorResponse)null));
 
         [Test]
         public async Task MissingDaysNudge_NamesSoonestDeadlineMission()
@@ -346,8 +337,8 @@ namespace eu.foodmission.platform.Tests
             await SeeQuestDaysAgo(6);
             DateTime today = _now.ToLocalTime().Date;
             PlanWith(
-                TitledDayEvent("M.X1", "Later", today.AddDays(-2), 1, 2),
-                TitledDayEvent("M.X2", "Sooner", today.AddDays(-5), 3, 1, 2));
+                Waiting("M.X1", "Later", today.AddDays(-2), 1, 2),
+                Waiting("M.X2", "Sooner", today.AddDays(-5), 3, 1, 2));
 
             var nudge = await _service.GetNudgeAsync();
 
@@ -361,7 +352,7 @@ namespace eu.foodmission.platform.Tests
         public async Task MissingDaysNudge_SingleMission_NoOthersWaiting()
         {
             await SeeQuestDaysAgo(6);
-            PlanWith(TitledDayEvent("M.X1", "Only", _now.ToLocalTime().Date.AddDays(-5), 1, 2));
+            PlanWith(Waiting("M.X1", "Only", _now.ToLocalTime().Date.AddDays(-5), 1, 2));
 
             var nudge = await _service.GetNudgeAsync();
 

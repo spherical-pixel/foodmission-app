@@ -75,18 +75,14 @@ namespace eu.foodmission.platform
                     if (flag != null)
                     {
                         items.AddRange(question.UnflaggedMeals.Select(m => FlagEvent(flag, m)));
+                        if (question.IsEvent)
+                        {
+                            MissionReportBuilder.AddDayEvent(items, question.MissionCode, reportId, question.Step, day.Day, question.StartLocal, nowLocal);
+                        }
                     }
                 }
 
                 AddDayLogs(items, plan, answers, i, dayQuestions, allMealsFlags, nowLocal);
-            }
-
-            for (int i = 0; i < plan.DayEvents.Count && i < answers.DayEvents.Count; i++)
-            {
-                CheckInDayEvent dayEvent = plan.DayEvents[i];
-                var answer = new MissionStepAnswer();
-                answer.Days.AddRange(answers.DayEvents[i].Where(d => dayEvent.OpenDays.Contains(d.Date)).Select(d => d.Date));
-                items.AddRange(MissionReportBuilder.Build(dayEvent.MissionCode, new[] { dayEvent.Step }, new[] { answer }, reportId, dayEvent.StartLocal, nowLocal, items.Count));
             }
 
             for (int i = 0; i < plan.MissionSteps.Count && i < answers.MissionSteps.Count; i++)
@@ -124,7 +120,7 @@ namespace eu.foodmission.platform
             var starts = new List<DateTime?>();
 
             // With meals to flag the day is logged already
-            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0 && q.UnflaggedMeals.Count == 0))
+            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0 && q.UnflaggedMeals.Count == 0 && !q.IsEvent))
             {
                 string flag = CheckInDayRules.EventOf(question, answer);
                 if (flag != null)

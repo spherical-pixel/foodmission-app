@@ -65,6 +65,9 @@ namespace eu.foodmission.platform.Tests
             _service = new CheckInService(_store, _quests.Object, _missions.Object, _mealLogs.Object, _gamification.Object, _storage, _auth.Object) { Clock = () => Now };
         }
 
+        private static DateTime[] DaysAskingFifo(CheckInPlan plan) =>
+            plan.MealDays.Where(d => d.DayQuestions.Any(q => q.MissionCode == "M.A5.4")).Select(d => d.Day).ToArray();
+
         private void StartMissionToo(string code, DateTime startedLocal)
         {
             // Since backend #424 only started missions are active: give the mission a started row
@@ -93,7 +96,7 @@ namespace eu.foodmission.platform.Tests
             CollectionAssert.AreEqual(new[] { Now.Date, Now.Date.AddDays(-1) }, plan.MealDays.Select(d => d.Day).ToArray());
             Assert.IsFalse(plan.MealDays[1].OpenMealTypes.Contains("LUNCH"));
             // A5.4 since 2 days ago, -2 already recorded
-            CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-1), Now.Date }, plan.DayEvents.Single().OpenDays);
+            CollectionAssert.AreEqual(new[] { Now.Date, Now.Date.AddDays(-1) }, DaysAskingFifo(plan));
             // B2.1 completed, A2.1 pending rule → no mission steps
             Assert.AreEqual(0, plan.MissionSteps.Count);
         }
@@ -214,8 +217,8 @@ namespace eu.foodmission.platform.Tests
             var (plan, error) = await _service.LoadPlanAsync();
 
             Assert.IsNull(error);
-            Assert.AreEqual(0, plan.MealDays.Count, "the failed meal mission asks nothing");
-            Assert.AreEqual(1, plan.DayEvents.Count);
+            Assert.IsTrue(plan.MealDays.All(d => d.OpenMealTypes.Count == 0 && d.MealMissions.Count == 0), "the failed meal mission asks nothing");
+            Assert.IsNotEmpty(DaysAskingFifo(plan));
         }
 
         [Test]
@@ -275,7 +278,7 @@ namespace eu.foodmission.platform.Tests
             var (plan, error) = await _service.LoadPlanAsync();
 
             Assert.IsNull(error);
-            CollectionAssert.AreEqual(new[] { Now.Date.AddDays(-1), Now.Date }, plan.DayEvents.Single().OpenDays);
+            CollectionAssert.AreEqual(new[] { Now.Date, Now.Date.AddDays(-1) }, DaysAskingFifo(plan));
         }
 
         [Test]
@@ -347,7 +350,7 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task LoadPlan_DayEvents_AreLoadedApartFromProductEvents()
+        public async Task LoadPlan_DayEventTypes_AreLoadedApartFromProductEvents()
         {
             SetQuest("M.A5.4", "M.B2.5");
             _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync((new[]

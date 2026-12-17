@@ -98,7 +98,7 @@ namespace eu.foodmission.platform
             { "M.A5.1", Auto(Counters(7, ClientEventTypes.FoodWasteHalfPlateSaved)) },
             { "M.A5.2", Auto(Counters(7, ClientEventTypes.FoodWasteFullPlateSaved)) },
             { "M.A5.3", Auto(Counters(4, ClientEventTypes.FoodWasteExpiredConsumed)) },
-            { "M.A5.4", Manual(Days(ClientEventTypes.FoodWasteFifoOrganized, 3)) },
+            { "M.A5.4", Manual(EventDays("MISSION_QDAY_FIFO", 3, ClientEventTypes.FoodWasteFifoOrganized)) },
             { "M.A5.5", Manual(Confirm(ClientEventTypes.FoodWasteMealPlanned, "MISSION_Q_M_A5_5_WEEK_PLANNED"), Confirm(ClientEventTypes.FoodWasteFridgePantryChecked)) },
             // A6 — Nutrition (advanced)
             { "M.A6.1", Manual(DayValues("MISSION_QD_RAINBOW_COLOURS", ClientEventTypes.NutritionRainbowColoursLogged, "colours",
@@ -222,8 +222,6 @@ namespace eu.foodmission.platform
 
         private static string Q(string eventType) => "MISSION_Q_" + eventType;
 
-        private static string QDays(string eventType) => "MISSION_QD_" + eventType;
-
         private static IReadOnlyDictionary<string, object> Meta(string key, object value) =>
             new Dictionary<string, object> { { key, value } };
 
@@ -240,10 +238,6 @@ namespace eu.foodmission.platform
 
         private static MissionReportStep Confirm(string eventType, string promptKey = null) =>
             new MissionReportStep(MissionStepType.YesNo, promptKey ?? Q(eventType), eventType, null, NoMetadata, null, 1, false, null);
-
-        /// <summary>One event per picked day, dated on that day (createdAt).</summary>
-        private static MissionReportStep Days(string eventType, int max) =>
-            new MissionReportStep(MissionStepType.DayPicker, QDays(eventType), eventType, null, NoMetadata, null, max, false, null);
 
         /// <summary>Quick meal logs whose flag is chosen per meal.</summary>
         private static MissionReportStep MealChoice(string promptKey, int max, bool onePerDay, params string[] flags) =>
@@ -282,6 +276,11 @@ namespace eu.foodmission.platform
         /// <summary>Yes = the flag that day; the day counts once the flag is recorded.</summary>
         private static MissionReportStep YesDays(string promptKey, string flag) =>
             DayQuestion(promptKey, MissionReportDays.WindowDays, new DayQuestionSpec(DayCoverage.FlagDay, false, false, new[] { 0 }), Yes(flag), No());
+
+        /// <summary>Yes = an event dated that day: what it asks isn't about a meal, so it can't go in a meal log.</summary>
+        private static MissionReportStep EventDays(string promptKey, int targetDays, string eventType) =>
+            new MissionReportStep(MissionStepType.DayQuestion, promptKey, eventType, null, NoMetadata, new[] { Yes(eventType), No() }, targetDays, true, null, null,
+                new DayQuestionSpec(DayCoverage.FlagDay, false, false, new[] { 0 }));
 
         /// <summary>
         /// The flag on these meals of the day. With a limit, every one of them must carry it, so a later unflagged meal can

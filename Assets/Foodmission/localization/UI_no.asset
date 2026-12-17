@@ -3426,9 +3426,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "P\xE5 hvilke dager organiserte du kj\xF8leskapet, fryseren eller
-      skapet, slik at det som g\xE5r ut p\xE5 dato f\xF8rst, st\xE5r fremst og blir
-      spist f\xF8rst?"
+    m_Localized: "Organiserte du kj\xF8leskapet, fryseren eller skapet, slik at det
+      som g\xE5r ut p\xE5 dato f\xF8rst, st\xE5r fremst og blir spist f\xF8rst?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423

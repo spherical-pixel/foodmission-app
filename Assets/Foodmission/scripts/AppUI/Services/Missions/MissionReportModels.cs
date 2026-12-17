@@ -8,7 +8,6 @@ namespace eu.foodmission.platform
     {
         public int Count;
         public bool Confirmed;
-        public readonly List<DateTime> Days = new List<DateTime>();
         public readonly Dictionary<int, int> OptionCounts = new Dictionary<int, int>();
         /// <summary>ProductChecklist: checked option indexes of each product.</summary>
         public readonly List<HashSet<int>> Products = new List<HashSet<int>>();
@@ -66,7 +65,6 @@ namespace eu.foodmission.platform
     public enum CheckInStepKind
     {
         MealDay,
-        DayEvent,
         MissionStep,
         /// <summary>"N days missing: shall we fill in the gaps?", before the past days.</summary>
         CatchUp,

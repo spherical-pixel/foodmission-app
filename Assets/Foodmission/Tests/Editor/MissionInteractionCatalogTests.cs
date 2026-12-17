@@ -272,6 +272,7 @@ namespace eu.foodmission.platform.Tests
         }
 
         [TestCase("M.I1.3", "MISSION_QDAY_MEAT", 2, DayCoverage.LoggedDay, false, false)]
+        [TestCase("M.A5.4", "MISSION_QDAY_FIFO", 3, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B5.5", "MISSION_QDAY_FOOD_SAVED", 4, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B6.1", "MISSION_QDAY_PROTEIN", 7, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B6.2", "MISSION_QDAY_FRUIT_VEG", 7, DayCoverage.FlagDay, false, false)]
@@ -410,7 +411,7 @@ namespace eu.foodmission.platform.Tests
         [TestCase("M.A6.5", true)]   // Count of plant foods
         [TestCase("M.I1.5", false)]  // protein sources: the rule counts distinct sources
         [TestCase("M.I5.1", false)]  // YesNo: one is enough
-        [TestCase("M.A5.4", false)]  // DayPicker: covered days aren't offered again
+        [TestCase("M.A5.4", false)]  // DayQuestion: covered days aren't offered again
         [TestCase("M.A6.1", false)]  // DayChecklist: recorded colours are locked
         public void AddsUpAcrossReports_OnlyForStepsThatWouldCountRepeatsTwice(string code, bool expected)
         {

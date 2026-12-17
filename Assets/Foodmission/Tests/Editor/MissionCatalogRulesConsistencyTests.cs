@@ -96,9 +96,6 @@ namespace eu.foodmission.platform.Tests
                     case MissionStepType.YesNo:
                         list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, false));
                         break;
-                    case MissionStepType.DayPicker:
-                        list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, true));
-                        break;
                     case MissionStepType.OptionPicker:
                         foreach (MissionStepOption option in step.Options)
                         {
@@ -123,6 +120,11 @@ namespace eu.foodmission.platform.Tests
                         list.AddRange(ChecklistSignatures(step));
                         break;
                     case MissionStepType.DayQuestion:
+                        if (step.EventType != null)
+                        {
+                            list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, true));
+                            break;
+                        }
                         // One OTHER meal log per day (rules restricted to main meals must not count it), or one log per meal asked about
                         var dayFlags = step.Options.Where(o => o.EventType != null).Select(o => o.EventType).ToList();
                         dayFlags.Add(ClientEventTypes.MealLogged);
