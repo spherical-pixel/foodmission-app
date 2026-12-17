@@ -3551,7 +3551,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
-    m_Localized: "Us\xE9 algo con la fecha de consumo preferente pasada"
+    m_Localized: "Aprovech\xE9 un alimento pasada su fecha de consumo preferente"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347451
@@ -5152,7 +5152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203800
-    m_Localized: Alimento aprovechado con la fecha de consumo preferente pasada
+    m_Localized: Alimento aprovechado pasada su fecha de consumo preferente
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203801
