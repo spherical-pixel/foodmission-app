@@ -61,6 +61,8 @@ namespace eu.foodmission.platform
             "13:00", "14:00", "15:00", "16:00", "17:00", "18:00",
             "19:00", "20:00", "21:00", "22:00"
         };
+        /// <summary><see cref="NotificationTime.Default"/> in the options above.</summary>
+        private const int DefaultReminderTimeIndex = 13;
 
         // Selected indices for dropdowns (-1 = no selection)
         [ObservableProperty]
@@ -103,7 +105,7 @@ namespace eu.foodmission.platform
         private int _selectedPushNotificationsIndex = 0;
 
         [ObservableProperty]
-        private int _selectedReminderTimeIndex = 3;
+        private int _selectedReminderTimeIndex = DefaultReminderTimeIndex;
 
         // UI state
         [ObservableProperty]
@@ -311,11 +313,11 @@ namespace eu.foodmission.platform
             if (!string.IsNullOrEmpty(state.notificationPreferredTime))
             {
                 int timeIdx = ReminderTimeOptions.IndexOf(state.notificationPreferredTime);
-                SelectedReminderTimeIndex = timeIdx >= 0 ? timeIdx : 3;
+                SelectedReminderTimeIndex = timeIdx >= 0 ? timeIdx : DefaultReminderTimeIndex;
             }
             else
             {
-                SelectedReminderTimeIndex = 3;
+                SelectedReminderTimeIndex = DefaultReminderTimeIndex;
             }
         }
 
@@ -396,7 +398,7 @@ namespace eu.foodmission.platform
                 bool pushEnabled = _selectedPushNotificationsIndex == 0;
                 string preferredTime = _selectedReminderTimeIndex >= 0 && _selectedReminderTimeIndex < _reminderTimeOptions.Count
                     ? _reminderTimeOptions[_selectedReminderTimeIndex]
-                    : "10:00";
+                    : NotificationTime.Default;
 
                 AppState state = _storeService.GetAppState();
 
@@ -421,7 +423,7 @@ namespace eu.foodmission.platform
                     settings = new UserSettingsDto
                     {
                         pushNotificationsEnabled = pushEnabled,
-                        notificationPreferredTime = pushEnabled ? preferredTime : "10:00"
+                        notificationPreferredTime = pushEnabled ? preferredTime : NotificationTime.Default
                     }
                 };
 

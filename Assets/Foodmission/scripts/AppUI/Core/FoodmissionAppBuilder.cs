@@ -77,7 +77,7 @@ namespace eu.foodmission.platform
             builder.services.AddSingleton<IProductMissionService, ProductMissionService>();
             builder.services.AddSingleton<IMissionNudgeService, MissionNudgeService>();
             builder.services.AddSingleton<IMissionLastDayService, MissionLastDayService>();
-            builder.services.AddSingleton<IDailyMealReminderService, DailyMealReminderService>();
+            builder.services.AddSingleton<IDailyReminderService, DailyReminderService>();
             builder.services.AddSingleton<IMissionFailureService, MissionFailureService>();
             builder.services.AddSingleton<IMissionInputsService, MissionInputsService>();
             builder.services.AddSingleton<IDailyFoodFactService, DailyFoodFactService>();
@@ -244,8 +244,8 @@ namespace eu.foodmission.platform
                                 _ = eventService.TrackSessionStartAsync();
                             }
 
-                            // Renews the 7-day window and skips today if a meal was logged meanwhile (e.g. on another device)
-                            var dailyReminders = App.current?.services?.GetService<IDailyMealReminderService>();
+                            // Renews the reminders and skips today's if there is nothing left to tell (e.g. done on another device)
+                            var dailyReminders = App.current?.services?.GetService<IDailyReminderService>();
                             if (dailyReminders != null)
                             {
                                 _ = dailyReminders.SyncAsync();

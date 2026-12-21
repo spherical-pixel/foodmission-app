@@ -45,7 +45,7 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(100, _vm.Sound);
             Assert.AreEqual(100, _vm.Music);
             Assert.IsFalse(_vm.PushNotifications);
-            Assert.AreEqual("10:00", _vm.NotificationPreferredTime);
+            Assert.AreEqual("20:00", _vm.NotificationPreferredTime);
             Assert.IsTrue(_vm.BackgroundPattern);
             Assert.AreEqual("", _vm.UserName);
         }
@@ -156,11 +156,11 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void SetNotificationPreferredTime_NullOrEmpty_DefaultsTo10Am()
+        public void SetNotificationPreferredTime_NullOrEmpty_DefaultsToTheEvening()
         {
             _vm.SetNotificationPreferredTime(null);
 
-            Assert.AreEqual("10:00", _vm.NotificationPreferredTime);
+            Assert.AreEqual("20:00", _vm.NotificationPreferredTime);
             Assert.Contains("app/setNotificationPreferredTime", _storeService.DispatchedActionTypes);
         }
 

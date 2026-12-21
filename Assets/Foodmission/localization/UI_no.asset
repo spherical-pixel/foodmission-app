@@ -5732,6 +5732,49 @@ MonoBehaviour:
     m_Localized: Praten er tatt! Et av oppdragene dine avsluttes i dag
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: "Hvordan g\xE5r det med oppdraget ditt?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: "Fortell {global.PET_NAME} om dagen din: Det tar bare et \xF8yeblikk."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} savner deg'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 81518152070979585
+    m_Localized: "Skal vi fortsette? Noen f\xE5 minutter er nok til \xE5 komme i
+      gang igjen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: Fremgangen din er fortsatt her
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: "Kom tilbake n\xE5r du vil: {global.PET_NAME} holder av plassen
+      din."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 81518152070979588
+    m_Localized: "Disse matvarene g\xE5r snart ut p\xE5 dato: {0}. Ikke la dem g\xE5
+      til spille!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: "{global.PET_NAME} vil gjerne h\xF8re fra deg"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 81520323290193920
+    m_Localized: "Stikk innom et \xF8yeblikk og fortell hvordan det g\xE5r."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5772,3 +5815,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

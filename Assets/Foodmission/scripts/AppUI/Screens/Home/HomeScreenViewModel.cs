@@ -84,7 +84,7 @@ namespace eu.foodmission.platform
         private readonly IOnboardingRun _onboardingRun;
         private readonly IMissionNudgeService _missionNudgeService;
         private readonly IMissionLastDayService _missionLastDayService;
-        private readonly IDailyMealReminderService _dailyMealReminderService;
+        private readonly IDailyReminderService _dailyReminderService;
         private readonly IMissionFailureService _missionFailureService;
         private readonly IMissionInputsService _missionInputsService;
         private readonly IDailyFoodFactService _dailyFoodFactService;
@@ -131,11 +131,11 @@ namespace eu.foodmission.platform
             IKnowledgeProgressService knowledgeProgressService = null,
             IMissionInputsService missionInputsService = null,
             IOnboardingRun onboardingRun = null,
-            IDailyMealReminderService dailyMealReminderService = null,
+            IDailyReminderService dailyReminderService = null,
             ICheckInService checkInService = null) : base(storeService)
         {
             _checkInService = checkInService ?? App.current?.services?.GetService<ICheckInService>();
-            _dailyMealReminderService = dailyMealReminderService ?? App.current?.services?.GetService<IDailyMealReminderService>();
+            _dailyReminderService = dailyReminderService ?? App.current?.services?.GetService<IDailyReminderService>();
             _onboardingRun = onboardingRun ?? App.current?.services?.GetService<IOnboardingRun>();
             _notificationService = notificationService;
             _legalService = legalService ?? App.current?.services?.GetService<ILegalService>();
@@ -426,32 +426,10 @@ namespace eu.foodmission.platform
 
         public bool IsMissionLastDayShownToday => _missionLastDayService?.ShownToday ?? false;
 
-        /// <summary>
-        /// Reschedules the last-day notifications from the current missions (progress, preferred time), then the daily
-        /// meal reminders, which skip the days that already have a last-day notification.
-        /// </summary>
-        public void SyncMissionLastDayReminders()
+        /// <summary>Reschedules the reminders (daily, mission last day, inactivity) from the current missions, meals and preferred time.</summary>
+        public void SyncReminders()
         {
-            _ = SyncRemindersAsync();
-        }
-
-        private async Task SyncRemindersAsync()
-        {
-            try
-            {
-                if (_missionLastDayService != null)
-                {
-                    await _missionLastDayService.SyncRemindersAsync();
-                }
-                if (_dailyMealReminderService != null)
-                {
-                    await _dailyMealReminderService.SyncAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[{GetType().Name}] SyncMissionLastDayReminders failed: {ex.Message}");
-            }
+            _ = _dailyReminderService?.SyncAsync();
         }
 
         /// <summary>Code of today's food fact for the active quest, or null.</summary>

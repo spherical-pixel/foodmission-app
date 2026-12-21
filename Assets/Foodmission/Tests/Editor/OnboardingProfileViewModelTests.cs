@@ -329,7 +329,7 @@ namespace eu.foodmission.platform.Tests
                 && req.preferences.onboardingSurvey == null
                 && req.settings != null
                 && req.settings.pushNotificationsEnabled == true
-                && req.settings.notificationPreferredTime == "10:00")), Times.Once);
+                && req.settings.notificationPreferredTime == "20:00")), Times.Once);
         }
 
         [Test]
