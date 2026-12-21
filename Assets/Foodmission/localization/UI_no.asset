@@ -2674,7 +2674,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Balansert tallerken (\xBD gr\xF8nnsaker, \xBC proteiner, \xBC karbohydrater)"
+    m_Localized: "B\xE6rekraftig tallerken: gr\xF8nnsaker, b\xE6rekraftige proteiner
+      (belgfrukter, tofu \u2026) og fullkorn eller rotknoller"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166

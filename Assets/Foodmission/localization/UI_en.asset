@@ -2685,7 +2685,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Balanced plate (\xBD vegetables, \xBC protein, \xBC carbohydrates)"
+    m_Localized: "Sustainable plate: vegetables, sustainable protein (legumes, tofu\u2026)
+      and whole grains or tubers"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166

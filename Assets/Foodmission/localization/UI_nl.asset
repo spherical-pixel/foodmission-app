@@ -2694,7 +2694,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Evenwichtig bordje (\xBD groenten, \xBC eiwitten, \xBC koolhydraten)"
+    m_Localized: "Duurzame maaltijd: groente, duurzame eiwitten (peulvruchten, tofu\u2026)
+      en volkorengranen of knolgewassen"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166

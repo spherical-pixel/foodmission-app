@@ -2703,8 +2703,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Zbilansowany posi\u0142ek (\xBD warzyw, \xBC bia\u0142ka, \xBC
-      w\u0119glowodan\xF3w)"
+    m_Localized: "Zr\xF3wnowa\u017Cony posi\u0142ek: warzywa, zr\xF3wnowa\u017Cone
+      \u017Ar\xF3d\u0142a bia\u0142ka (ro\u015Bliny str\u0105czkowe, tofu\u2026)
+      oraz produkty pe\u0142noziarniste lub bulwy"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166

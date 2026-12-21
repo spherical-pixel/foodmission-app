@@ -2674,7 +2674,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Ausgewogener Teller (\xBD Gem\xFCse, \xBC Eiwei\xDF, \xBC Kohlenhydrate)"
+    m_Localized: "Nachhaltiger Teller: Gem\xFCse, nachhaltige Eiwei\xDFquellen (H\xFClsenfr\xFCchte,
+      Tofu \u2026) und Vollkorn oder Knollen"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
