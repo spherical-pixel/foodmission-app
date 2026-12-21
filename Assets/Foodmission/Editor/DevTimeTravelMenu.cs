@@ -85,7 +85,7 @@ namespace eu.foodmission.platform.Editor
             }
 
             // The celebration cursor is a raw PlayerPrefs key (no FM_ prefix)
-            string cursorKey = HomeScreenViewModel.CelebrationCursorKey(userId);
+            string cursorKey = CelebrationHistory.LegacyCursorKey(userId);
             string cursor = PlayerPrefs.GetString(cursorKey, "");
             string movedCursor = HomeScreenViewModel.ShiftCelebrationCursor(cursor, days);
             if (movedCursor != cursor)

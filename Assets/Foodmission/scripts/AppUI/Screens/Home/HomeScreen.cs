@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using eu.foodmission.platform.Components;
 using Unity.AppUI.Core;
@@ -69,6 +70,8 @@ namespace eu.foodmission.platform
         private string _wheelNodesKey;
         // Each Home visit runs its prompts once; a new visit (or leaving Home) ends the previous run
         private int _promptGeneration;
+        private Task _promptRun = Task.CompletedTask;
+        private static readonly string[] PopupClasses = { "appui-modal", "appui-tray", "appui-popover" };
         /// <summary>A slow load must not hold the prompts back; the card then animates once the celebrations are closed.</summary>
         private const int QuestProgressMaxWaitMs = 3000;
 
@@ -131,6 +134,8 @@ namespace eu.foodmission.platform
             _viewModel?.RefreshKnowledgeProgress();
 
             StartPromptRun();
+            AppLifecycle.Resumed -= OnAppResumed;
+            AppLifecycle.Resumed += OnAppResumed;
         }
 
         private sealed class PromptHost : IHomePromptHost
@@ -179,7 +184,40 @@ namespace eu.foodmission.platform
             var host = new PromptHost(this, viewModel, ++_promptGeneration);
             var whatsNew = App.current?.services?.GetService<IWhatsNewService>();
             var coordinator = new HomePromptCoordinator(HomePrompts.Create(viewModel, new HomePromptRunState(), whatsNew, App.current?.services?.GetService<ITutorialService>()), new RewardCelebrationGate());
-            _ = coordinator.RunAsync(host);
+            _promptRun = coordinator.RunAsync(host);
+        }
+
+        /// <summary>Back from the background on Home: tells what happened meanwhile, unless something is already on screen.</summary>
+        private async void OnAppResumed()
+        {
+            try
+            {
+                HomeScreenViewModel viewModel = _viewModel;
+                int generation = _promptGeneration;
+                if (viewModel == null || !CanStartPrompts() || !await viewModel.HasUnreadNotificationsAsync())
+                {
+                    return;
+                }
+                // Left Home, or a dialog was opened, while asking the server
+                if (generation != _promptGeneration || viewModel != _viewModel || !CanStartPrompts())
+                {
+                    return;
+                }
+
+                var host = new PromptHost(this, viewModel, ++_promptGeneration);
+                var coordinator = new HomePromptCoordinator(HomePrompts.CreateForResume(viewModel, new HomePromptRunState()), new RewardCelebrationGate());
+                _promptRun = coordinator.RunAsync(host);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[{GetType().Name}] Prompts on resume failed: {ex.Message}");
+            }
+        }
+
+        private bool CanStartPrompts()
+        {
+            return _promptRun.IsCompleted && panel != null &&
+                   !PopupClasses.Any(popup => panel.visualTree.Q(className: popup) != null);
         }
 
         private void SetupRewardDebugButton()
@@ -842,6 +880,7 @@ namespace eu.foodmission.platform
 
         protected override void OnViewModelUnbinding()
         {
+            AppLifecycle.Resumed -= OnAppResumed;
             _promptGeneration++; // ends the running prompt run
             UnregisterEvents();
 

@@ -26,6 +26,8 @@ namespace eu.foodmission.platform
         public string[] seenTutorials;
         /// <summary>Check-in days already answered. Null = not sent (server keeps its value).</summary>
         public string[] checkInAnswers;
+        /// <summary>The notifications from before the app used them were already cleaned up. Null = not sent.</summary>
+        public bool? inAppNotificationsMigrated;
     }
 
     /// <summary>

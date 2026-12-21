@@ -87,6 +87,8 @@ namespace eu.foodmission.platform
                 .AddCase(AppActions.markHiddenProgressWheelsSynced, AppReducers.MarkHiddenProgressWheelsSyncedReducer)
                 .AddCase(AppActions.markTutorialSeen, AppReducers.MarkTutorialSeenReducer)
                 .AddCase(AppActions.markSeenTutorialsSynced, AppReducers.MarkSeenTutorialsSyncedReducer)
+                .AddCase(AppActions.markInAppNotificationsMigrated, AppReducers.MarkInAppNotificationsMigratedReducer)
+                .AddCase(AppActions.markInAppNotificationsMigratedSynced, AppReducers.MarkInAppNotificationsMigratedSyncedReducer)
                 .AddCase(AppActions.rememberCheckInAnswers, AppReducers.RememberCheckInAnswersReducer)
                 .AddCase(AppActions.markCheckInAnswersSynced, AppReducers.MarkCheckInAnswersSyncedReducer)
                 // Food Info
