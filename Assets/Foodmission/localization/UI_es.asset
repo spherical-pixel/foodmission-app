@@ -5737,6 +5737,47 @@ MonoBehaviour:
     m_Localized: "\xA1Check-in hecho! Hoy termina una de tus misiones"
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: "\xBFC\xF3mo va tu misi\xF3n?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: "Cu\xE9ntale tu d\xEDa a {global.PET_NAME}: solo te llevar\xE1 un
+      momento."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} te echa de menos'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 81518152070979585
+    m_Localized: "\xBFRetomamos? Con unos minutos basta para volver a empezar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: "Tu progreso sigue aqu\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: 'Vuelve cuando quieras: {global.PET_NAME} te guarda el sitio.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 81518152070979588
+    m_Localized: "Estos productos caducan pronto: {0}. \xA1Aprovecha para consumirlos!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: '{global.PET_NAME} quiere saber de ti'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 81520323290193920
+    m_Localized: "P\xE1sate un momento y cu\xE9ntale qu\xE9 tal te va."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5777,3 +5818,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

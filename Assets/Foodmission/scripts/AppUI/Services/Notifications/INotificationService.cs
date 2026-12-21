@@ -45,7 +45,7 @@ namespace eu.foodmission.platform
         void SetNotificationsEnabled(bool enabled);
 
         /// <summary>
-        /// Schedules local notification reminder(s) before a pantry item expires (e.g. 48h / 24h before).
+        /// Schedules the reminder before a pantry item expires (48h / 24h before). Items due the same day share one notification.
         /// </summary>
         void SchedulePantryExpiryReminder(string itemId, string itemName, DateTime expiryDate);
 
@@ -77,7 +77,7 @@ namespace eu.foodmission.platform
 
         /// <summary>
         /// Reschedules active pantry expiry notifications according to the preferred time and raises <see cref="RemindersChanged"/>
-        /// (the daily meal reminders are scheduled by IDailyMealReminderService).
+        /// (the daily reminders are scheduled by IDailyReminderService).
         /// </summary>
         void RescheduleAllNotifications(TimeSpan preferredTime);
 

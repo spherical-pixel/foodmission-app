@@ -5702,6 +5702,47 @@ MonoBehaviour:
     m_Localized: Check-in done! One of your missions ends today
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: How's your mission going?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: 'Tell {global.PET_NAME} about your day: it only takes a moment.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} misses you'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 81518152070979585
+    m_Localized: Shall we pick it up again? A few minutes are enough to get going.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: Your progress is still here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: 'Come back whenever you like: {global.PET_NAME} is saving your spot.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 81518152070979588
+    m_Localized: 'These products are about to go off: {0}. Make sure you use them
+      up!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: '{global.PET_NAME} would love to hear from you'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 81520323290193920
+    m_Localized: Drop by for a moment and share how it's going.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5742,3 +5783,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

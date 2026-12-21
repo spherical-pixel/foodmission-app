@@ -5764,6 +5764,46 @@ MonoBehaviour:
     m_Localized: Ingecheckt! Een van je missies eindigt vandaag
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: Hoe gaat het met je missie?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: 'Vertel {global.PET_NAME} over je dag: het is zo gebeurd.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690405
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} mist je'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690405
+  - m_Id: 81518152070979585
+    m_Localized: Pakken we het weer op? Een paar minuten is genoeg om weer te beginnen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: Je voortgang staat er nog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: 'Kom terug wanneer je wilt: {global.PET_NAME} houdt je plek vrij.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690405
+  - m_Id: 81518152070979588
+    m_Localized: 'Deze producten zijn bijna over de datum: {0}. Maak ze op tijd op!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: '{global.PET_NAME} hoort graag van je'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690405
+  - m_Id: 81520323290193920
+    m_Localized: Kom even langs en vertel hoe het gaat.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5804,3 +5844,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

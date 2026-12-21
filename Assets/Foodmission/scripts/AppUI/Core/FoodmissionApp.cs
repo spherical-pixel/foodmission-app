@@ -118,8 +118,8 @@ namespace eu.foodmission.platform
                 NavController.destinationChanged += OnDestinationChangedForNotifications;
             }
 
-            // Created now so it hears RemindersChanged / MealLogSaved from the first screen on
-            services.GetService<IDailyMealReminderService>();
+            // Created now so it hears RemindersChanged / MealLogSaved / DaysAnswered from the first screen on
+            services.GetService<IDailyReminderService>();
 
             var notificationService = services.GetService<INotificationService>();
             if (notificationService != null)

@@ -61,6 +61,21 @@ namespace eu.foodmission.platform
             }
             return days;
         }
+
+        /// <summary>That day's reminder has nothing left to say (check-in done).</summary>
+        public static void CancelReminder(INotificationService notificationService, ILocalStorageService localStorage, string userId, DateTime dayLocal)
+        {
+            string id = ReminderId(dayLocal);
+            List<string> ids = localStorage?.GetValue<List<string>>(ScheduledIdsKey(userId));
+            if (ids != null && ids.Remove(id))
+            {
+                notificationService?.CancelNotification(id);
+                localStorage.SetValue(ScheduledIdsKey(userId), ids);
+            }
+        }
+
+        private static string ReminderId(DateTime dayLocal) => NotificationIdPrefix + dayLocal.ToString(DayFormat, CultureInfo.InvariantCulture);
+
         public static string ShownKey(string userId) => "mission_last_day_shown_" + userId;
         public static string SecuredKey(string userId) => "mission_secured_shown_" + userId;
 
@@ -106,22 +121,27 @@ namespace eu.foodmission.platform
             }
         }
 
-        public async Task SyncRemindersAsync()
+        public async Task<IReadOnlyList<MissionDeadlines.ActiveMission>> SyncRemindersAsync()
         {
             string userId = UserId;
             if (_notificationService == null || string.IsNullOrEmpty(userId))
             {
-                return;
+                return null;
             }
 
             try
             {
                 DateTime now = Clock();
                 var (missions, _) = await LoadActiveMissionsAsync();
+                // Unreadable, or another user by now: nothing is cancelled nor scheduled
+                if (missions == null || UserId != userId)
+                {
+                    return null;
+                }
                 var scheduled = new List<string>();
                 foreach (MissionDeadlines.LastDay day in MissionDeadlines.LastDays(missions, PreferredTime()).Where(d => d.ReminderLocal > now))
                 {
-                    string id = NotificationIdPrefix + day.ReminderLocal.ToString(DayFormat, CultureInfo.InvariantCulture);
+                    string id = ReminderId(day.ReminderLocal);
                     string body = day.Missions.Count == 1
                         ? Text("MISSION_LAST_DAY_NOTIFICATION_BODY_ONE", new object[] { day.Missions[0].Title })
                         : Text("MISSION_LAST_DAY_NOTIFICATION_BODY_MANY", new object[] { day.Missions.Count });
@@ -137,10 +157,12 @@ namespace eu.foodmission.platform
                     _notificationService.CancelNotification(stale);
                 }
                 _localStorage?.SetValue(ScheduledIdsKey(userId), scheduled);
+                return missions;
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[MissionLastDayService] SyncRemindersAsync failed: {ex.Message}");
+                return null;
             }
         }
 
@@ -156,7 +178,7 @@ namespace eu.foodmission.platform
             {
                 var (_, secured) = await LoadActiveMissionsAsync();
                 List<string> announced = _localStorage?.GetValue<List<string>>(SecuredKey(userId)) ?? new List<string>();
-                return secured
+                return secured?
                     .Where(m => !announced.Contains(AttemptOf(m)))
                     .OrderBy(m => m.StartLocal ?? DateTime.MaxValue)
                     .FirstOrDefault();
@@ -183,17 +205,12 @@ namespace eu.foodmission.platform
             }
         }
 
-        private TimeSpan PreferredTime()
-        {
-            string value = _storeService?.GetAppState()?.notificationPreferredTime;
-            return !string.IsNullOrEmpty(value) && TimeSpan.TryParse(value, CultureInfo.InvariantCulture, out TimeSpan time)
-                ? time
-                : TimeSpan.FromHours(10);
-        }
+        private TimeSpan PreferredTime() => NotificationTime.Parse(_storeService?.GetAppState()?.notificationPreferredTime);
 
         /// <summary>
         /// Open missions of the current quest that have a rule (so a deadline) and a start time. Secured ones (nothing
         /// left to report, they only wait for their end) come apart: no last-day reminder for them.
+        /// Both null when they can't be read.
         /// </summary>
         private async Task<(List<MissionDeadlines.ActiveMission> Active, List<MissionDeadlines.ActiveMission> Secured)> LoadActiveMissionsAsync()
         {
@@ -208,12 +225,12 @@ namespace eu.foodmission.platform
             var (quest, questError) = await _questService.GetQuestAsync(questId);
             if (questError != null || quest?.items == null)
             {
-                return (result, secured);
+                return (null, null);
             }
             var (progressList, progressError) = await _missionService.GetUserProgressListAsync();
             if (progressError != null)
             {
-                return (result, secured);
+                return (null, null);
             }
 
             IEnumerable<string> codes = quest.items

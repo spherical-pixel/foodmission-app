@@ -5319,6 +5319,42 @@ MonoBehaviour:
     m_Key: HOME_QUEST_TODAY_DONE_MISSION_ENDS
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Key: NOTIFICATION_CHECKIN_REMINDER_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Key: NOTIFICATION_CHECKIN_REMINDER_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979584
+    m_Key: NOTIFICATION_INACTIVE_15_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979585
+    m_Key: NOTIFICATION_INACTIVE_15_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Key: NOTIFICATION_INACTIVE_30_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Key: NOTIFICATION_INACTIVE_30_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979588
+    m_Key: NOTIFICATION_ABOUT_TO_EXPIRE_BODY_MANY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Key: NOTIFICATION_INACTIVE_7_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290193920
+    m_Key: NOTIFICATION_INACTIVE_7_BODY
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

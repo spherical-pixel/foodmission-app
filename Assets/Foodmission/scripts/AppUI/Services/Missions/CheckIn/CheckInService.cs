@@ -26,6 +26,8 @@ namespace eu.foodmission.platform
         private readonly ILocalStorageService _storage;
         private readonly IAuthService _auth;
 
+        public event Action<IReadOnlyCollection<DateTime>> DaysAnswered;
+
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
 
         public CheckInService(
@@ -248,8 +250,8 @@ namespace eu.foodmission.platform
         {
             try
             {
-                string[] entries = answered?.Where(a => !string.IsNullOrEmpty(a.MissionCode))
-                    .Select(a => CheckInDayEntries.For(a.MissionCode, a.StartLocal, a.Day)).ToArray();
+                var valid = answered?.Where(a => !string.IsNullOrEmpty(a.MissionCode)).ToList();
+                string[] entries = valid?.Select(a => CheckInDayEntries.For(a.MissionCode, a.StartLocal, a.Day)).ToArray();
                 if (entries == null || entries.Length == 0 || string.IsNullOrEmpty(_storeService?.GetAppState()?.userId))
                 {
                     return;
@@ -258,6 +260,7 @@ namespace eu.foodmission.platform
                 MigrateLegacyAnswers();
                 Remember(entries);
                 _ = SyncAnswersAsync();
+                DaysAnswered?.Invoke(valid.Select(a => a.Day.Date).Distinct().ToList());
             }
             catch (Exception ex)
             {

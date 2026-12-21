@@ -5743,6 +5743,48 @@ MonoBehaviour:
     m_Localized: "F\xFCr heute gemeldet! Eine deiner Missionen endet heute"
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: "Wie l\xE4uft deine Mission?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: "Erz\xE4hl {global.PET_NAME} von deinem Tag: Es dauert nur einen
+      Moment."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} vermisst dich'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 81518152070979585
+    m_Localized: Machen wir weiter? Ein paar Minuten reichen, um wieder einzusteigen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: Dein Fortschritt ist noch da
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: "Komm zur\xFCck, wann du willst: {global.PET_NAME} h\xE4lt dir deinen
+      Platz frei."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 81518152070979588
+    m_Localized: 'Diese Produkte laufen bald ab: {0}. Denk dran, sie aufzubrauchen!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: "{global.PET_NAME} m\xF6chte von dir h\xF6ren"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 81520323290193920
+    m_Localized: "Schau kurz vorbei und erz\xE4hl, wie es l\xE4uft."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5783,3 +5825,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

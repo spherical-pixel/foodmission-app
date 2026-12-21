@@ -39,7 +39,7 @@ namespace eu.foodmission.platform
         private bool m_PushNotifications = false;
 
         [ObservableProperty]
-        private string m_NotificationPreferredTime = "10:00";
+        private string m_NotificationPreferredTime = NotificationTime.Default;
 
         [ObservableProperty]
         private bool m_BackgroundPattern = true;
@@ -69,7 +69,7 @@ namespace eu.foodmission.platform
             Sound = s.soundVolume;
             Music = s.musicVolume;
             PushNotifications = s.pushNotifications;
-            NotificationPreferredTime = !string.IsNullOrEmpty(s.notificationPreferredTime) ? s.notificationPreferredTime : "10:00";
+            NotificationPreferredTime = NotificationTime.OrDefault(s.notificationPreferredTime);
             BackgroundPattern = s.backgroundPattern;
             UserName = s.userName ?? "User";
         }
@@ -83,7 +83,7 @@ namespace eu.foodmission.platform
             Sound = state.soundVolume;
             Music = state.musicVolume;
             PushNotifications = state.pushNotificationsEnabled;
-            NotificationPreferredTime = !string.IsNullOrEmpty(state.notificationPreferredTime) ? state.notificationPreferredTime : "10:00";
+            NotificationPreferredTime = NotificationTime.OrDefault(state.notificationPreferredTime);
             BackgroundPattern = state.backgroundPattern;
             UserName = state.userName ?? "User";
         }
@@ -149,7 +149,7 @@ namespace eu.foodmission.platform
             _store.Dispatch(AppActions.setPushNotifications.Invoke(enabled));
             if (enabled)
             {
-                string preferredTime = !string.IsNullOrEmpty(NotificationPreferredTime) ? NotificationPreferredTime : "10:00";
+                string preferredTime = NotificationTime.OrDefault(NotificationPreferredTime);
                 if (System.TimeSpan.TryParse(preferredTime, out var ts))
                 {
                     _notificationService?.RescheduleAllNotifications(ts);
@@ -160,7 +160,7 @@ namespace eu.foodmission.platform
 
         public void SetNotificationPreferredTime(string time)
         {
-            string formattedTime = !string.IsNullOrEmpty(time) ? time : "10:00";
+            string formattedTime = NotificationTime.OrDefault(time);
             NotificationPreferredTime = formattedTime;
             _store.Dispatch(AppActions.setNotificationPreferredTime.Invoke(formattedTime));
             if (PushNotifications && System.TimeSpan.TryParse(formattedTime, out var ts))

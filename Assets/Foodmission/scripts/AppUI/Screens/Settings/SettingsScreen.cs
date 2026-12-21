@@ -351,9 +351,8 @@ namespace eu.foodmission.platform
 
         private static int NotificationTimeToIndex(string time)
         {
-            if (string.IsNullOrEmpty(time)) return 10; // Default 10:00 AM local
             int idx = Array.IndexOf(k_NotificationTimeChoices, time);
-            return idx >= 0 ? idx : 10;
+            return idx >= 0 ? idx : Array.IndexOf(k_NotificationTimeChoices, NotificationTime.Default);
         }
 
         private static string IndexToNotificationTime(int index)
@@ -362,7 +361,7 @@ namespace eu.foodmission.platform
             {
                 return k_NotificationTimeChoices[index];
             }
-            return "10:00";
+            return NotificationTime.Default;
         }
 
         private static int SoundValueToIndex(int volume) =>
