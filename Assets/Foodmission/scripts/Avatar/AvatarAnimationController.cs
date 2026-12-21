@@ -52,6 +52,27 @@ namespace eu.foodmission.platform
             _animator.SetTrigger(_triggerCelebration);
         }
 
+        /// <summary>
+        /// Neutral and idle right away. The mood alone is not enough: a celebration keeps playing, and a trigger that was
+        /// not consumed yet (they wait for the current clip, and the reward dialog sends several) would start one later.
+        /// </summary>
+        public void ResetToIdle()
+        {
+            if (_animator == null)
+            {
+                _animator = GetComponent<Animator>();
+            }
+            if (_animator == null)
+            {
+                return;
+            }
+
+            _currentMood = AvatarMood.Neutral;
+            _animator.ResetTrigger(_triggerCelebration);
+            _animator.SetInteger(_moodHash, (int)_currentMood);
+            _animator.Play("idle", 0, 0f);
+        }
+
         public void UpdateAnimationController(float deltaTime = 0.0f)
         {
             _animator.Update(deltaTime);
