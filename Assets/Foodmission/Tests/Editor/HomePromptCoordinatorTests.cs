@@ -20,6 +20,8 @@ namespace eu.foodmission.platform.Tests
             public VisualElement DialogAnchor => null;
             public void RefreshActiveQuestWidget() { }
             public void NavigateToAuth() { }
+            public Task QuestProgress { get; set; } = Task.CompletedTask;
+            public Task WaitForQuestProgressAsync() => QuestProgress;
         }
 
         private sealed class FakeGate : ICelebrationGate
@@ -99,6 +101,20 @@ namespace eu.foodmission.platform.Tests
             await new HomePromptCoordinator(prompts, _gate).RunAsync(_host);
 
             CollectionAssert.AreEqual(new[] { "show:b", "show:i", "show:a" }, Shown());
+        }
+
+        [Test]
+        public async Task FirstPrompt_WaitsForTheQuestProgress()
+        {
+            var progress = new TaskCompletionSource<bool>();
+            _host.QuestProgress = progress.Task;
+
+            Task run = new HomePromptCoordinator(new IHomePrompt[] { Prompt("i", HomePromptKind.Info) }, _gate).RunAsync(_host);
+            CollectionAssert.IsEmpty(Shown());
+
+            progress.SetResult(true);
+            await run;
+            CollectionAssert.AreEqual(new[] { "show:i" }, Shown());
         }
 
         [Test]

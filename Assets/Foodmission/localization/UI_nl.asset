@@ -5288,7 +5288,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Ik weet genoeg over deze dag. \U0001F642"
+    m_Localized: Ik weet genoeg over deze dag.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5730,6 +5730,34 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: Je hebt op deze dag al maaltijden geregistreerd. Met dit antwoord
       kan de missie deze keer niet worden voltooid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Niets meer te doen voor vandaag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Actieve missies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: Je hebt geen actieve missie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: 'Kies er een of meer om te beginnen:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: Probeer het opnieuw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: Nog te doen in je opdracht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: WEETJE
     m_Metadata:
       m_Items: []
   references:

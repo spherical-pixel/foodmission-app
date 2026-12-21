@@ -46,6 +46,9 @@ namespace eu.foodmission.platform
 
         void RefreshActiveQuestWidget();
 
+        /// <summary>Ends when the quest card has shown the new progress, if any (bounded wait).</summary>
+        Task WaitForQuestProgressAsync();
+
         void NavigateToAuth();
     }
 

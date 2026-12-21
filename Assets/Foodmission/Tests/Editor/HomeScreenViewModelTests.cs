@@ -1926,5 +1926,30 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(run.IsActive);
             vm.Dispose();
         }
+
+        [Test]
+        public void TakeLastSeenCompleted_RemembersAcrossVisits_PerQuest()
+        {
+            string id = System.Guid.NewGuid().ToString();
+            HomeScreenViewModel Visit(string questId, params bool[] states)
+            {
+                var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object);
+                vm.SetCurrentQuestForTesting("Quest", "Q", questId, states);
+                return vm;
+            }
+
+            Assert.IsNull(Visit(id, true, false, false).TakeLastSeenCompleted(), "first time: nothing to animate");
+            HomeScreenViewModel back = Visit(id, true, true, false);
+            Assert.AreEqual(1, back.TakeLastSeenCompleted());
+            Assert.AreEqual(2, back.TakeLastSeenCompleted(), "only animated once");
+            Assert.IsNull(Visit(id + "-other", true, true, true).TakeLastSeenCompleted());
+        }
+
+        [Test]
+        public void QuestLoaded_EndsWithoutAnActiveQuest()
+        {
+            _storeService.SetAppState(new AppState());
+            Assert.IsTrue(new HomeScreenViewModel(_storeService, _mockAudioService.Object).QuestLoaded.IsCompleted);
+        }
     }
 }

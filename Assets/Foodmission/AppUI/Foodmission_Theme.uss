@@ -167,6 +167,14 @@
     --fm-surface-bg-alt: #F5F5F5;
     --fm-card-bg: rgba(255, 255, 255, 0.90);
     /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
+    /* Home quest card (FMQuestAgenda) */
+    --fm-agenda-row-bg: rgba(2, 70, 57, 0.08);
+    --fm-agenda-main-bg: #024639;
+    --fm-agenda-badge-bg: #024639;
+    --fm-agenda-badge-fg: #FFFFFF;
+    --fm-agenda-heading: #04705C;
+    --fm-agenda-meta: #3F6B60;
+    --fm-agenda-bar: #058A71;
     --fm-checkin-card-bg: rgba(0, 25, 20, 0.45);
     --fm-checkin-band-bg: #2A6B59;
     --fm-checkin-border: rgba(214, 240, 234, 0.45);
@@ -318,6 +326,14 @@
     --fm-surface-bg-alt: #0f1f1c;
     --fm-card-bg: rgba(15, 30, 26, 0.95);
     /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
+    /* Home quest card (FMQuestAgenda) */
+    --fm-agenda-row-bg: rgba(168, 224, 211, 0.09);
+    --fm-agenda-main-bg: #176E5D;
+    --fm-agenda-badge-bg: #1B5245;
+    --fm-agenda-badge-fg: #A8E0D3;
+    --fm-agenda-heading: #7FD1BF;
+    --fm-agenda-meta: #A9C7BF;
+    --fm-agenda-bar: #2FB398;
     --fm-checkin-card-bg: rgba(10, 20, 18, 0.65);
     --fm-checkin-band-bg: #1B5245;
     --fm-checkin-border: rgba(168, 224, 211, 0.45);

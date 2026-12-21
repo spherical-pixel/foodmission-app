@@ -5262,7 +5262,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "No necesito nada m\xE1s de este d\xEDa. \U0001F642"
+    m_Localized: "No necesito nada m\xE1s de este d\xEDa."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5703,6 +5703,34 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: "Ya tienes comidas registradas este d\xEDa. Con esta respuesta,
       la misi\xF3n no se podr\xE1 completar esta vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Nada pendiente por hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Misiones activas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: "No tienes ninguna misi\xF3n activa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "Elige una o m\xE1s para empezar:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: "Int\xE9ntalo otra vez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: Pendiente en tu quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: DATO
     m_Metadata:
       m_Items: []
   references:

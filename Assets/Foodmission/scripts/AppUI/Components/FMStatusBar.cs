@@ -84,7 +84,7 @@ namespace eu.foodmission.platform.Components
 
             _headingText = new Unity.AppUI.UI.Heading();
             _headingText.AddToClassList("centered-text");
-            _headingText.size = HeadingSize.S;
+            _headingText.size = HeadingSize.XS;
             _headingText.primary = true;
             _headingText.style.paddingTop = 0;
             _headingText.style.paddingBottom = 16;
@@ -99,6 +99,11 @@ namespace eu.foodmission.platform.Components
 
 
             Add(_linearProgress);
+
+            // Same (i) as the progress wheel cards: shows that the bar can be tapped.
+            var infoIcon = new Unity.AppUI.UI.Icon { iconName = "info" };
+            infoIcon.AddToClassList("fm-status-row__info");
+            Add(infoIcon);
 
             AddToClassList("fm-status-row--clickable");
             this.AddManipulator(new UnityEngine.UIElements.Clickable(() => clicked?.Invoke()));

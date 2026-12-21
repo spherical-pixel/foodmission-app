@@ -59,6 +59,25 @@ namespace eu.foodmission.platform
         [ObservableProperty]
         private bool[] _currentQuestActivityStates = System.Array.Empty<bool>();
 
+        /// <summary>What to do now in the current quest (missions, next item).</summary>
+        [ObservableProperty]
+        private HomeQuestAgenda _questAgenda = HomeQuestAgenda.Empty;
+
+        /// <summary>Whether today's check-in is still to be done; loaded after the quest.</summary>
+        [ObservableProperty]
+        private HomeCheckInState _checkInState;
+
+        private readonly ICheckInService _checkInService;
+        private bool _loadingCheckIn;
+
+        private readonly System.Threading.Tasks.TaskCompletionSource<bool> _questLoaded =
+            new System.Threading.Tasks.TaskCompletionSource<bool>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Ends when the active quest was loaded for the first time, whatever the result.</summary>
+        public System.Threading.Tasks.Task QuestLoaded => _questLoaded.Task;
+
+        // Static: this view model is created again on every visit to Home
+        private static (string key, int completed) s_lastSeenProgress;
+
         private readonly INotificationService _notificationService;
         private readonly ILegalService _legalService;
         private readonly IPilotSurveyService _pilotSurveyService;
@@ -112,8 +131,10 @@ namespace eu.foodmission.platform
             IKnowledgeProgressService knowledgeProgressService = null,
             IMissionInputsService missionInputsService = null,
             IOnboardingRun onboardingRun = null,
-            IDailyMealReminderService dailyMealReminderService = null) : base(storeService)
+            IDailyMealReminderService dailyMealReminderService = null,
+            ICheckInService checkInService = null) : base(storeService)
         {
+            _checkInService = checkInService ?? App.current?.services?.GetService<ICheckInService>();
             _dailyMealReminderService = dailyMealReminderService ?? App.current?.services?.GetService<IDailyMealReminderService>();
             _onboardingRun = onboardingRun ?? App.current?.services?.GetService<IOnboardingRun>();
             _notificationService = notificationService;
@@ -648,23 +669,97 @@ namespace eu.foodmission.platform
                 CurrentQuestId = quest.questId ?? questId;
                 CurrentQuestActivityStates = CurrentQuestView.TimelineStates(quest);
                 ShowQuickMealLog = QuickMealLogFeature.Enabled && CurrentQuestView.NeedsQuickMealLog(quest);
+                QuestAgenda = HomeQuestAgenda.For(quest, DateTime.Now);
                 HasActiveQuest = true;
+                _questLoaded.TrySetResult(true);
             }
             catch (System.Exception ex)
             {
                 Debug.LogWarning($"[{GetType().Name}] LoadActiveQuestAsync exception: {ex.Message}");
                 HasActiveQuest = false;
+                _questLoaded.TrySetResult(true);
+                return;
             }
+
+            await LoadCheckInStateAsync();
+        }
+
+        /// <summary>
+        /// Several requests: only with a running mission, and one load at a time (entering Home asks for the quest
+        /// more than once). The last known state stays while it loads.
+        /// </summary>
+        private async System.Threading.Tasks.Task LoadCheckInStateAsync()
+        {
+            if (QuestAgenda.Running.Count == 0 || _checkInService == null)
+            {
+                CheckInState = HomeCheckInState.Unknown;
+                return;
+            }
+            if (_loadingCheckIn)
+            {
+                return;
+            }
+
+            _loadingCheckIn = true;
+            try
+            {
+                var (plan, error) = await _checkInService.LoadPlanAsync();
+                // The quest may have changed meanwhile. On error the check-in stays reachable
+                bool running = QuestAgenda.Running.Count > 0;
+                CheckInState = !running ? HomeCheckInState.Unknown : error != null ? HomeCheckInState.Pending : HomeQuestAgenda.CheckInState(plan);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[{GetType().Name}] LoadCheckInStateAsync exception: {ex.Message}");
+                CheckInState = HomeCheckInState.Pending;
+            }
+            finally
+            {
+                _loadingCheckIn = false;
+            }
+        }
+
+        /// <summary>Opens a mission or the next item of the current quest.</summary>
+        public void OpenQuestItem(string contentType, string code)
+        {
+            string action = contentType?.ToUpperInvariant() switch
+            {
+                QuestContentType.Mission => Unity.AppUI.Navigation.Generated.Actions.open_mission,
+                QuestContentType.Quiz => Unity.AppUI.Navigation.Generated.Actions.open_quiz,
+                QuestContentType.FoodFact => Unity.AppUI.Navigation.Generated.Actions.open_food_fact,
+                QuestContentType.Challenge => Unity.AppUI.Navigation.Generated.Actions.open_challenge,
+                _ => null,
+            };
+            if (action == null || string.IsNullOrEmpty(code))
+            {
+                return;
+            }
+            RaiseNavigationRequested(action, new Unity.AppUI.Navigation.Argument("code", code));
         }
 
         private void ClearActiveQuest()
         {
+            QuestAgenda = HomeQuestAgenda.Empty;
+            CheckInState = HomeCheckInState.Unknown;
             HasActiveQuest = false;
             CurrentQuestTitle = "";
             CurrentQuestCode = "";
             CurrentQuestId = "";
             CurrentQuestActivityStates = System.Array.Empty<bool>();
             ShowQuickMealLog = false;
+            _questLoaded.TrySetResult(true);
+        }
+
+        /// <summary>
+        /// Completed items of the current quest when Home last showed it (this session), and remembers the current ones.
+        /// Null for a quest not shown yet: there is no progress to animate.
+        /// </summary>
+        public int? TakeLastSeenCompleted()
+        {
+            string key = $"{_storeService?.GetAppState()?.userId}|{CurrentQuestId}";
+            int? seen = s_lastSeenProgress.key == key ? s_lastSeenProgress.completed : (int?)null;
+            s_lastSeenProgress = (key, CurrentQuestActivityStates?.Count(s => s) ?? 0);
+            return seen;
         }
 
         public void OpenCurrentQuest()

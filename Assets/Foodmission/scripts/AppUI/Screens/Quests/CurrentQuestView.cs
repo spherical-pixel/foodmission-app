@@ -151,7 +151,7 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>Same rule as MissionProgressState.IsStarted, for a current-quest item.</summary>
-        private static bool IsNotStarted(CurrentQuestItem it)
+        internal static bool IsNotStarted(CurrentQuestItem it)
         {
             return it.StartedAtReported && !it.startedAt.HasValue && it.progress <= 0f &&
                    it.status != CurrentQuestItemStatus.Completed &&
@@ -159,7 +159,7 @@ namespace eu.foodmission.platform
                    it.status != CurrentQuestItemStatus.InProgress;
         }
 
-        private static CurrentQuestItem[] SortedItems(CurrentQuest quest)
+        internal static CurrentQuestItem[] SortedItems(CurrentQuest quest)
         {
             return (quest?.items ?? Array.Empty<CurrentQuestItem>()).Where(it => it != null).OrderBy(it => it.sortOrder).ToArray();
         }

@@ -5267,7 +5267,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "F\xFCr diesen Tag brauche ich nichts weiter. \U0001F642"
+    m_Localized: "F\xFCr diesen Tag brauche ich nichts weiter."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5709,6 +5709,34 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: Du hast an diesem Tag schon Mahlzeiten eingetragen. Mit dieser Antwort
       kann die Mission diesmal nicht abgeschlossen werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: "F\xFCr heute ist alles erledigt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Aktive Missionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: Du hast keine aktive Mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "W\xE4hle eine oder mehrere zum Starten:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: Versuch es noch einmal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: Noch offen in deiner Quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: FAKT
     m_Metadata:
       m_Items: []
   references:

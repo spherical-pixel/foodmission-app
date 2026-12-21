@@ -5287,6 +5287,34 @@ MonoBehaviour:
     m_Key: MISSION_HINT_DAY_MEALS_LOGGED_NO
     m_Metadata:
       m_Items: []
+  - m_Id: 81448580332642304
+    m_Key: HOME_QUEST_TODAY_DONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Key: HOME_QUEST_ACTIVE_MISSIONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Key: HOME_QUEST_NO_MISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Key: HOME_QUEST_CHOOSE_MISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Key: HOME_QUEST_TRY_AGAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Key: HOME_QUEST_NEXT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Key: HOME_QUEST_NEXT_FACT
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

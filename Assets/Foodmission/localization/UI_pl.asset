@@ -5354,7 +5354,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Na ten dzie\u0144 niczego wi\u0119cej nie potrzebuj\u0119. \U0001F642"
+    m_Localized: "Na ten dzie\u0144 niczego wi\u0119cej nie potrzebuj\u0119."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5809,6 +5809,34 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: "Masz ju\u017C zapisane posi\u0142ki z tego dnia. Przy tej odpowiedzi
       misji nie da si\u0119 tym razem uko\u0144czy\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: "Na dzi\u015B wszystko gotowe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Aktywne misje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: "Nie masz \u017Cadnej aktywnej misji"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "Wybierz jedn\u0105 lub wi\u0119cej, aby zacz\u0105\u0107:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: "Spr\xF3buj ponownie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: Do zrobienia w twoim zadaniu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: CIEKAWOSTKA
     m_Metadata:
       m_Items: []
   references:
