@@ -5263,7 +5263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Per questo giorno non mi serve altro. \U0001F642"
+    m_Localized: Per questo giorno non mi serve altro.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5702,6 +5702,38 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: "Hai gi\xE0 registrato dei pasti in questo giorno. Con questa risposta,
       la missione non pu\xF2 essere completata questa volta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Check-in fatto! Domani si continua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Missioni attive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: Non hai nessuna missione attiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "Scegline una o pi\xF9 per iniziare:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: Riprova
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: Da fare nel tuo percorso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: "CURIOSIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Check-in fatto! Una delle tue missioni finisce oggi
     m_Metadata:
       m_Items: []
   references:

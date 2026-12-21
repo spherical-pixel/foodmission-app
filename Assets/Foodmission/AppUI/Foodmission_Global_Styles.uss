@@ -778,23 +778,36 @@
     justify-content: space-around;
     padding-left: 0;
     padding-right: 0;
-    padding-bottom: 25px;
     /* background-color: var(--fm-surface-bg-transparent-80); */
     /* border-width: 5px;
     border-color: var(--appui-primary-1200); */
     border-radius: 20px;
-    padding-top: 25px;
+    /*padding-bottom: 25px;
+    padding-top: 25px;*/
 }
 
 .fm-status-row {
     flex-direction: column;
     align-items: center;
     margin-bottom: 8px;
-    max-width: 27%;
+    max-width: 30%;
 }
 
 .fm-status-row--clickable {
     cursor: link;
+}
+
+.fm-status-row__info {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* Icons are tinted, not coloured (same as .fm-wheel-card__info). */
+.fm-status-row .fm-status-row__info {
+    width: 42px;
+    height: 42px;
+    --unity-image-tint-color: var(--appui-foregrounds-100);
 }
 
 .fm-profile-menu-emoji {
@@ -2156,7 +2169,8 @@
     right: 0;
     background-color: var(--fm-surface-bg-transparent-50);
     padding: 40px;
-    margin-top: 200px;
+    /* 200 + the 145 of .fm-quiz-scroll */
+    margin-top: 345px;
     margin-bottom: 12px;
     min-height: 990px;
     translate: 0 0%;
@@ -2249,7 +2263,8 @@
     right: 0;
     background-color: var(--fm-surface-bg-transparent-80);
     padding: 40px;
-    margin-top: 20px;
+    /* 20 + the 145 of .fm-quiz-scroll */
+    margin-top: 165px;
     margin-bottom: 12px;
     min-height: 990px;
     translate: 0 0%;
@@ -2288,6 +2303,16 @@
 /* Quiz and food fact content scrolls when the text does not fit (small screens, large text) */
 .fm-learning-scroll {
     flex-grow: 1;
+}
+
+/* The viewport clips: it starts higher so what sticks out of the mascot's head (leaves, hats) is not cut */
+.fm-quiz-scroll {
+    margin-top: -145px;
+}
+
+/* Same here: the top 200px of the mascot's image are mostly empty and stay above the screen */
+.fm-foodfact-scroll {
+    margin-top: -200px;
 }
 
 .fm-learning-scroll--centered > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
@@ -2405,7 +2430,7 @@
    ========================================================================= */
 
 .fm-active-quest-wrapper {
-    margin-top: 50px;
+    margin-top: 24px;
     margin-bottom: 24px;
     width: 100%;
     flex-shrink: 0;
@@ -2416,7 +2441,8 @@
     color: var(--appui-foregrounds-100);
     -unity-font-style: bold;
     white-space: normal;
-    margin-bottom: 16px;
+    margin-bottom: 0px;
+    /*padding-bottom: 16px;*/
 }
 
 .fm-active-quest-card {
@@ -2442,8 +2468,6 @@
 .fm-active-quest-timeline {
     width: 100%;
     height: auto;
-    padding-top: 8px;
-    padding-bottom: 8px;
 }
 
 .fm-active-quest-timeline .unity-scroll-view__content-container {
@@ -2452,6 +2476,9 @@
     justify-content: center;
     min-width: 100%;
     height: auto;
+    /* Inside the viewport, so it doesn't clip the bounce of a node */
+    padding-top: 8px;
+    padding-bottom: 8px;
 }
 
 .fm-active-quest-timeline .unity-scroller--horizontal,
@@ -2470,6 +2497,15 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    scale: 1;
+    transition-property: scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+}
+
+/* A node just completed: grows and comes back */
+.fm-active-quest-node--pop {
+    scale: 1.2;
 }
 
 .fm-active-quest-node--completed {
@@ -2510,6 +2546,187 @@
     height: 10px;
     border-radius: 5px;
     background-color: #649E82;
+}
+
+/* Home: the card with what to do now (FMQuestAgenda); not in the Quests banner */
+.fm-active-quest-card--agenda {
+    padding: 36px 28px 20px 28px;
+}
+
+/* "Go to the quest": a link under the rows, it doesn't compete with them */
+.fm-active-quest-card--agenda .fm-active-quest-card-open-btn.appui-button {
+    width: 100%;
+    margin-top: 20px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--fm-agenda-heading);
+}
+
+.fm-active-quest-card--agenda .fm-active-quest-card-open-btn .appui-button__title {
+    -unity-text-align: middle-center;
+}
+
+/* What to do now, inside the Home quest card (FMQuestAgenda) */
+.fm-quest-agenda {
+    width: 100%;
+}
+
+.fm-quest-agenda__section {
+    width: 100%;
+    margin-top: 32px;
+}
+
+.fm-quest-agenda__text {
+    color: var(--appui-foregrounds-50);
+    white-space: normal;
+}
+
+.fm-quest-agenda__title,
+.fm-quest-agenda__heading,
+.fm-quest-agenda__empty-title,
+.fm-quest-agenda__meta--last {
+    -unity-font-style: bold;
+}
+
+.fm-quest-agenda__heading {
+    margin-bottom: 12px;
+    color: var(--fm-agenda-heading);
+}
+
+.fm-quest-agenda__meta {
+    color: var(--fm-agenda-meta);
+}
+
+.fm-quest-agenda__meta--last {
+    color: var(--appui-foregrounds-50);
+}
+
+.fm-quest-agenda__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 128px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    border-radius: 24px;
+    background-color: var(--fm-agenda-row-bg);
+    cursor: link;
+}
+
+.fm-quest-agenda__row:active {
+    opacity: 0.7;
+}
+
+.fm-quest-agenda__row--main {
+    background-color: var(--fm-agenda-main-bg);
+}
+
+.fm-quest-agenda__row--main .fm-quest-agenda__title {
+    color: #FFFFFF;
+}
+
+.fm-quest-agenda__badge {
+    width: 80px;
+    height: 80px;
+    margin-right: 24px;
+    border-radius: 40px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--fm-agenda-badge-bg);
+}
+
+/* On the solid row the badge would melt into it */
+.fm-quest-agenda__row--main .fm-quest-agenda__badge {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Next items: one button per type, sharing the width */
+.fm-quest-agenda__types {
+    flex-direction: row;
+    margin: 0 -8px;
+}
+
+.fm-quest-agenda__type {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    align-items: center;
+    margin: 0 8px;
+    padding: 24px 8px 20px 8px;
+    border-radius: 24px;
+    background-color: var(--fm-agenda-row-bg);
+    cursor: link;
+}
+
+.fm-quest-agenda__type:active {
+    opacity: 0.7;
+}
+
+.fm-quest-agenda__type .fm-quest-agenda__badge {
+    margin-right: 0;
+    margin-bottom: 12px;
+}
+
+/* Long names ("CIEKAWOSTKA") shrink instead of breaking in two */
+.fm-quest-agenda__type .fm-quest-agenda__type-name {
+    width: 100%;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    -unity-text-auto-size: best-fit var(--appui-font-sizes-25) var(--appui-font-sizes-body-xs);
+}
+
+.fm-quest-agenda__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-right: 16px;
+}
+
+.fm-quest-agenda__bar {
+    --appui-linear-progress-height: 16px;
+    --appui-linear-progress-border-radius: 8px;
+    --progress-color: var(--fm-agenda-bar);
+    margin: 12px 0 8px 0;
+}
+
+.fm-quest-agenda .fm-quest-agenda__icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    --unity-image-tint-color: var(--fm-agenda-meta);
+}
+
+.fm-quest-agenda .fm-quest-agenda__badge .fm-quest-agenda__icon {
+    width: 48px;
+    height: 48px;
+    --unity-image-tint-color: var(--fm-agenda-badge-fg);
+}
+
+.fm-quest-agenda .fm-quest-agenda__row--main > .fm-quest-agenda__icon {
+    --unity-image-tint-color: #FFFFFF;
+}
+
+/* Missions to choose from: an outline to fill, not one more mission. FMDashedBox draws with this color */
+.fm-quest-agenda__empty {
+    padding: 32px 28px 28px 28px;
+    color: var(--fm-agenda-heading);
+}
+
+.fm-quest-agenda__empty .fm-quest-agenda__row {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+.fm-quest-agenda__circle {
+    width: 44px;
+    height: 44px;
+    margin-right: 24px;
+    border-width: 4px;
+    border-radius: 22px;
+    border-color: var(--fm-agenda-heading);
+    flex-shrink: 0;
 }
 
 /* No active quest prompt in HomeScreen */

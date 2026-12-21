@@ -52,6 +52,11 @@ namespace eu.foodmission.platform
                 {
                     await Task.Delay(_promptGap);
                 }
+                else
+                {
+                    // First the progress on the quest card, then what celebrates it
+                    await host.WaitForQuestProgressAsync();
+                }
                 await WaitForCelebrationsAsync();
                 if (!host.IsActive)
                 {

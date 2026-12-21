@@ -79,6 +79,8 @@ namespace eu.foodmission.platform
         public override void OnEnter(NavController controller, NavDestination destination, Argument[] args)
         {
             base.OnEnter(controller, destination, args);
+            // The avatar is shared: a celebration from a reward or another quiz may still be playing or waiting
+            _avatarService.AvatarController.AvatarAnimationController.ResetToIdle();
 
             if (args != null)
             {

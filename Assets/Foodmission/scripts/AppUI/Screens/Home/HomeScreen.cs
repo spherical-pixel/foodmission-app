@@ -42,6 +42,7 @@ namespace eu.foodmission.platform
         private static readonly string[] k_ScopeChoices = { "@UI:ME", "@UI:GROUP" };
 
         private readonly List<AccessibilityNode> _knowledgeBarNodes = new List<AccessibilityNode>();
+        private readonly List<AccessibilityNode> _questAgendaNodes = new List<AccessibilityNode>();
         private AccessibilityNode _caloriesNode;
 
         protected override bool ApplySafeAreaBottom => false;
@@ -68,6 +69,8 @@ namespace eu.foodmission.platform
         private string _wheelNodesKey;
         // Each Home visit runs its prompts once; a new visit (or leaving Home) ends the previous run
         private int _promptGeneration;
+        /// <summary>A slow load must not hold the prompts back; the card then animates once the celebrations are closed.</summary>
+        private const int QuestProgressMaxWaitMs = 3000;
 
         public HomeScreen()
         {
@@ -148,6 +151,17 @@ namespace eu.foodmission.platform
             public VisualElement DialogAnchor => _screen;
 
             public void RefreshActiveQuestWidget() => _screen.RefreshActiveQuestWidget();
+
+            public async Task WaitForQuestProgressAsync()
+            {
+                Task limit = Task.Delay(QuestProgressMaxWaitMs);
+                await Task.WhenAny(_viewModel.QuestLoaded, limit);
+                Task animation = _screen._activeQuestCard?.ProgressAnimation;
+                if (animation != null)
+                {
+                    await Task.WhenAny(animation, limit);
+                }
+            }
 
             public void NavigateToAuth() => _screen._navController?.Navigate(Actions.go_to_auth);
         }
@@ -522,6 +536,7 @@ namespace eu.foodmission.platform
                 _activeQuestCard.Clicked += OnActiveQuestClicked;
                 _activeQuestCard.QuickMealClicked += OnActiveQuestQuickMealClicked;
                 _activeQuestCard.CheckInClicked += OnActiveQuestCheckInClicked;
+                _activeQuestCard.ItemClicked += OnActiveQuestItemClicked;
             }
             if (_btnChooseQuest != null) _btnChooseQuest.clicked += OnChooseQuestClicked;
             if (_barHealth != null)
@@ -601,6 +616,38 @@ namespace eu.foodmission.platform
             AddKnowledgeBarNodes();
         }
 
+        /// <summary>Screen-reader nodes for the rows of the quest card, rebuilt with it.</summary>
+        private void RefreshQuestAgendaNodes()
+        {
+            if (_accessibilityHierarchy == null)
+            {
+                return;
+            }
+            foreach (AccessibilityNode node in _questAgendaNodes)
+            {
+                _accessibilityHierarchy.RemoveNode(node);
+            }
+            _questAgendaNodes.Clear();
+            if (_activeQuestCard == null || _viewModel == null || !_viewModel.HasActiveQuest)
+            {
+                return;
+            }
+
+            foreach (FMQuestAgenda.PressableRow row in _activeQuestCard.AgendaRows)
+            {
+                AccessibilityNode node = _accessibilityHierarchy.AddNode(row.Label);
+                node.role = AccessibilityRole.Button;
+                node.frameGetter = MakeElementFrameGetter(row.Element);
+                Action press = row.Press;
+                node.invoked += () =>
+                {
+                    press();
+                    return true;
+                };
+                _questAgendaNodes.Add(node);
+            }
+        }
+
         private void OnHealthBarClicked() => _viewModel?.OpenKnowledgeBar(KnowledgeKind.Health);
         private void OnFoodChoicesBarClicked() => _viewModel?.OpenKnowledgeBar(KnowledgeKind.FoodChoices);
         private void OnFoodWasteBarClicked() => _viewModel?.OpenKnowledgeBar(KnowledgeKind.FoodWaste);
@@ -613,6 +660,7 @@ namespace eu.foodmission.platform
                 _activeQuestCard.Clicked -= OnActiveQuestClicked;
                 _activeQuestCard.QuickMealClicked -= OnActiveQuestQuickMealClicked;
                 _activeQuestCard.CheckInClicked -= OnActiveQuestCheckInClicked;
+                _activeQuestCard.ItemClicked -= OnActiveQuestItemClicked;
             }
             if (_btnChooseQuest != null) _btnChooseQuest.clicked -= OnChooseQuestClicked;
             if (_barHealth != null)
@@ -658,6 +706,11 @@ namespace eu.foodmission.platform
             _viewModel?.OpenCheckIn();
         }
 
+        private void OnActiveQuestItemClicked(string contentType, string code)
+        {
+            _viewModel?.OpenQuestItem(contentType, code);
+        }
+
         private void OnChooseQuestClicked()
         {
             _viewModel?.NavigateToQuests();
@@ -668,7 +721,9 @@ namespace eu.foodmission.platform
             if (e.PropertyName == nameof(_viewModel.HasActiveQuest) ||
                 e.PropertyName == nameof(_viewModel.CurrentQuestTitle) ||
                 e.PropertyName == nameof(_viewModel.CurrentQuestActivityStates) ||
-                e.PropertyName == nameof(_viewModel.ShowQuickMealLog))
+                e.PropertyName == nameof(_viewModel.ShowQuickMealLog) ||
+                e.PropertyName == nameof(_viewModel.QuestAgenda) ||
+                e.PropertyName == nameof(_viewModel.CheckInState))
             {
                 RefreshActiveQuestWidget();
             }
@@ -689,8 +744,9 @@ namespace eu.foodmission.platform
                 if (_activeQuestCard != null)
                 {
                     _activeQuestCard.style.display = DisplayStyle.Flex;
-                    _activeQuestCard.Setup(_viewModel.CurrentQuestTitle, _viewModel.CurrentQuestActivityStates);
+                    _activeQuestCard.Setup(_viewModel.CurrentQuestTitle, _viewModel.CurrentQuestActivityStates, _viewModel.TakeLastSeenCompleted());
                     _activeQuestCard.SetQuickMealVisible(_viewModel.ShowQuickMealLog);
+                    _activeQuestCard.SetupAgenda(_viewModel.QuestAgenda, _viewModel.CheckInState);
                 }
                 if (_noActiveQuestBanner != null)
                 {
@@ -701,6 +757,7 @@ namespace eu.foodmission.platform
             {
                 if (_activeQuestCard != null)
                 {
+                    _activeQuestCard.FinishProgressAnimation();
                     _activeQuestCard.style.display = DisplayStyle.None;
                 }
                 if (_noActiveQuestBanner != null)
@@ -708,6 +765,7 @@ namespace eu.foodmission.platform
                     _noActiveQuestBanner.style.display = DisplayStyle.Flex;
                 }
             }
+            RefreshQuestAgendaNodes();
         }
 
         private void OnOpenQuizOpen()
@@ -827,6 +885,7 @@ namespace eu.foodmission.platform
             _scopeStepper?.CreateAccessibilityNode(h, "Scope");
 
             AddKnowledgeBarNodes();
+            RefreshQuestAgendaNodes();
 
             if (_caloriesCircular != null)
             {
@@ -844,6 +903,7 @@ namespace eu.foodmission.platform
         protected override void TeardownAccessibilityNodes()
         {
             _knowledgeBarNodes.Clear();
+            _questAgendaNodes.Clear();
             _caloriesNode = null;
             _wheelNodes.Clear();
             _wheelsCustomizeNode = null;

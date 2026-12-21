@@ -5274,7 +5274,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Za ta dan ne potrebujem ni\u010Desar ve\u010D. \U0001F642"
+    m_Localized: "Za ta dan ne potrebujem ni\u010Desar ve\u010D."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5714,6 +5714,38 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: "Za ta dan \u017Ee ima\u0161 zabele\u017Eene obroke. S tem odgovorom
       misije tokrat ni mogo\u010De dokon\u010Dati."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Opravljeno za danes! Jutri nadaljujemo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Aktivne misije
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: "Nima\u0161 nobene aktivne misije"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "Izberi eno ali ve\u010D za za\u010Detek:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: Poskusi znova
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: "\u0160e \u010Daka v tvoji pustolov\u0161\u010Dini"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: ZANIMIVOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: "Opravljeno! Ena od tvojih misij se danes kon\u010Da"
     m_Metadata:
       m_Items: []
   references:

@@ -5258,7 +5258,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Alt er i boks for denne dagen. \U0001F642"
+    m_Localized: Alt er i boks for denne dagen.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5698,6 +5698,38 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: "Du har allerede registrert m\xE5ltider denne dagen. Med dette svaret
       kan ikke oppdraget fullf\xF8res denne gangen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Praten er tatt! Vi fortsetter i morgen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Aktive oppdrag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: Du har ingen aktive oppdrag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: "Velg ett eller flere for \xE5 starte:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: "Pr\xF8v igjen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: "Gjenst\xE5r i oppgaven din"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: FAKTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Praten er tatt! Et av oppdragene dine avsluttes i dag
     m_Metadata:
       m_Items: []
   references:

@@ -5240,7 +5240,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203910
-    m_Localized: "Nothing else needed for this day. \U0001F642"
+    m_Localized: Nothing else needed for this day.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203911
@@ -5668,6 +5668,38 @@ MonoBehaviour:
   - m_Id: 80067692684369920
     m_Localized: You already have meals logged on this day. With this answer, the
       mission can't be completed this time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580332642304
+    m_Localized: Check-in done! See you tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580441694208
+    m_Localized: Active missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888512
+    m_Localized: You have no active mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888513
+    m_Localized: 'Choose one or more to start:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888515
+    m_Localized: Try again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81448580445888516
+    m_Localized: To do in your quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81474832330383360
+    m_Localized: FACT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Check-in done! One of your missions ends today
     m_Metadata:
       m_Items: []
   references:
