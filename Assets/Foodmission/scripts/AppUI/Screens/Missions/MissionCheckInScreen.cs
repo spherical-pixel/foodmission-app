@@ -520,7 +520,7 @@ namespace eu.foodmission.platform
                 RenderSwapQuestion(stepIndex, day.SwapQuestion, answer, swapOptions, Section(body));
             }
 
-            if (day.OpenMealTypes.Count == 0)
+            if (!day.AsksMeals)
             {
                 // Earlier answers covered what this day was asked for
                 if (dayQuestions.Count == 0 && swapOptions.Count == 0 && counters.Count == 0)
@@ -555,7 +555,10 @@ namespace eu.foodmission.platform
                     {
                         MealDetails(section).Add(Line(string.Join(", ", done.Marked.Select(q => L(q.LabelKey))), "fm-checkin-meal__done"));
                     }
-                    continue;
+                }
+                foreach (CheckInIncompleteMeal incomplete in day.IncompleteMeals.Where(m => m.Meal.TypeOfMeal == mealType))
+                {
+                    RenderIncompleteMeal(stepIndex, incomplete, answer, section);
                 }
                 if (!day.OpenMealTypes.Contains(mealType))
                 {
@@ -608,6 +611,39 @@ namespace eu.foodmission.platform
                 {
                     details.Add(MissingHint(stepIndex, hintKey, isMeatMissing));
                 }
+            }
+        }
+
+        /// <summary>A logged meal a mission can't count yet: what it has is locked, the rest can be added.</summary>
+        private void RenderIncompleteMeal(int stepIndex, CheckInIncompleteMeal incomplete, CheckInMealDayAnswer answer, VisualElement section)
+        {
+            string mealLogId = incomplete.Meal.Id;
+            section.Add(MealChip(LockedChip(L("TYPE_" + incomplete.Meal.TypeOfMeal))));
+            VisualElement details = MealDetails(section);
+            foreach (CheckInMealQuestion question in incomplete.Recorded)
+            {
+                details.Add(MealChip(LockedChip(L(question.LabelKey))));
+            }
+            IReadOnlyList<string> told = incomplete.Told(answer);
+            foreach (CheckInMealQuestion question in incomplete.Missing)
+            {
+                string eventCaptured = question.EventType;
+                details.Add(MealChip(Chip(L(question.LabelKey), told.Contains(question.EventType), () =>
+                {
+                    _viewModel.ToggleLoggedMealEvent(stepIndex, mealLogId, eventCaptured);
+                    RenderDayCardsLater();
+                })));
+            }
+            bool isNothingToAdd = answer.LoggedMeals.ContainsKey(mealLogId) && told.Count == 0;
+            details.Add(MealChip(Chip(L("MISSION_QDAY_NOTHING_TO_ADD"), isNothingToAdd, () =>
+            {
+                _viewModel.ToggleLoggedMealNothingToAdd(stepIndex, mealLogId);
+                RenderDayCardsLater();
+            })));
+            string hintKey = MealStepHints.ForIncompleteMeal(incomplete, answer);
+            if (hintKey != null)
+            {
+                details.Add(Line(L(hintKey), "fm-mission-report-meal-hint"));
             }
         }
 

@@ -125,7 +125,7 @@ namespace eu.foodmission.platform
             return Visible(plan, answers, dayIndex).All(q => q.IsDecided || answer.DayAnswers.ContainsKey(q.MissionCode)) &&
                    (!day.Pending.HasFlag(CheckInPending.Counters) || CheckInCounterRules.IsAnswered(plan, answers, dayIndex)) &&
                    (!day.Pending.HasFlag(CheckInPending.Swaps) || CheckInSwapRules.IsAnswered(answer) || CheckInSwapRules.Visible(plan, answers, dayIndex).Count == 0) &&
-                   (!day.Pending.HasFlag(CheckInPending.Meals) || TellsAMeal(day, answer)) &&
+                   (!day.Pending.HasFlag(CheckInPending.Meals) || AnswersMeals(day, answer)) &&
                    MealsMissingMeat(day, answer).Count == 0;
         }
 
@@ -174,7 +174,11 @@ namespace eu.foodmission.platform
         public static IReadOnlyList<string> MealsMissingMeat(CheckInMealDay day, CheckInMealDayAnswer answer) =>
             answer.Meals.Where(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.IsMeatUnanswered(day, m.Key, m.Value)).Select(m => m.Key).ToList();
 
-        /// <summary>At least one open meal of the day is told: that answers its per-meal missions.</summary>
+        /// <summary>The per-meal missions are answered: a new meal is told or a logged one completed, and no incomplete one is left unanswered.</summary>
+        public static bool AnswersMeals(CheckInMealDay day, CheckInMealDayAnswer answer) =>
+            day.IncompleteMeals.All(m => answer.LoggedMeals.ContainsKey(m.Meal.Id)) && (day.IncompleteMeals.Count > 0 || TellsAMeal(day, answer));
+
+        /// <summary>At least one open meal of the day is told.</summary>
         public static bool TellsAMeal(CheckInMealDay day, CheckInMealDayAnswer answer) =>
             answer.Meals.Any(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.CanSendMeal(day, m.Key, m.Value));
 

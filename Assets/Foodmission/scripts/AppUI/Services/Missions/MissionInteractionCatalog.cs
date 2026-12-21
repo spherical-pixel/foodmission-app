@@ -105,7 +105,7 @@ namespace eu.foodmission.platform
                 "MISSION_OPT_COLOUR_", 5, RainbowColours)) },
             { "M.A6.2", Auto(MealDays("MISSION_QDAY_FIBRE_BREAKFAST", ClientEventTypes.NutritionHighFibreMeal, false, "BREAKFAST")) },
             { "M.A6.3", Auto(AllMealsDays("MISSION_QDAY_NO_ADDED_SUGAR", ClientEventTypes.NutritionAddedSugarAvoided)) },
-            { "M.A6.4", Auto(MainMealChoice("MISSION_Q_NUTRIENT_DENSE_MEALS", 21,
+            { "M.A6.4", Auto(MainMealChoice("MISSION_Q_NUTRIENT_DENSE_MEALS", 21, 3,
                 ClientEventTypes.NutritionProteinIncluded, ClientEventTypes.NutritionHighFibreMeal,
                 ClientEventTypes.NutritionFruitVegServingAdded, ClientEventTypes.NutritionHealthyFatChosen)) },
             { "M.A6.5", Manual(Products(ClientEventTypes.NutritionPlantDiversityCount, 20, null, "genericFoodId")) },
@@ -243,9 +243,9 @@ namespace eu.foodmission.platform
         private static MissionReportStep MealChoice(string promptKey, int max, bool onePerDay, params string[] flags) =>
             new MissionReportStep(MissionStepType.MealReport, promptKey, null, null, NoMetadata, flags.Select(Option).ToArray(), max, onePerDay, null);
 
-        /// <summary>Main meals (breakfast, lunch, dinner) whose flags are chosen per meal; flags of one meal share its meal log.</summary>
-        private static MissionReportStep MainMealChoice(string promptKey, int max, params string[] flags) =>
-            new MissionReportStep(MissionStepType.MealReport, promptKey, null, null, NoMetadata, flags.Select(Option).ToArray(), max, false, CheckInMealTypes.Main);
+        /// <summary>Main meals (breakfast, lunch, dinner) whose flags are chosen per meal; flags of one meal share its meal log and each meal needs <paramref name="minPerMeal"/>.</summary>
+        private static MissionReportStep MainMealChoice(string promptKey, int max, int minPerMeal, params string[] flags) =>
+            new MissionReportStep(MissionStepType.MealReport, promptKey, null, null, NoMetadata, flags.Select(Option).ToArray(), max, false, CheckInMealTypes.Main, minPerMeal: minPerMeal);
 
         /// <summary>Meals of a day with each flag, counted per day: N counted meals are N OTHER meal logs.</summary>
         private static MissionReportStep Counters(int target, params string[] flags) =>

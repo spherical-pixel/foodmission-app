@@ -287,6 +287,31 @@ namespace eu.foodmission.platform
         }
     }
 
+    /// <summary>A logged meal with fewer flags than a mission needs per meal: what is missing can still be told, with events.</summary>
+    public sealed class CheckInIncompleteMeal
+    {
+        public CheckInLoggedMeal Meal { get; }
+        /// <summary>What it already has: only read.</summary>
+        public IReadOnlyList<CheckInMealQuestion> Recorded { get; }
+        /// <summary>What can still be told.</summary>
+        public IReadOnlyList<CheckInMealQuestion> Missing { get; }
+        /// <summary>Flags the meal needs to count.</summary>
+        public int Min { get; }
+
+        public CheckInIncompleteMeal(CheckInLoggedMeal meal, IReadOnlyList<CheckInMealQuestion> recorded, IReadOnlyList<CheckInMealQuestion> missing, int min)
+        {
+            Meal = meal;
+            Recorded = recorded;
+            Missing = missing;
+            Min = min;
+        }
+
+        /// <summary>Flags told now, in the order they are asked; none when unanswered.</summary>
+        public IReadOnlyList<string> Told(CheckInMealDayAnswer answer) => answer.LoggedMeals.TryGetValue(Meal.Id, out HashSet<string> told)
+            ? Missing.Select(q => q.EventType).Where(told.Contains).ToList()
+            : new List<string>();
+    }
+
     /// <summary>What a day page still has to ask.</summary>
     [Flags]
     public enum CheckInPending
@@ -305,6 +330,10 @@ namespace eu.foodmission.platform
         public IReadOnlyList<string> OpenMealTypes { get; }
         /// <summary>Logged meals shown next to the open ones; empty when the page asks for no meal.</summary>
         public IReadOnlyList<CheckInDoneMeal> DoneMeals { get; }
+        /// <summary>Logged meals a mission can't count yet, one per meal log. They aren't in <see cref="DoneMeals"/>.</summary>
+        public IReadOnlyList<CheckInIncompleteMeal> IncompleteMeals { get; }
+        /// <summary>The page has meals to tell or to complete.</summary>
+        public bool AsksMeals => OpenMealTypes.Count > 0 || IncompleteMeals.Count > 0;
         public IReadOnlyList<CheckInMealQuestion> Questions { get; }
         /// <summary>UI.csv keys of what the missions asked that day want (see <see cref="MealStepHints"/>).</summary>
         public IReadOnlyList<string> HintKeys { get; }
@@ -316,7 +345,7 @@ namespace eu.foodmission.platform
         public CheckInSwapQuestion SwapQuestion { get; }
         /// <summary>The day's counters, in mission order.</summary>
         public IReadOnlyList<CheckInCounter> Counters { get; }
-        /// <summary>Missions asked on the day's open meals.</summary>
+        /// <summary>Missions asked on the day's open and incomplete meals.</summary>
         public IReadOnlyList<CheckInMissionRef> MealMissions { get; }
         /// <summary>Parts of the page with a mission not answered for this day yet.</summary>
         public CheckInPending Pending { get; }
@@ -326,8 +355,10 @@ namespace eu.foodmission.platform
         public CheckInMealDay(DateTime day, bool hasAnyLog, IReadOnlyList<string> openMealTypes, IReadOnlyList<CheckInMealQuestion> questions,
             IReadOnlyList<string> hintKeys = null, IReadOnlyList<CheckInDayQuestion> dayQuestions = null, IReadOnlyList<CheckInMissionRef> waiting = null,
             CheckInSwapQuestion swapQuestion = null, CheckInPending pending = CheckInPending.Questions, IReadOnlyList<CheckInCounter> counters = null,
-            IReadOnlyList<CheckInMissionRef> mealMissions = null, IReadOnlyList<CheckInDoneMeal> doneMeals = null)
+            IReadOnlyList<CheckInMissionRef> mealMissions = null, IReadOnlyList<CheckInDoneMeal> doneMeals = null,
+            IReadOnlyList<CheckInIncompleteMeal> incompleteMeals = null)
         {
+            IncompleteMeals = incompleteMeals ?? Array.Empty<CheckInIncompleteMeal>();
             DoneMeals = doneMeals ?? Array.Empty<CheckInDoneMeal>();
             MealMissions = mealMissions ?? Array.Empty<CheckInMissionRef>();
             SwapQuestion = swapQuestion;
@@ -525,6 +556,8 @@ namespace eu.foodmission.platform
     {
         /// <summary>Meal type → checked event types. A key present means the meal was chosen.</summary>
         public readonly Dictionary<string, HashSet<string>> Meals = new Dictionary<string, HashSet<string>>();
+        /// <summary>Incomplete logged meals: meal log id → flags told now. A key with none means "Nothing to add".</summary>
+        public readonly Dictionary<string, HashSet<string>> LoggedMeals = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         /// <summary>Day questions: mission code → chosen option index.</summary>
         public readonly Dictionary<string, int> DayAnswers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Swap question: swap → new units told (chips 0/1, counters up to their max).</summary>

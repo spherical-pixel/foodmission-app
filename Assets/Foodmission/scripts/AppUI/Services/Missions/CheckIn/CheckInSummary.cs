@@ -114,12 +114,16 @@ namespace eu.foodmission.platform
                     .Where(r => r.Count > 0));
             }
 
+            // Logged meals of a type first, with only what is added to them
             AddSection(sections, day.MealMissions.Select(m => m.Title), null, CheckInMealTypes.All
-                .Where(m => day.OpenMealTypes.Contains(m) && answer.Meals.ContainsKey(m))
+                .SelectMany(m => day.IncompleteMeals.Where(i => i.Meal.TypeOfMeal == m).Select(i => (Type: m, Events: i.Told(answer)))
+                    .Concat(day.OpenMealTypes.Contains(m) && answer.Meals.ContainsKey(m)
+                        ? new[] { (Type: m, Events: CheckInBuilder.MealEvents(day, m, answer.Meals[m])) }
+                        : Array.Empty<(string Type, IReadOnlyList<string> Events)>()))
                 .Select(m => new CheckInSummaryRow
                 {
-                    LabelKey = "TYPE_" + m,
-                    DetailKeys = CheckInBuilder.MealEvents(day, m, answer.Meals[m]).Select(MealFlagLabels.KeyFor).Where(k => k != null).ToList()
+                    LabelKey = "TYPE_" + m.Type,
+                    DetailKeys = m.Events.Select(MealFlagLabels.KeyFor).Where(k => k != null).ToList()
                 })
                 .Where(r => r.DetailKeys.Count > 0));
             return sections;

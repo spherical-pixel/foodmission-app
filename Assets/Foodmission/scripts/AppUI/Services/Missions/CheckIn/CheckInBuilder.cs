@@ -82,6 +82,11 @@ namespace eu.foodmission.platform
                     }
                 }
 
+                foreach (CheckInIncompleteMeal incomplete in day.IncompleteMeals)
+                {
+                    items.AddRange(incomplete.Told(dayAnswer).Select(f => FlagEvent(f, incomplete.Meal)));
+                }
+
                 AddDayLogs(items, plan, answers, i, dayQuestions, allMealsFlags, nowLocal);
             }
 

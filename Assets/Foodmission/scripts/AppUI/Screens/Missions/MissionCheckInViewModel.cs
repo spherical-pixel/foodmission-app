@@ -60,7 +60,7 @@ namespace eu.foodmission.platform
         public bool CanChangeAnswers => IsUpToDate && Plan.MealDays.Any(CanRaise);
 
         private static bool CanRaise(CheckInMealDay day) =>
-            day.OpenMealTypes.Count > 0 || day.Counters.Count > 0 || day.SwapQuestion != null || day.DayQuestions.Any(q => !q.IsLost);
+            day.AsksMeals || day.Counters.Count > 0 || day.SwapQuestion != null || day.DayQuestions.Any(q => !q.IsLost);
 
         /// <summary>The plan could not be loaded: the screen leaves after showing the error.</summary>
         public bool LoadFailed { get; private set; }
@@ -265,6 +265,56 @@ namespace eu.foodmission.platform
             }
             Changed();
         }
+
+        /// <summary>Tells or untells something an incomplete logged meal had.</summary>
+        public void ToggleLoggedMealEvent(int stepIndex, string mealLogId, string eventType)
+        {
+            if (!CanEdit(stepIndex, CheckInStepKind.MealDay) ||
+                IncompleteMeal(stepIndex, mealLogId)?.Missing.Any(q => q.EventType == eventType) != true)
+            {
+                return;
+            }
+
+            Dictionary<string, HashSet<string>> meals = Answers.MealDays[ItemIndexOf(stepIndex)].LoggedMeals;
+            if (!meals.TryGetValue(mealLogId, out HashSet<string> told))
+            {
+                told = new HashSet<string>();
+                meals[mealLogId] = told;
+            }
+            if (!told.Add(eventType))
+            {
+                told.Remove(eventType);
+                if (told.Count == 0)
+                {
+                    // Empty would mean "Nothing to add"
+                    meals.Remove(mealLogId);
+                }
+            }
+            Changed();
+        }
+
+        /// <summary>"Nothing to add" for an incomplete logged meal: answered, and nothing is sent for it.</summary>
+        public void ToggleLoggedMealNothingToAdd(int stepIndex, string mealLogId)
+        {
+            if (!CanEdit(stepIndex, CheckInStepKind.MealDay) || IncompleteMeal(stepIndex, mealLogId) == null)
+            {
+                return;
+            }
+
+            Dictionary<string, HashSet<string>> meals = Answers.MealDays[ItemIndexOf(stepIndex)].LoggedMeals;
+            if (meals.TryGetValue(mealLogId, out HashSet<string> told) && told.Count == 0)
+            {
+                meals.Remove(mealLogId);
+            }
+            else
+            {
+                meals[mealLogId] = new HashSet<string>();
+            }
+            Changed();
+        }
+
+        private CheckInIncompleteMeal IncompleteMeal(int stepIndex, string mealLogId) =>
+            Plan.MealDays[ItemIndexOf(stepIndex)].IncompleteMeals.FirstOrDefault(m => m.Meal.Id == mealLogId);
 
         /// <summary>Chooses an option of a day question; the same option again unsets it.</summary>
         public void SetDayAnswer(int stepIndex, string missionCode, int optionIndex)
@@ -869,7 +919,7 @@ namespace eu.foodmission.platform
                 {
                     answered.AddRange(Plan.MealDays[i].Counters.SelectMany(c => c.Missions).Select(m => (m.Code, m.StartLocal, Plan.MealDays[i].Day)));
                 }
-                if (CheckInDayRules.TellsAMeal(Plan.MealDays[i], Answers.MealDays[i]))
+                if (CheckInDayRules.AnswersMeals(Plan.MealDays[i], Answers.MealDays[i]))
                 {
                     answered.AddRange(Plan.MealDays[i].MealMissions.Select(m => (m.Code, m.StartLocal, Plan.MealDays[i].Day)));
                 }

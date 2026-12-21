@@ -204,7 +204,7 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
-        /// All-meals missions: meals whose flag was told after logging them. Failures are ignored: the day is asked again
+        /// All-meals missions and those with a minimum per meal: flags told after logging the meal. Failures are ignored: the day is asked again
         /// and the same events are sent, which the backend counts once.
         /// </summary>
         private async Task LoadMealsFlaggedByEventAsync(CheckInInputs inputs)
@@ -213,6 +213,7 @@ namespace eu.foodmission.platform
                 .SelectMany(m => m.Interaction.Steps)
                 .Where(s => s.DayQuestion != null && s.DayQuestion.AllMeals)
                 .SelectMany(s => s.DayQuestion.CountingOptions.Select(i => s.Options[i].EventType))
+                .Concat(inputs.Missions.SelectMany(m => m.Interaction.Steps).Where(s => s.MinPerMeal > 0).SelectMany(s => s.Options.Select(o => o.EventType)))
                 .Where(f => inputs.LoggedMeals.Any(m => m.Id != null && !m.Flags.Contains(f)))
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();

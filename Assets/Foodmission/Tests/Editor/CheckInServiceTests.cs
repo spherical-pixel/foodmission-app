@@ -169,6 +169,21 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public async Task LoadPlan_IncompleteMeal_ReadsWhatWasToldWithEvents()
+        {
+            SetQuest("M.A6.4");
+            StartMissionToo("M.A6.4", Now.Date.AddDays(-2));
+            LogLunchYesterday(ClientEventTypes.NutritionProteinIncluded);
+            _recentEvents = new[] { new UserEvent { eventType = ClientEventTypes.NutritionHighFibreMeal, metadata = JObject.Parse("{\"mealLogId\":\"log1\"}") } };
+
+            var (plan, _) = await _service.LoadPlanAsync();
+
+            CheckInIncompleteMeal lunch = plan.MealDays.Single(d => d.Day == Now.Date.AddDays(-1)).IncompleteMeals.Single();
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.NutritionProteinIncluded, ClientEventTypes.NutritionHighFibreMeal },
+                lunch.Recorded.Select(q => q.EventType));
+        }
+
+        [Test]
         public async Task LoadPlan_AllMealsMission_EventsError_StillAsks()
         {
             SetQuest("M.A6.3");

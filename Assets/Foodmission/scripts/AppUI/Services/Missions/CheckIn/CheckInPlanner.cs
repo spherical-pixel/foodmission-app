@@ -16,6 +16,7 @@ namespace eu.foodmission.platform
             public int Order;
             public DateTime? Start;
             public string HintKey;
+            public int MinPerMeal;
         }
 
         public static CheckInPlan Plan(CheckInInputs inputs)
@@ -77,7 +78,7 @@ namespace eu.foodmission.platform
                                     list.Add(new MealContribution
                                     {
                                         Code = mission.Code, Title = mission.Title, EventType = eventType, MealTypes = step.MealTypes, Order = eventOrder, Start = mission.StartLocal,
-                                        HintKey = MealStepHints.KeyFor(step)
+                                        HintKey = MealStepHints.KeyFor(step), MinPerMeal = step.MinPerMeal
                                     });
                                 }
                             }
@@ -181,24 +182,27 @@ namespace eu.foodmission.platform
                 List<CheckInCounter> counters = CountersFor(counterSteps, dayQuestions, entry.Key, inputs, out HashSet<string> joined);
                 List<CheckInDayQuestion> dayAsked = DayQuestionsFor(dayQuestions, entry.Key, inputs, logged, open, questions, joined, !isToday && mealsClosed);
                 CheckInSwapQuestion swapQuestion = SwapQuestionFor(swapMissions, entry.Key, inputs);
-                if (open.Length == 0 && dayAsked.Count == 0 && swapQuestion == null && counters.Count == 0)
+                List<CheckInIncompleteMeal> incomplete = IncompleteMealsFor(inputs, dayKey, entry.Value, questions);
+                if (open.Length == 0 && incomplete.Count == 0 && dayAsked.Count == 0 && swapQuestion == null && counters.Count == 0)
                 {
                     continue;
                 }
-                if (open.Length == 0)
+                bool asksMeals = open.Length > 0 || incomplete.Count > 0;
+                if (!asksMeals)
                 {
                     questions = new List<CheckInMealQuestion>();
                 }
-                // Only missions still asked on one of the open meals that day
+                // Only missions still asked on one of the open or incomplete meals that day
+                bool Asked(MealContribution c) => open.Any(t => Counts(c, t)) || (c.MinPerMeal > 0 && incomplete.Any(m => CountsFor(c, m.Meal)));
                 string[] hints = entry.Value
-                    .Where(c => c.HintKey != null && open.Any(t => Counts(c, t)))
+                    .Where(c => c.HintKey != null && Asked(c))
                     .OrderBy(c => c.Order)
                     .Select(c => c.HintKey)
                     .Distinct()
                     .ToArray();
                 bool Undecided(string code) => !IsDecided(inputs, code, dayKey);
                 List<CheckInMissionRef> mealMissions = entry.Value
-                    .Where(c => open.Any(t => Counts(c, t)))
+                    .Where(Asked)
                     .OrderBy(c => c.Order)
                     .Select(c => new CheckInMissionRef(c.Code, c.Title, c.Start))
                     .GroupBy(m => m.Code, StringComparer.OrdinalIgnoreCase)
@@ -225,7 +229,7 @@ namespace eu.foodmission.platform
                         .ToList();
                 }
                 mealDays.Add(new CheckInMealDay(entry.Key, logged.Count > 0, open, questions, hints, dayAsked, waiting, swapQuestion, pending, counters, mealMissions,
-                    open.Length > 0 ? DoneMealsFor(inputs, dayKey, entry.Value, questions) : null));
+                    asksMeals ? DoneMealsFor(inputs, dayKey, entry.Value, questions, incomplete) : null, incomplete));
             }
 
             DateTime today = inputs.NowLocal.Date;
@@ -483,18 +487,46 @@ namespace eu.foodmission.platform
         private static bool MatchesFixedMetadata(MissionReportStep step, CheckInProductReport report) =>
             step.FixedMetadata.All(kv => report.Metadata.TryGetValue(kv.Key, out string value) && string.Equals(value, kv.Value?.ToString(), StringComparison.Ordinal));
 
-        /// <summary>Meals of the day already logged that count for a mission asking about them, with the questions they answer.</summary>
-        private static List<CheckInDoneMeal> DoneMealsFor(CheckInInputs inputs, DateTime day, List<MealContribution> contributions, List<CheckInMealQuestion> questions)
+        /// <summary>
+        /// Logged meals with fewer flags than a mission needs per meal (M.A6.4): one alone blocks it, so what is missing can
+        /// still be told. Drafts count toward nothing.
+        /// </summary>
+        private static List<CheckInIncompleteMeal> IncompleteMealsFor(CheckInInputs inputs, DateTime day, List<MealContribution> contributions,
+            List<CheckInMealQuestion> questions)
         {
-            bool CountsFor(MealContribution contribution, CheckInLoggedMeal meal) =>
-                (contribution.MealTypes.Count == 0 || contribution.MealTypes.Contains(meal.TypeOfMeal)) &&
-                (!contribution.Start.HasValue || meal.AtLocal >= contribution.Start.Value);
+            var incomplete = new List<CheckInIncompleteMeal>();
+            foreach (CheckInLoggedMeal meal in inputs.LoggedMeals.Where(m => m.Id != null && m.AtLocal.Date == day).OrderBy(m => m.AtLocal))
+            {
+                List<MealContribution> asking = contributions.Where(c => c.MinPerMeal > 0 && CountsFor(c, meal)).ToList();
+                if (asking.Count == 0)
+                {
+                    continue;
+                }
+                List<CheckInMealQuestion> flags = questions.Where(q => asking.Any(c => c.EventType == q.EventType)).ToList();
+                List<CheckInMealQuestion> recorded = flags.Where(q => HasFlag(inputs, meal, q.EventType)).ToList();
+                int min = asking.Max(c => c.MinPerMeal);
+                if (recorded.Count < min)
+                {
+                    incomplete.Add(new CheckInIncompleteMeal(meal, recorded, flags.Except(recorded).ToList(), min));
+                }
+            }
+            return incomplete;
+        }
 
-            List<CheckInLoggedMeal> meals = inputs.LoggedMeals.Where(m => m.AtLocal.Date == day && contributions.Any(c => CountsFor(c, m))).ToList();
+        /// <summary>The logged meal counts for the contributing mission: right meal type, and since its start.</summary>
+        private static bool CountsFor(MealContribution contribution, CheckInLoggedMeal meal) =>
+            Counts(contribution, meal.TypeOfMeal) && CountsFrom(contribution.Start, meal);
+
+        /// <summary>Meals of the day already logged that count for a mission asking about them, with the questions they answer.</summary>
+        private static List<CheckInDoneMeal> DoneMealsFor(CheckInInputs inputs, DateTime day, List<MealContribution> contributions, List<CheckInMealQuestion> questions,
+            List<CheckInIncompleteMeal> incomplete)
+        {
+            List<CheckInLoggedMeal> meals = inputs.LoggedMeals.Where(m => m.AtLocal.Date == day && contributions.Any(c => CountsFor(c, m)) &&
+                incomplete.All(i => i.Meal != m)).ToList();
             return CheckInMealTypes.All
                 .Where(type => meals.Any(m => m.TypeOfMeal == type))
                 .Select(type => new CheckInDoneMeal(type, questions.Where(q => meals.Any(m => m.TypeOfMeal == type &&
-                    (m.Flags.Contains(q.EventType) || m.Swaps.Contains(q.EventType)) &&
+                    (HasFlag(inputs, m, q.EventType) || m.Swaps.Contains(q.EventType)) &&
                     contributions.Any(c => c.EventType == q.EventType && CountsFor(c, m)))).ToList()))
                 .ToList();
         }

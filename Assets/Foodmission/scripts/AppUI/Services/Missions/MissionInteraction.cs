@@ -187,6 +187,8 @@ namespace eu.foodmission.platform
         public ChecklistSpec Checklist { get; }
         /// <summary>DayQuestion: how its days are decided. Null for other types.</summary>
         public DayQuestionSpec DayQuestion { get; }
+        /// <summary>MealReport: flags each meal needs to count; a logged meal with fewer blocks the mission. 0 = no minimum.</summary>
+        public int MinPerMeal { get; }
         /// <summary>DaySwaps: target or levels. Null for other types.</summary>
         public SwapQuestionSpec DaySwaps { get; }
 
@@ -211,7 +213,8 @@ namespace eu.foodmission.platform
             IReadOnlyList<string> mealTypes,
             ChecklistSpec checklist = null,
             DayQuestionSpec dayQuestion = null,
-            SwapQuestionSpec daySwaps = null)
+            SwapQuestionSpec daySwaps = null,
+            int minPerMeal = 0)
         {
             Type = type;
             PromptKey = promptKey;
@@ -225,6 +228,7 @@ namespace eu.foodmission.platform
             Checklist = checklist;
             DayQuestion = dayQuestion;
             DaySwaps = daySwaps;
+            MinPerMeal = minPerMeal;
         }
     }
 

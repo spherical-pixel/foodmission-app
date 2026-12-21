@@ -46,6 +46,10 @@ namespace eu.foodmission.platform
             return isNo ? "MISSION_HINT_DAY_MEALS_LOGGED_NO" : "MISSION_HINT_DAY_MEALS_LOGGED";
         }
 
+        /// <summary>UI.csv key of the warning under an incomplete logged meal answered with "Nothing to add", null otherwise.</summary>
+        public static string ForIncompleteMeal(CheckInIncompleteMeal meal, CheckInMealDayAnswer answer) =>
+            answer.LoggedMeals.TryGetValue(meal.Meal.Id, out HashSet<string> told) && told.Count == 0 ? "MISSION_HINT_DAY_MEALS_LOGGED_NO" : null;
+
         /// <summary>UI.csv key of the hint under a counter, null when its label says it all.</summary>
         public static string ForFlag(string eventType) => eventType switch
         {
