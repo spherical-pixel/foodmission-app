@@ -168,7 +168,7 @@ namespace eu.foodmission.platform.Tests
             var navigated = new List<string>();
             router.SetNavigationHandler((action, args) => navigated.Add(action));
 
-            router.HandleNotificationOpened(new NotificationPayload { Action = DailyMealReminderService.NotificationAction });
+            router.HandleNotificationOpened(new NotificationPayload { Action = DailyReminderService.MealAction });
 
             Assert.IsEmpty(navigated, "the Splash is still loading Nutri and the session");
 
@@ -425,6 +425,35 @@ namespace eu.foodmission.platform.Tests
             var registryAfter = _localStorageService.GetValue<ScheduledPantryRemindersRegistry>("scheduled_pantry_reminders");
             Assert.AreEqual(1, registryAfter.records.Count);
             Assert.AreEqual(newDate, registryAfter.records[0].expiryDate);
+        }
+
+        [Test]
+        public void NotificationService_SyncPantryReminders_OneNotificationPerDay()
+        {
+            _service.SetNotificationsEnabled(true);
+            string soon = DateTime.Now.AddDays(5).ToString("yyyy-MM-dd");
+            string later = DateTime.Now.AddDays(8).ToString("yyyy-MM-dd");
+            PantryItemView View(string id, string name, string expiry) =>
+                new PantryItemView { Item = new PantryItem { id = id, expiryDate = expiry }, DisplayName = name };
+
+            _service.SyncPantryReminders(new[]
+            {
+                View("1", "Apple", soon), View("2", "Bread", soon), View("3", "Cheese", soon), View("4", "Dates", soon), View("5", "Eggs", later)
+            });
+
+            var registry = _localStorageService.GetValue<ScheduledPantryRemindersRegistry>("scheduled_pantry_reminders");
+            Assert.AreEqual(5, registry.records.Count);
+            Assert.AreEqual(2, registry.days.Count);
+            StringAssert.Contains("Apple, Bread, Cheese +1", registry.days[0].body);
+            StringAssert.Contains("Eggs", registry.days[1].body);
+
+            // Consumed: the day's text no longer names it, and a day with nothing left goes
+            _service.CancelPantryReminder("1");
+            _service.CancelPantryReminder("5");
+
+            registry = _localStorageService.GetValue<ScheduledPantryRemindersRegistry>("scheduled_pantry_reminders");
+            Assert.AreEqual(1, registry.days.Count);
+            StringAssert.Contains("Bread, Cheese, Dates", registry.days[0].body);
         }
 
         [Test]

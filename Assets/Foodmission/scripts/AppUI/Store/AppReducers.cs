@@ -294,7 +294,7 @@ namespace eu.foodmission.platform
         public static AppState SetNotificationPreferredTimeReducer(AppState state, IAction<string> action)
         {
             var newState = state.Copy();
-            newState.notificationPreferredTime = action.payload ?? "10:00";
+            newState.notificationPreferredTime = action.payload ?? NotificationTime.Default;
             return newState;
         }
 

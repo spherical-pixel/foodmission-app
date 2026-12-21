@@ -5736,6 +5736,46 @@ MonoBehaviour:
     m_Localized: Check-in fatto! Una delle tue missioni finisce oggi
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: Come va la tua missione?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: 'Racconta la tua giornata a {global.PET_NAME}: basta un attimo.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 81518152070979584
+    m_Localized: '{global.PET_NAME} sente la tua mancanza'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 81518152070979585
+    m_Localized: Riprendiamo? Bastano pochi minuti per ricominciare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: I tuoi progressi sono ancora qui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: 'Torna quando vuoi: {global.PET_NAME} ti tiene il posto.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 81518152070979588
+    m_Localized: 'Questi prodotti stanno per scadere: {0}. Assicurati di consumarli!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: '{global.PET_NAME} vuole avere tue notizie'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 81520323290193920
+    m_Localized: Passa un attimo e raccontagli come va.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5776,3 +5816,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

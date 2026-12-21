@@ -175,7 +175,7 @@ namespace eu.foodmission.platform
             }
 
             viewModel.RecordPilotHomeEntry();
-            viewModel.SyncMissionLastDayReminders();
+            viewModel.SyncReminders();
             var host = new PromptHost(this, viewModel, ++_promptGeneration);
             var whatsNew = App.current?.services?.GetService<IWhatsNewService>();
             var coordinator = new HomePromptCoordinator(HomePrompts.Create(viewModel, new HomePromptRunState(), whatsNew, App.current?.services?.GetService<ITutorialService>()), new RewardCelebrationGate());

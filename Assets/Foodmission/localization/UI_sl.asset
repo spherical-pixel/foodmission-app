@@ -5748,6 +5748,48 @@ MonoBehaviour:
     m_Localized: "Opravljeno! Ena od tvojih misij se danes kon\u010Da"
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: Kako gre tvoja misija?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: 'Povej prijatelju {global.PET_NAME} o svojem dnevu: vzame le trenutek.'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 81518152070979584
+    m_Localized: "{global.PET_NAME} te pogre\u0161a"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 81518152070979585
+    m_Localized: "Nadaljujemo? Nekaj minut je dovolj za nov za\u010Detek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: "Tvoj napredek je \u0161e vedno tu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: "Vrni se, kadar \u017Eeli\u0161: {global.PET_NAME} ti \u010Duva
+      mesto."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 81518152070979588
+    m_Localized: "Tem izdelkom bo kmalu potekel rok uporabe: {0}. Poskrbi, da jih
+      porabi\u0161!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: "{global.PET_NAME} \u017Eeli sli\u0161ati, kako si"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 81520323290193920
+    m_Localized: Oglasi se za trenutek in povej, kako ti gre.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5788,3 +5830,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

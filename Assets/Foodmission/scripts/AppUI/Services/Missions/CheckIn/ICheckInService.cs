@@ -14,5 +14,8 @@ namespace eu.foodmission.platform
         /// remember, so the device keeps it (per user and mission attempt: a restarted mission asks again).
         /// </summary>
         void RememberDayAnswers(IEnumerable<(string MissionCode, DateTime? StartLocal, DateTime Day)> answered);
+
+        /// <summary>Local days just answered in a check-in.</summary>
+        event Action<IReadOnlyCollection<DateTime>> DaysAnswered;
     }
 }

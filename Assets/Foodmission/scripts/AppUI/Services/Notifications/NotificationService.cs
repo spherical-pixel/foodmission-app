@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -30,6 +31,8 @@ namespace eu.foodmission.platform
         private const string STORAGE_KEY_PROMPTED = "notification_permission_prompted";
         private const string STORAGE_KEY_LAST_TOKEN = "last_fcm_token";
         private const string STORAGE_KEY_SCHEDULED_PANTRY = "scheduled_pantry_reminders";
+        private const string PANTRY_DAY_ID_PREFIX = "pantry_day_";
+        private const int MAX_PANTRY_NAMES = 3;
 
         private readonly IStoreService _storeService;
         private readonly ILocalStorageService _localStorageService;
@@ -37,6 +40,7 @@ namespace eu.foodmission.platform
 
         private DevicePushRegistration _currentPushRegistration;
         private Dictionary<string, ScheduledPantryReminderRecord> _scheduledPantryRegistry;
+        private List<ScheduledPantryDayRecord> _scheduledPantryDays = new List<ScheduledPantryDayRecord>();
         private bool _isInitialized = false;
 
         public event Action<NotificationPayload> OnNotificationOpened;
@@ -237,8 +241,14 @@ namespace eu.foodmission.platform
                         if (record != null && !string.IsNullOrEmpty(record.itemId))
                         {
                             _scheduledPantryRegistry[record.itemId] = record;
+                            // Up to 0.1.x every product had its own notification
+                            if (!wrapper.groupedByDay)
+                            {
+                                CancelNotification($"pantry_{record.itemId}");
+                            }
                         }
                     }
+                    _scheduledPantryDays = wrapper.days ?? new List<ScheduledPantryDayRecord>();
                 }
             }
             return _scheduledPantryRegistry;
@@ -246,26 +256,74 @@ namespace eu.foodmission.platform
 
         private void SaveScheduledPantryRegistry()
         {
-            if (_scheduledPantryRegistry == null) return;
-            var wrapper = new ScheduledPantryRemindersRegistry
+            if (_scheduledPantryRegistry == null)
             {
-                records = new List<ScheduledPantryReminderRecord>(_scheduledPantryRegistry.Values)
-            };
-            _localStorageService.SetValue(STORAGE_KEY_SCHEDULED_PANTRY, wrapper);
+                return;
+            }
+            _localStorageService.SetValue(STORAGE_KEY_SCHEDULED_PANTRY, new ScheduledPantryRemindersRegistry
+            {
+                records = new List<ScheduledPantryReminderRecord>(_scheduledPantryRegistry.Values),
+                days = _scheduledPantryDays,
+                groupedByDay = true
+            });
         }
 
         private void ClearAllPantryReminders()
         {
+            EnsureScheduledPantryRegistryLoaded().Clear();
+            RefreshPantryNotifications();
+        }
+
+        /// <summary>
+        /// One notification per reminder time with every product of that time; only the ones that changed are touched.
+        /// Saves the registry.
+        /// </summary>
+        private void RefreshPantryNotifications()
+        {
             var registry = EnsureScheduledPantryRegistryLoaded();
-            foreach (var kvp in registry)
+            var days = new List<ScheduledPantryDayRecord>();
+            foreach (var group in registry.Values.GroupBy(r => r.reminderDeliveryTime))
             {
-                CancelNotification($"pantry_{kvp.Key}");
+                if (!DateTime.TryParse(group.Key, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime at))
+                {
+                    continue;
+                }
+
+                List<ScheduledPantryReminderRecord> items = group.OrderBy(r => r.expiryDate, StringComparer.Ordinal)
+                    .ThenBy(r => r.itemName, StringComparer.CurrentCulture).ToList();
+                string names = string.Join(", ", items.Take(MAX_PANTRY_NAMES).Select(r => r.itemName));
+                if (items.Count > MAX_PANTRY_NAMES)
+                {
+                    names += $" +{items.Count - MAX_PANTRY_NAMES}";
+                }
+                string bodyKey = items.Count == 1 ? "NOTIFICATION_ABOUT_TO_EXPIRE_BODY" : "NOTIFICATION_ABOUT_TO_EXPIRE_BODY_MANY";
+                var day = new ScheduledPantryDayRecord
+                {
+                    id = PANTRY_DAY_ID_PREFIX + at.ToString("yyyy-MM-dd_HH-mm", CultureInfo.InvariantCulture),
+                    body = LocalizationSettings.StringDatabase.GetLocalizedString("UI", bodyKey, new object[] { names })
+                };
+                days.Add(day);
+
+                ScheduledPantryDayRecord previous = _scheduledPantryDays.Find(d => d.id == day.id);
+                if (previous != null && previous.body == day.body)
+                {
+                    continue;
+                }
+                CancelNotification(day.id);
+                if (at > DateTime.Now)
+                {
+                    string title = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "NOTIFICATION_ABOUT_TO_EXPIRE_TITLE");
+                    ScheduleNativeNotification(day.id, NotificationChannels.PantryExpiryId, title, day.body, at, "go_to_pantry",
+                        items.Count == 1 ? items[0].itemId : "");
+                }
             }
-            if (registry.Count > 0)
+
+            foreach (ScheduledPantryDayRecord stale in _scheduledPantryDays.Where(d => days.All(n => n.id != d.id)))
             {
-                registry.Clear();
-                SaveScheduledPantryRegistry();
+                CancelNotification(stale.id);
             }
+            _scheduledPantryDays = days;
+            SaveScheduledPantryRegistry();
         }
 
         public void SchedulePantryExpiryReminder(string itemId, string itemName, DateTime expiryDate)
@@ -275,127 +333,55 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            TimeSpan preferredTime = TimeSpan.FromHours(10);
-            string timeStr = _storeService.store?.GetState()?.notificationPreferredTime;
-            if (!string.IsNullOrEmpty(timeStr) && TimeSpan.TryParse(timeStr, out var ts))
-            {
-                preferredTime = ts;
-            }
+            SetPantryRecord(itemId, itemName, expiryDate);
+            RefreshPantryNotifications();
+        }
 
-            DateTime now = DateTime.Now;
-            DateTime reminderTime = expiryDate.Date.Add(preferredTime).AddDays(-2); // 48h before at preferred hour
-
-            if (reminderTime <= now)
-            {
-                reminderTime = expiryDate.Date.Add(preferredTime).AddDays(-1); // 24h before at preferred hour
-            }
-
-            string notifId = $"pantry_{itemId}";
+        /// <summary>Reminder 48 h before the expiry date at the preferred time, or 24 h before if that is past; none if both are.</summary>
+        private void SetPantryRecord(string itemId, string itemName, DateTime expiryDate)
+        {
             var registry = EnsureScheduledPantryRegistryLoaded();
-
+            TimeSpan preferredTime = NotificationTime.Parse(_storeService.store?.GetState()?.notificationPreferredTime);
+            DateTime now = DateTime.Now;
+            DateTime reminderTime = expiryDate.Date.Add(preferredTime).AddDays(-2);
             if (reminderTime <= now)
             {
-                // Already in past: if previously scheduled, clean it up
-                if (registry.ContainsKey(itemId))
-                {
-                    CancelNotification(notifId);
-                    registry.Remove(itemId);
-                    SaveScheduledPantryRegistry();
-                }
+                reminderTime = reminderTime.AddDays(1);
+            }
+            if (reminderTime <= now)
+            {
+                registry.Remove(itemId);
                 return;
             }
-
-            string expDateStr = expiryDate.ToString("yyyy-MM-dd");
-            string deliveryTimeStr = reminderTime.ToString("o");
-
-            // Check if already scheduled with identical parameters to avoid duplicate OS calls and log spam
-            if (registry.TryGetValue(itemId, out var existing))
-            {
-                if (existing.expiryDate == expDateStr &&
-                    existing.reminderDeliveryTime == deliveryTimeStr &&
-                    existing.itemName == itemName)
-                {
-                    return;
-                }
-
-                // If date, time or name changed, cancel previous before scheduling new
-                CancelNotification(notifId);
-            }
-
-            string title = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "NOTIFICATION_ABOUT_TO_EXPIRE_TITLE");
-            string body = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "NOTIFICATION_ABOUT_TO_EXPIRE_BODY", new object[] { itemName });
-
-            ScheduleNativeNotification(notifId, NotificationChannels.PantryExpiryId, title, body, reminderTime, "go_to_pantry", itemId);
 
             registry[itemId] = new ScheduledPantryReminderRecord
             {
                 itemId = itemId,
                 itemName = itemName,
-                expiryDate = expDateStr,
-                reminderDeliveryTime = deliveryTimeStr
+                expiryDate = expiryDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                reminderDeliveryTime = DateTime.SpecifyKind(reminderTime, DateTimeKind.Unspecified).ToString("o", CultureInfo.InvariantCulture)
             };
-            SaveScheduledPantryRegistry();
         }
 
         public void CancelPantryReminder(string itemId)
         {
-            if (string.IsNullOrEmpty(itemId)) return;
-            CancelNotification($"pantry_{itemId}");
-
-            var registry = EnsureScheduledPantryRegistryLoaded();
-            if (registry.Remove(itemId))
+            if (!string.IsNullOrEmpty(itemId) && EnsureScheduledPantryRegistryLoaded().Remove(itemId))
             {
-                SaveScheduledPantryRegistry();
+                RefreshPantryNotifications();
             }
         }
 
         public void SyncPantryReminders(IEnumerable<PantryItemView> items)
         {
-            if (!AreNotificationsEnabled())
-            {
-                ClearAllPantryReminders();
-                return;
-            }
-
-            var registry = EnsureScheduledPantryRegistryLoaded();
-            var activeItems = items != null
-                ? items.Where(i => i?.Item != null && !string.IsNullOrEmpty(i.Item.id)).ToList()
-                : new List<PantryItemView>();
-            var activeIds = new HashSet<string>(activeItems.Select(i => i.Item.id));
-
-            // 1. Cancel orphan notifications for items no longer in pantry
-            var orphanIds = registry.Keys.Where(id => !activeIds.Contains(id)).ToList();
-            foreach (var orphanId in orphanIds)
-            {
-                CancelNotification($"pantry_{orphanId}");
-                registry.Remove(orphanId);
-            }
-
-            // 2. Schedule or update valid items
-            foreach (var view in activeItems)
-            {
-                if (!string.IsNullOrEmpty(view.Item.expiryDate) && PantryItem.TryParseExpiryDate(view.Item.expiryDate, out DateTime expDate))
-                {
-                    string displayName = !string.IsNullOrEmpty(view.DisplayName)
-                        ? view.DisplayName
-                        : (view.Item.foodProduct?.name ?? view.Item.genericFood?.foodName ?? "Producto");
-                    SchedulePantryExpiryReminder(view.Item.id, displayName, expDate);
-                }
-                else
-                {
-                    // Item has no expiry date; if previously scheduled, clean it up
-                    if (registry.ContainsKey(view.Item.id))
-                    {
-                        CancelNotification($"pantry_{view.Item.id}");
-                        registry.Remove(view.Item.id);
-                    }
-                }
-            }
-
-            SaveScheduledPantryRegistry();
+            SyncPantryReminders(items?.Where(v => v?.Item != null).Select(v => (v.Item, v.DisplayName)));
         }
 
         public void SyncPantryReminders(IEnumerable<PantryItem> items)
+        {
+            SyncPantryReminders(items?.Where(i => i != null).Select(i => (i, (string)null)));
+        }
+
+        private void SyncPantryReminders(IEnumerable<(PantryItem Item, string DisplayName)> items)
         {
             if (!AreNotificationsEnabled())
             {
@@ -403,39 +389,20 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            var registry = EnsureScheduledPantryRegistryLoaded();
-            var activeItems = items != null
-                ? items.Where(i => i != null && !string.IsNullOrEmpty(i.id)).ToList()
-                : new List<PantryItem>();
-            var activeIds = new HashSet<string>(activeItems.Select(i => i.id));
-
-            // 1. Cancel orphan notifications for items no longer in pantry
-            var orphanIds = registry.Keys.Where(id => !activeIds.Contains(id)).ToList();
-            foreach (var orphanId in orphanIds)
+            // Items no longer in the pantry, or without an expiry date now, go with the rest
+            EnsureScheduledPantryRegistryLoaded().Clear();
+            foreach (var (item, displayName) in items ?? Enumerable.Empty<(PantryItem, string)>())
             {
-                CancelNotification($"pantry_{orphanId}");
-                registry.Remove(orphanId);
-            }
-
-            // 2. Schedule or update valid items
-            foreach (var item in activeItems)
-            {
-                if (!string.IsNullOrEmpty(item.expiryDate) && PantryItem.TryParseExpiryDate(item.expiryDate, out DateTime expDate))
+                if (!string.IsNullOrEmpty(item.id) && !string.IsNullOrEmpty(item.expiryDate) &&
+                    PantryItem.TryParseExpiryDate(item.expiryDate, out DateTime expDate))
                 {
-                    string displayName = item.foodProduct?.name ?? item.genericFood?.foodName ?? "Producto";
-                    SchedulePantryExpiryReminder(item.id, displayName, expDate);
-                }
-                else
-                {
-                    if (registry.ContainsKey(item.id))
-                    {
-                        CancelNotification($"pantry_{item.id}");
-                        registry.Remove(item.id);
-                    }
+                    string name = !string.IsNullOrEmpty(displayName)
+                        ? displayName
+                        : item.foodProduct?.name ?? item.genericFood?.foodName ?? "Producto";
+                    SetPantryRecord(item.id, name, expDate);
                 }
             }
-
-            SaveScheduledPantryRegistry();
+            RefreshPantryNotifications();
         }
 
         public void ScheduleLocalNotification(string id, string title, string body, DateTime deliveryTime, string channelId = null, string action = null, string targetId = null)
@@ -463,7 +430,7 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            // 1. Daily meal reminders depend on the meal logs: IDailyMealReminderService reschedules them
+            // 1. Daily reminders depend on the missions and the meal logs: IDailyReminderService reschedules them
             RaiseRemindersChanged();
 
             // 2. Reschedule any cached pantry expiry items with recalculated delivery times
@@ -525,9 +492,10 @@ namespace eu.foodmission.platform
             }
 #endif
             var registry = EnsureScheduledPantryRegistryLoaded();
-            if (registry.Count > 0)
+            if (registry.Count > 0 || _scheduledPantryDays.Count > 0)
             {
                 registry.Clear();
+                _scheduledPantryDays = new List<ScheduledPantryDayRecord>();
                 SaveScheduledPantryRegistry();
             }
         }
@@ -841,9 +809,20 @@ namespace eu.foodmission.platform
         public string reminderDeliveryTime;
     }
 
+    /// <summary>A scheduled notification with every product of its time.</summary>
+    [Serializable]
+    public class ScheduledPantryDayRecord
+    {
+        public string id;
+        public string body;
+    }
+
     [Serializable]
     public class ScheduledPantryRemindersRegistry
     {
         public List<ScheduledPantryReminderRecord> records = new List<ScheduledPantryReminderRecord>();
+        public List<ScheduledPantryDayRecord> days = new List<ScheduledPantryDayRecord>();
+        /// <summary>False in registries saved when every product had its own notification.</summary>
+        public bool groupedByDay;
     }
 }

@@ -47,9 +47,9 @@ namespace eu.foodmission.platform
         public bool pushNotificationsEnabled = false;
 
         /// <summary>
-        /// Preferred local notification time (HH:mm 24h format, e.g. "10:00")
+        /// Preferred local notification time (HH:mm 24h format, e.g. "20:00")
         /// </summary>
-        public string notificationPreferredTime = "10:00";
+        public string notificationPreferredTime = NotificationTime.Default;
 
         /// <summary>
         /// Local device push registration info (FCM token, platform, etc.)

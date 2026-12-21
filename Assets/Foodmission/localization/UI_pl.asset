@@ -5843,6 +5843,49 @@ MonoBehaviour:
     m_Localized: "Zameldowano! Jedna z twoich misji ko\u0144czy si\u0119 dzi\u015B"
     m_Metadata:
       m_Items: []
+  - m_Id: 81518151957733376
+    m_Localized: Jak idzie Twoja misja?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152050008064
+    m_Localized: "Opowiedz {global.PET_NAME} o swoim dniu: to zajmie tylko chwil\u0119."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 81518152070979584
+    m_Localized: "{global.PET_NAME} t\u0119skni za Tob\u0105"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 81518152070979585
+    m_Localized: "Wracamy do dzia\u0142ania? Wystarczy kilka minut, \u017Ceby zn\xF3w
+      zacz\u0105\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979586
+    m_Localized: "Twoje post\u0119py wci\u0105\u017C tu s\u0105"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81518152070979587
+    m_Localized: "Wr\xF3\u0107, kiedy chcesz: {global.PET_NAME} trzyma dla Ciebie
+      miejsce."
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 81518152070979588
+    m_Localized: "Te produkty wkr\xF3tce strac\u0105 wa\u017Cno\u015B\u0107: {0}.
+      Pami\u0119taj, \u017Ceby je zu\u017Cy\u0107!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323172753408
+    m_Localized: "{global.PET_NAME} chce wiedzie\u0107, co u Ciebie"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 81520323290193920
+    m_Localized: "Zajrzyj na chwil\u0119 i opowiedz, jak Ci idzie."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5883,3 +5926,7 @@ MonoBehaviour:
         - id: 56190243387203724
         - id: 56190243387203725
         - id: 71273129698123789
+        - id: 81518152050008064
+        - id: 81518152070979584
+        - id: 81518152070979587
+        - id: 81520323172753408

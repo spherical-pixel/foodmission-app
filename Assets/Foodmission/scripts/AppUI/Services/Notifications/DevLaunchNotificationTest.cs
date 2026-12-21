@@ -38,7 +38,7 @@ namespace eu.foodmission.platform
 
                 notificationService.CancelNotification(NotificationId);
                 notificationService.ScheduleLocalNotificationInSeconds(NotificationId, title, body, DelaySeconds,
-                    NotificationChannels.DailyRemindersId, DailyMealReminderService.NotificationAction, null);
+                    NotificationChannels.DailyRemindersId, DailyReminderService.MealAction, null);
                 Debug.LogWarning($"[DevLaunchNotificationTest] Test notification scheduled for {DateTime.Now.AddSeconds(DelaySeconds):HH:mm:ss}");
             }
             catch (Exception ex)

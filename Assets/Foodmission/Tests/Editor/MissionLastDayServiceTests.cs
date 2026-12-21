@@ -161,6 +161,18 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public async Task SyncRemindersAsync_MissionsCantBeRead_KeepsTheScheduledReminders()
+        {
+            _storage.SetValue(MissionLastDayService.ScheduledIdsKey("u1"), new List<string> { "mission_last_day_2026-10-12" });
+            _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync(((MissionProgress[])null, new ApiErrorResponse { statusCode = 500 }));
+
+            Assert.IsNull(await _service.SyncRemindersAsync());
+
+            _notifications.Verify(n => n.CancelNotification(It.IsAny<string>()), Times.Never);
+            Assert.AreEqual(1, _storage.GetValue<List<string>>(MissionLastDayService.ScheduledIdsKey("u1")).Count);
+        }
+
+        [Test]
         public async Task SyncRemindersAsync_SkipsRemindersAlreadyPast()
         {
             _now = LastDay.AddHours(11);

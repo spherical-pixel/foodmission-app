@@ -35,7 +35,7 @@
                 "UnityNotificationAndroidCustomActivityString"
             ],
             "m_Values": [
-                "False",
+                "True",
                 "0",
                 "True",
                 "com.unity3d.player.appui.AppUIGameActivity"
