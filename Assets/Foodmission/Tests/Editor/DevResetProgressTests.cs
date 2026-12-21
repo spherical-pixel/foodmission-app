@@ -15,7 +15,7 @@ namespace eu.foodmission.platform.Tests
         [TearDown]
         public void TearDown()
         {
-            PlayerPrefs.DeleteKey(HomeScreenViewModel.CelebratedQuestsKey(UserId));
+            PlayerPrefs.DeleteKey(CelebrationHistory.QuestsKey(UserId));
         }
 
         [TestCase(false)]
@@ -31,7 +31,7 @@ namespace eu.foodmission.platform.Tests
             storage.SetValue(MissionNudgeService.StorageKey(UserId), "{}");
             storage.SetValue(MissionFailureService.StorageKey(UserId), "[]");
             storage.SetValue(UserLocalData.MealLogsCacheKey("es"), "[]");
-            PlayerPrefs.SetString(HomeScreenViewModel.CelebratedQuestsKey(UserId), "q1");
+            PlayerPrefs.SetString(CelebrationHistory.QuestsKey(UserId), "q1");
 
             DevResetProgressMenu.ClearLocal(storage, state, withMeals);
 
@@ -43,7 +43,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsNull(storage.GetValue<string>(MissionNudgeService.StorageKey(UserId), null));
             Assert.IsNull(storage.GetValue<string>(MissionFailureService.StorageKey(UserId), null));
             Assert.AreEqual(withMeals ? null : "[]", storage.GetValue<string>(UserLocalData.MealLogsCacheKey("es"), null));
-            Assert.IsFalse(PlayerPrefs.HasKey(HomeScreenViewModel.CelebratedQuestsKey(UserId)));
+            Assert.IsFalse(PlayerPrefs.HasKey(CelebrationHistory.QuestsKey(UserId)));
         }
     }
 }

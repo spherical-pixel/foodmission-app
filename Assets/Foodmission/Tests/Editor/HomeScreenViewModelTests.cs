@@ -19,11 +19,13 @@ namespace eu.foodmission.platform.Tests
         private Mock<INotificationService> _mockNotificationService;
         private Mock<ILegalService> _mockLegalService;
         private HomeScreenViewModel _vm;
+        private FakeInAppNotificationService _inbox;
 
         [SetUp]
         public void SetUp()
         {
             _storeService = new TestStoreService();
+            _inbox = new FakeInAppNotificationService();
             _mockAudioService = new Mock<IAudioService>();
             _mockNotificationService = new Mock<INotificationService>();
             _mockLegalService = new Mock<ILegalService>();
@@ -45,6 +47,17 @@ namespace eu.foodmission.platform.Tests
             PlayerPrefs.DeleteKey("celebrated_gamif_ids_test-user");
             PlayerPrefs.DeleteKey("celebrated_quest_ids_test-user");
             PlayerPrefs.DeleteKey("celebrated_badges_test-user");
+        }
+
+        /// <summary>The profile for both reads (first one after an update and the usual one), with its events as unread notifications.</summary>
+        private void SetupProfile(Mock<IGamificationService> gamification, GamificationProfileResponse profile)
+        {
+            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync((profile, (ApiErrorResponse)null));
+            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((profile, (ApiErrorResponse)null));
+            foreach (UserEvent evt in profile.recentEvents ?? new UserEvent[0])
+            {
+                _inbox.Add(evt.id, evt.eventType, evt.metadata ?? new JObject(), System.DateTime.Parse(evt.timestamp, null, System.Globalization.DateTimeStyles.RoundtripKind));
+            }
         }
 
         [Test]
@@ -143,7 +156,7 @@ namespace eu.foodmission.platform.Tests
             _storeService.SetAppState(new AppState { userCurrentQuestId = "quest-1" });
 
             var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, _mockNotificationService.Object, _mockLegalService.Object,
-                questService: mockQuestService.Object, gamificationService: mockGamification.Object);
+                questService: mockQuestService.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             await vm.LoadActiveQuestAsync();
 
@@ -165,7 +178,7 @@ namespace eu.foodmission.platform.Tests
             mockGamification.Setup(g => g.GetCurrentQuestAsync()).ReturnsAsync(() => (current, (ApiErrorResponse)null));
             _storeService.SetAppState(new AppState { userCurrentQuestId = "quest-1" });
             var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, _mockNotificationService.Object, _mockLegalService.Object,
-                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object);
+                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             // M.A1.3 is reported with meal logs; M.A5.5 is a manual Yes/No mission
             current = new CurrentQuest
@@ -219,7 +232,7 @@ namespace eu.foodmission.platform.Tests
             _storeService.SetAppState(new AppState { userCurrentQuestId = "quest-gone" });
 
             var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, _mockNotificationService.Object, _mockLegalService.Object,
-                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object);
+                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             await vm.LoadActiveQuestAsync();
 
@@ -236,7 +249,7 @@ namespace eu.foodmission.platform.Tests
             _storeService.SetAppState(new AppState { userCurrentQuestId = "quest-1" });
 
             var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, _mockNotificationService.Object, _mockLegalService.Object,
-                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object);
+                questService: new Mock<IQuestService>().Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             await vm.LoadActiveQuestAsync();
 
@@ -274,62 +287,14 @@ namespace eu.foodmission.platform.Tests
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
-                gamificationService: mockGamification.Object
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox
             );
 
             _storeService.SetAppState(new AppState { userId = null, accessToken = null });
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
             Assert.IsNull(result);
-            mockGamification.Verify(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
-        }
-
-        [Test]
-        public async Task CheckPendingGamificationRewardsAsync_FirstRun_EstablishesCursorAndReturnsNull()
-        {
-            var mockGamification = new Mock<IGamificationService>();
-            var profile = new GamificationProfileResponse
-            {
-                userId = "test-user",
-                recentEvents = new[]
-                {
-                    new UserEvent { id = "ev-1", eventType = "MISSION_COMPLETED", timestamp = "2026-09-23T10:00:00Z" }
-                }
-            };
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
-
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.DeleteKey("last_seen_gamif_ts_test-user");
-
-            var vm = new HomeScreenViewModel(
-                _storeService,
-                _mockAudioService.Object,
-                gamificationService: mockGamification.Object
-            );
-
-            var result = await vm.CheckPendingGamificationRewardsAsync();
-
-            Assert.IsNull(result);
-            string savedCursor = PlayerPrefs.GetString("last_seen_gamif_ts_test-user", "");
-            Assert.AreEqual("2026-09-23T10:00:00Z", savedCursor);
-        }
-
-        [Test]
-        public async Task CheckPendingGamificationRewardsAsync_RequestsOnlyCelebrationEvents()
-        {
-            // A meal log or a check-in records many events: unfiltered, a completion could fall out of the latest 30
-            var mockGamification = new Mock<IGamificationService>();
-            IReadOnlyCollection<string> requested = null;
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .Callback<int, int, IReadOnlyCollection<string>>((_, _, types) => requested = types)
-                .ReturnsAsync((new GamificationProfileResponse { userId = "test-user", recentEvents = new UserEvent[0] }, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, gamificationService: mockGamification.Object);
-            await vm.CheckPendingGamificationRewardsAsync();
-
-            CollectionAssert.AreEquivalent(new[] { "MISSION_COMPLETED", "QUEST_COMPLETED", "DIMENSION_LEVEL_UP" }, requested);
+            mockGamification.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -368,16 +333,14 @@ namespace eu.foodmission.platform.Tests
                 }
             };
 
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
+            SetupProfile(mockGamification, profile);
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
 
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
-                gamificationService: mockGamification.Object
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox
             );
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
@@ -398,8 +361,7 @@ namespace eu.foodmission.platform.Tests
             var mockMissions = new Mock<IMissionService>();
             mockMissions.Setup(m => m.GetMissionAsync("M.B1.1", null))
                 .ReturnsAsync((new Mission { code = "M.B1.1", title = "Eat more legumes" }, (ApiErrorResponse)null));
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(mockGamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     recentEvents = new[]
@@ -412,67 +374,13 @@ namespace eu.foodmission.platform.Tests
                             metadata = JObject.FromObject(new { missionCode = "M.B1.1" })
                         }
                     }
-                }, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, missionService: mockMissions.Object, gamificationService: mockGamification.Object);
+                });
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, missionService: mockMissions.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
 
             Assert.AreEqual("Eat more legumes", result?.Single().ContextSubtitle);
-        }
-
-        [Test]
-        public async Task CheckPendingGamificationRewardsAsync_WhenQuizOrFoodFactEvent_IgnoresAndReturnsNull()
-        {
-            var mockGamification = new Mock<IGamificationService>();
-            var profile = new GamificationProfileResponse
-            {
-                userId = "test-user",
-                recentEvents = new[]
-                {
-                    new UserEvent
-                    {
-                        id = "ev-quiz-1",
-                        eventType = "QUIZ_ANSWERED",
-                        timestamp = "2026-09-23T10:05:00Z",
-                        metadata = JObject.FromObject(new { quizCode = "Q.1" })
-                    },
-                    new UserEvent
-                    {
-                        id = "ev-fact-1",
-                        eventType = "LEARNING_FACT_READ",
-                        timestamp = "2026-09-23T10:06:00Z",
-                        metadata = JObject.FromObject(new { factCode = "FF.1" })
-                    }
-                },
-                recentWalletEntries = new[]
-                {
-                    new WalletEntry
-                    {
-                        id = "w-quiz",
-                        currency = "XP",
-                        amount = 20,
-                        reason = "Quiz Q.1 completed"
-                    }
-                }
-            };
-
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
-
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
-
-            var vm = new HomeScreenViewModel(
-                _storeService,
-                _mockAudioService.Object,
-                gamificationService: mockGamification.Object
-            );
-
-            var result = await vm.CheckPendingGamificationRewardsAsync();
-
-            Assert.IsNull(result, "Quiz and food fact events must be ignored with zero collision!");
         }
 
         [Test]
@@ -508,16 +416,14 @@ namespace eu.foodmission.platform.Tests
                 }
             };
 
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
+            SetupProfile(mockGamification, profile);
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
 
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
-                gamificationService: mockGamification.Object
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox
             );
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
@@ -552,16 +458,14 @@ namespace eu.foodmission.platform.Tests
                 }
             };
 
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
+            SetupProfile(mockGamification, profile);
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
 
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
-                gamificationService: mockGamification.Object
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox
             );
 
             // First call -> celebrates
@@ -579,7 +483,7 @@ namespace eu.foodmission.platform.Tests
         public async Task CheckPendingGamificationRewardsAsync_NotMarkedUntilShown_IsReturnedAgain()
         {
             var mockGamification = new Mock<IGamificationService>();
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(mockGamification, new GamificationProfileResponse
             {
                 userId = "test-user",
                 recentEvents = new[]
@@ -592,18 +496,17 @@ namespace eu.foodmission.platform.Tests
                         metadata = JObject.FromObject(new { missionCode = "M.1" })
                     }
                 }
-            }, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, gamificationService: mockGamification.Object);
+            });
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             Assert.IsNotNull(await vm.CheckPendingGamificationRewardsAsync());
             // The user left Home before the celebration was shown: it must come back
             var again = await vm.CheckPendingGamificationRewardsAsync();
 
             Assert.IsNotNull(again);
-            Assert.AreEqual("ev-mission-left", again[0].EventId);
-            Assert.AreEqual("", PlayerPrefs.GetString("celebrated_gamif_ids_test-user", ""));
+            Assert.AreEqual("ev-mission-left", again[0].NotificationId);
+            CollectionAssert.IsEmpty(_inbox.Read);
         }
 
         [Test]
@@ -812,17 +715,15 @@ namespace eu.foodmission.platform.Tests
                 }
             };
 
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
+            SetupProfile(mockGamification, profile);
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
 
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
                 questService: mockQuest.Object,
-                gamificationService: mockGamification.Object,
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox,
                 questProgressionService: questProgression
             );
 
@@ -865,17 +766,15 @@ namespace eu.foodmission.platform.Tests
                 }
             };
 
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((profile, (ApiErrorResponse)null));
+            SetupProfile(mockGamification, profile);
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
 
             var vm = new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
                 questService: mockQuest.Object,
-                gamificationService: mockGamification.Object,
+                gamificationService: mockGamification.Object, inAppNotificationService: _inbox,
                 questProgressionService: questProgression
             );
 
@@ -964,7 +863,7 @@ namespace eu.foodmission.platform.Tests
         {
             var mockGamification = new Mock<IGamificationService>();
             var mockQuests = new Mock<IQuestService>();
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(mockGamification, new GamificationProfileResponse
             {
                 userId = "test-user",
                 recentEvents = new[]
@@ -972,14 +871,13 @@ namespace eu.foodmission.platform.Tests
                     new UserEvent { id = "ev-session", eventType = "APP_SESSION_OPENED", timestamp = "2026-10-01T16:32:54.495Z" },
                     QuestCompletedEvent("ev-quest", "q1", "2026-10-01T16:06:05.533Z")
                 }
-            }, (ApiErrorResponse)null));
+            });
             mockQuests.SetupSequence(q => q.GetQuestsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
                 .ThrowsAsync(new System.Exception("network"))
                 .ReturnsAsync((TwoQuests(), (ApiErrorResponse)null));
             mockQuests.Setup(q => q.GetQuestProgressAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(((QuestProgress)null, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-10-01T16:05:04.760Z");
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object);
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox);
 
             UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("network"));
             Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
@@ -997,17 +895,16 @@ namespace eu.foodmission.platform.Tests
             var mockGamification = new Mock<IGamificationService>();
             var mockQuests = new Mock<IQuestService>();
             var mockAuth = new Mock<IAuthService>();
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(mockGamification, new GamificationProfileResponse
             {
                 userId = "test-user",
                 recentEvents = new[] { QuestCompletedEvent("ev-quest", "q1", "2026-10-01T16:06:05.533Z") }
-            }, (ApiErrorResponse)null));
+            });
             mockQuests.Setup(q => q.GetQuestsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync((TwoQuests(), (ApiErrorResponse)null));
             mockQuests.Setup(q => q.GetQuestProgressAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(((QuestProgress)null, (ApiErrorResponse)null));
             mockAuth.Setup(a => a.UpdateProfileAsync(It.IsAny<ProfileUpdateRequest>())).ReturnsAsync((true, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", userCurrentQuestId = "q1" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-10-01T16:05:04.760Z");
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object, authService: mockAuth.Object);
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true, userCurrentQuestId = "q1" });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox, authService: mockAuth.Object);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
             Assert.AreEqual("q1", _storeService.GetAppState().userCurrentQuestId, "nothing changes until the celebration is shown");
@@ -1037,8 +934,8 @@ namespace eu.foodmission.platform.Tests
             }, (ApiErrorResponse)null));
             mockQuests.Setup(q => q.GetQuestsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync((TwoQuests(), (ApiErrorResponse)null));
             mockAuth.Setup(a => a.UpdateProfileAsync(It.IsAny<ProfileUpdateRequest>())).ReturnsAsync((true, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", userCurrentQuestId = "q1" });
-            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object, authService: mockAuth.Object);
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true, userCurrentQuestId = "q1" });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, gamificationService: mockGamification.Object, inAppNotificationService: _inbox, authService: mockAuth.Object);
 
             PendingRewardCelebration celebration = await vm.CheckCompletedActiveQuestAsync();
 
@@ -1055,12 +952,11 @@ namespace eu.foodmission.platform.Tests
             mockAuth.Verify(a => a.UpdateProfileAsync(It.Is<ProfileUpdateRequest>(r => r.clearCurrentQuest)), Times.Once);
 
             // The QUEST_COMPLETED event showing up later must not celebrate the same quest again
-            mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(mockGamification, new GamificationProfileResponse
             {
                 userId = "test-user",
                 recentEvents = new[] { QuestCompletedEvent("ev-quest", "q1", "2026-10-01T16:06:05.533Z") }
-            }, (ApiErrorResponse)null));
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-10-01T16:05:04.760Z");
+            });
             Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
         }
 
@@ -1070,7 +966,7 @@ namespace eu.foodmission.platform.Tests
             var mockQuests = new Mock<IQuestService>();
             var mockAuth = new Mock<IAuthService>();
             mockQuests.Setup(q => q.GetQuestProgressAsync("q1", It.IsAny<string>())).ReturnsAsync((new QuestProgress { questId = "q1", completed = false, progress = 50 }, (ApiErrorResponse)null));
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", userCurrentQuestId = "q1" });
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true, userCurrentQuestId = "q1" });
             var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, questService: mockQuests.Object, authService: mockAuth.Object);
 
             Assert.IsNull(await vm.CheckCompletedActiveQuestAsync());
@@ -1095,12 +991,11 @@ namespace eu.foodmission.platform.Tests
 
         private HomeScreenViewModel CreateVmWithBadges(Mock<IGamificationService> gamification, Mock<IBadgeService> badges)
         {
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
             return new HomeScreenViewModel(
                 _storeService,
                 _mockAudioService.Object,
-                gamificationService: gamification.Object,
+                gamificationService: gamification.Object, inAppNotificationService: _inbox,
                 badgeService: badges.Object
             );
         }
@@ -1109,8 +1004,7 @@ namespace eu.foodmission.platform.Tests
         public async Task CheckPendingGamificationRewardsAsync_WhenNewBadge_ReturnsBadgeCelebrationWithWalletReward()
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "FIRST_STEP", "CHEF" },
@@ -1121,20 +1015,20 @@ namespace eu.foodmission.platform.Tests
                         new WalletEntry { id = "w-2", currency = "POINTS", amount = 5, reason = "Badge CHEF completed" },
                         new WalletEntry { id = "w-3", currency = "XP", amount = 99, reason = "Mission M.B1.1 completed" }
                     }
-                }, (ApiErrorResponse)null));
+                });
 
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync((BadgesResponse(new UserBadge { code = "CHEF", name = "Chef", earned = true }), (ApiErrorResponse)null));
 
-            PlayerPrefs.SetString("celebrated_badges_test-user", "FIRST_STEP");
+            _inbox.Add("n-CHEF", "BADGE_EARNED", new { badgeCode = "CHEF" });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
 
             Assert.IsNotNull(result);
             Assert.AreEqual(1, result.Count);
-            Assert.IsTrue(result[0].IsBadge);
+            Assert.AreEqual("n-CHEF", result[0].NotificationId);
             Assert.AreEqual("@UI:BADGE_EARNED_TITLE", result[0].ContextTitle);
             Assert.AreEqual("CHEF", result[0].Code);
             Assert.AreEqual("CHEF", result[0].Reward.badgeId);
@@ -1148,20 +1042,19 @@ namespace eu.foodmission.platform.Tests
         public async Task CheckPendingGamificationRewardsAsync_WhenNewBadgeWithoutWallet_HasNoXpFallback()
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "STYLISH" },
                     recentEvents = new UserEvent[0],
                     recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
+                });
 
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync((BadgesResponse(new UserBadge { code = "STYLISH", name = "Stylish", earned = true }), (ApiErrorResponse)null));
 
-            PlayerPrefs.SetString("celebrated_badges_test-user", "");
+            _inbox.Add("n-STYLISH", "BADGE_EARNED", new { badgeCode = "STYLISH" });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
@@ -1175,8 +1068,7 @@ namespace eu.foodmission.platform.Tests
         public async Task CheckPendingGamificationRewardsAsync_WhenMissionAndBadge_OrdersBadgeLast()
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "MISSIONARY" },
@@ -1194,38 +1086,37 @@ namespace eu.foodmission.platform.Tests
                     {
                         new WalletEntry { id = "w-1", currency = "XP", amount = 50, reason = "Mission M.B1.9 completed" }
                     }
-                }, (ApiErrorResponse)null));
+                });
 
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync((BadgesResponse(new UserBadge { code = "MISSIONARY", name = "Missionary", earned = true }), (ApiErrorResponse)null));
 
-            PlayerPrefs.SetString("celebrated_badges_test-user", "");
+            _inbox.Add("n-MISSIONARY", "BADGE_EARNED", new { badgeCode = "MISSIONARY" });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
 
             Assert.AreEqual(2, result.Count);
             Assert.AreEqual("@UI:MISSION_REWARD_TITLE", result[0].ContextTitle);
-            Assert.IsTrue(result[1].IsBadge);
+            Assert.AreEqual("@UI:BADGE_EARNED_TITLE", result[1].ContextTitle);
         }
 
         [Test]
         public async Task CheckPendingGamificationRewardsAsync_NewBadge_NotMarkedUntilShown()
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "CHEF" },
                     recentEvents = new UserEvent[0],
                     recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
+                });
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync((BadgesResponse(new UserBadge { code = "CHEF", name = "Chef", earned = true }), (ApiErrorResponse)null));
-            PlayerPrefs.SetString("celebrated_badges_test-user", "");
+            _inbox.Add("n-CHEF", "BADGE_EARNED", new { badgeCode = "CHEF" });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var first = await vm.CheckPendingGamificationRewardsAsync();
@@ -1238,118 +1129,30 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task CheckPendingGamificationRewardsAsync_WhenBadgeAlreadyCelebrated_ReturnsNull()
-        {
-            var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
-                {
-                    userId = "test-user",
-                    badges = new[] { "CHEF" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
-
-            var badges = new Mock<IBadgeService>();
-            PlayerPrefs.SetString("celebrated_badges_test-user", "CHEF");
-            var vm = CreateVmWithBadges(gamification, badges);
-
-            var result = await vm.CheckPendingGamificationRewardsAsync();
-
-            Assert.IsNull(result);
-            badges.Verify(b => b.GetMyBadgesAsync(), Times.Never);
-        }
-
-        [Test]
         public async Task CheckPendingGamificationRewardsAsync_WhenBadgeDetailsFail_DoesNotMarkCelebrated()
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "CHEF" },
                     recentEvents = new UserEvent[0],
                     recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
+                });
 
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync(((UserBadgesResponse)null, new ApiErrorResponse { message = "boom" }));
 
-            PlayerPrefs.SetString("celebrated_badges_test-user", "");
+            _inbox.Add("n-CHEF", "BADGE_EARNED", new { badgeCode = "CHEF" });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
 
             Assert.IsNull(result);
-            Assert.AreEqual("", PlayerPrefs.GetString("celebrated_badges_test-user", "missing"));
+            CollectionAssert.IsEmpty(_inbox.Read);
         }
 
-        [Test]
-        public async Task CheckPendingGamificationRewardsAsync_FirstRun_CelebratesOnlyRecentBadge()
-        {
-            var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
-                {
-                    userId = "test-user",
-                    badges = new[] { "CHEF", "FIRST_STEP" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
-
-            var badges = new Mock<IBadgeService>();
-            badges.Setup(b => b.GetMyBadgesAsync())
-                .ReturnsAsync((BadgesResponse(
-                    new UserBadge { code = "CHEF", name = "Chef", earned = true, earnedAt = System.DateTime.UtcNow.AddDays(-5) },
-                    new UserBadge { code = "FIRST_STEP", name = "First Step", earned = true, earnedAt = System.DateTime.UtcNow.AddMinutes(-1) }
-                ), (ApiErrorResponse)null));
-
-            var vm = CreateVmWithBadges(gamification, badges);
-
-            var result = await vm.CheckPendingGamificationRewardsAsync();
-
-            Assert.AreEqual(1, result.Count);
-            Assert.AreEqual("FIRST_STEP", result[0].Code);
-            badges.Verify(b => b.GetMyBadgesAsync(), Times.Once);
-        }
-
-        [Test]
-        public async Task CheckPendingGamificationRewardsAsync_FirstGamificationRun_StillReturnsRecentBadge()
-        {
-            // No last_seen_gamif_ts yet: the mission/quest cursor is established and returns early,
-            // but badge detection is independent of that cursor.
-            var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                .ReturnsAsync((new GamificationProfileResponse
-                {
-                    userId = "test-user",
-                    badges = new[] { "FIRST_STEP" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
-                }, (ApiErrorResponse)null));
-
-            var badges = new Mock<IBadgeService>();
-            badges.Setup(b => b.GetMyBadgesAsync())
-                .ReturnsAsync((BadgesResponse(
-                    new UserBadge { code = "FIRST_STEP", name = "First Step", earned = true, earnedAt = System.DateTime.UtcNow.AddMinutes(-1) }
-                ), (ApiErrorResponse)null));
-
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123" });
-            PlayerPrefs.DeleteKey("last_seen_gamif_ts_test-user");
-            var vm = new HomeScreenViewModel(
-                _storeService,
-                _mockAudioService.Object,
-                gamificationService: gamification.Object,
-                badgeService: badges.Object
-            );
-
-            var result = await vm.CheckPendingGamificationRewardsAsync();
-
-            Assert.IsNotNull(result);
-            Assert.AreEqual("FIRST_STEP", result[0].Code);
-        }
         [Test]
         public void ProgressWheels_StoreChangeRaisesEvent_AndRefreshCallsService()
         {
@@ -1483,17 +1286,15 @@ namespace eu.foodmission.platform.Tests
                         }
                     }
                 };
-                mockGamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>()))
-                    .ReturnsAsync((profile, (ApiErrorResponse)null));
+                SetupProfile(mockGamification, profile);
 
-                _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", userSegment = "BEGINNER" });
-                PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-09-23T10:00:00Z");
+                _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true, userSegment = "BEGINNER" });
 
                 var vm = new HomeScreenViewModel(
                     _storeService,
                     _mockAudioService.Object,
                     questService: mockQuest.Object,
-                    gamificationService: mockGamification.Object,
+                    gamificationService: mockGamification.Object, inAppNotificationService: _inbox,
                     questProgressionService: new QuestProgressionService { UnlockAllQuests = false },
                     dimensionService: mockDimensions.Object
                 );
@@ -1532,7 +1333,7 @@ namespace eu.foodmission.platform.Tests
         private HomeScreenViewModel CreateLevelUpVm(Mock<IAuthService> auth, DimensionLevelEntry[] backendLevels, UserEvent levelUpEvent, params QuestProgress[] progress)
         {
             var gamification = new Mock<IGamificationService>();
-            gamification.Setup(g => g.GetGamificationProfileAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync((new GamificationProfileResponse
+            SetupProfile(gamification, new GamificationProfileResponse
             {
                 userId = "test-user",
                 recentEvents = new[]
@@ -1546,7 +1347,7 @@ namespace eu.foodmission.platform.Tests
                     },
                     levelUpEvent
                 }.Where(e => e != null).ToArray()
-            }, (ApiErrorResponse)null));
+            });
             gamification.Setup(g => g.GetDimensionLevelsAsync()).ReturnsAsync(backendLevels != null
                 ? (backendLevels, (ApiErrorResponse)null)
                 : ((DimensionLevelEntry[])null, new ApiErrorResponse { statusCode = 500 }));
@@ -1560,11 +1361,10 @@ namespace eu.foodmission.platform.Tests
             dimensions.Setup(d => d.GetDimension(DimensionCode.DietChanges)).Returns(diet);
             auth.Setup(a => a.UpdateProfileAsync(It.IsAny<ProfileUpdateRequest>())).ReturnsAsync((true, (ApiErrorResponse)null));
 
-            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", userAutoAddToPantry = true });
-            PlayerPrefs.SetString("last_seen_gamif_ts_test-user", "2026-10-08T10:00:00Z");
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true, userAutoAddToPantry = true });
             return new HomeScreenViewModel(_storeService, _mockAudioService.Object,
                 questService: quests.Object,
-                gamificationService: gamification.Object,
+                gamificationService: gamification.Object, inAppNotificationService: _inbox,
                 questProgressionService: new QuestProgressionService { UnlockAllQuests = false },
                 authService: auth.Object,
                 dimensionService: dimensions.Object);
@@ -1586,7 +1386,7 @@ namespace eu.foodmission.platform.Tests
                 Assert.IsTrue(result[0].IsQuest);
                 Assert.IsNull(result[0].LevelUp, "the level up is its own celebration");
                 Assert.IsNull(result[0].UnlockedQuest, "b2 was the last quest of its level: the level up offers the next one");
-                Assert.AreEqual("ev-level", result[1].EventId);
+                Assert.AreEqual("ev-level", result[1].NotificationId);
                 Assert.AreEqual(QuestLevel.Intermediate, result[1].LevelUp?.Level);
                 Assert.AreEqual(DimensionCode.DietChanges, result[1].LevelUp.DimensionCode);
                 Assert.AreEqual("Diet", result[1].LevelUp.DimensionName);
@@ -1950,6 +1750,207 @@ namespace eu.foodmission.platform.Tests
         {
             _storeService.SetAppState(new AppState());
             Assert.IsTrue(new HomeScreenViewModel(_storeService, _mockAudioService.Object).QuestLoaded.IsCompleted);
+        }
+
+        // ── Backend in-app notifications (2026-12-21) ─────────────────
+
+        private HomeScreenViewModel CreateInboxVm(GamificationProfileResponse profile, bool migrated = true, IAuthService auth = null)
+        {
+            var gamification = new Mock<IGamificationService>();
+            SetupProfile(gamification, profile);
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = migrated });
+            return new HomeScreenViewModel(_storeService, _mockAudioService.Object, gamificationService: gamification.Object, authService: auth ?? OnlineAuth().Object, inAppNotificationService: _inbox);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_Challenges_AreMarkedReadWithoutCelebration()
+        {
+            _inbox.Add("n-done", "CHALLENGE_COMPLETED", new { challengeCode = "CH.1" });
+            _inbox.Add("n-failed", "CHALLENGE_FAILED", new { challengeCode = "CH.2" });
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse());
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+            CollectionAssert.AreEquivalent(new[] { "n-done", "n-failed" }, _inbox.Read);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_UnknownTypesAndFailures_StayUnread()
+        {
+            _inbox.Add("n-new", "SOMETHING_NEW", new { }, System.DateTime.UtcNow.AddDays(-2));
+            _inbox.Add("n-failed", "MISSION_FAILED", new { missionCode = "M.1" }, System.DateTime.UtcNow.AddDays(-2));
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse());
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+            CollectionAssert.IsEmpty(_inbox.Read);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_OnlyCountsTheWalletEntriesOfThatMission()
+        {
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.B1.1" });
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse
+            {
+                recentWalletEntries = new[]
+                {
+                    new WalletEntry { currency = "XP", amount = 30, reason = "Mission M.B1.1 completed" },
+                    new WalletEntry { currency = "XP", amount = 40, reason = "Mission M.B1.10 completed" },
+                    new WalletEntry { currency = "XP", amount = 50, reason = "Mission M.A1.2 completed" }
+                }
+            });
+
+            var result = await vm.CheckPendingGamificationRewardsAsync();
+
+            Assert.AreEqual(30, result.Single().Reward.xp);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_FirstRun_ComparesOnceWithEarlierVersions()
+        {
+            PlayerPrefs.SetString(CelebrationHistory.LegacyCursorKey("test-user"), "2026-12-01T00:00:00.000Z");
+            PlayerPrefs.SetString(CelebrationHistory.LegacyEventsKey("test-user"), "ev-told");
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse
+            {
+                recentEvents = new[]
+                {
+                    new UserEvent { id = "ev-told", eventType = "MISSION_COMPLETED", timestamp = "2026-12-15T10:00:00Z", metadata = JObject.FromObject(new { missionCode = "M.1" }) },
+                    new UserEvent { id = "ev-new", eventType = "MISSION_COMPLETED", timestamp = "2026-12-15T11:00:00Z", metadata = JObject.FromObject(new { missionCode = "M.2" }) }
+                }
+            }, migrated: false);
+
+            var result = await vm.CheckPendingGamificationRewardsAsync();
+
+            Assert.AreEqual("M.2", result.Single().Code);
+            CollectionAssert.AreEqual(new[] { "ev-told" }, _inbox.Read);
+            Assert.IsTrue(_storeService.GetAppState().inAppNotificationsMigrated);
+
+            // Later ones are the server's word, however old they are
+            _inbox.Add("n-late", "MISSION_COMPLETED", new { missionCode = "M.3" }, new System.DateTime(2026, 11, 1, 0, 0, 0, System.DateTimeKind.Utc));
+            Assert.AreEqual(2, (await vm.CheckPendingGamificationRewardsAsync()).Count);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_NotificationsFail_StillSyncsWallet_AndComparesLater()
+        {
+            _inbox.Error = new ApiErrorResponse { statusCode = 500 };
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse { wallet = new WalletBalance { xp = 70, points = 5 }, badges = new[] { "CHEF" } }, migrated: false);
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+
+            Assert.AreEqual(70, _storeService.GetAppState().userXp);
+            CollectionAssert.AreEqual(new[] { "CHEF" }, _storeService.GetAppState().userBadges);
+            Assert.IsFalse(_storeService.GetAppState().inAppNotificationsMigrated);
+            Assert.IsFalse(await vm.HasUnreadNotificationsAsync());
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_FirstRun_NothingPending_MarksEverythingAsRead()
+        {
+            System.DateTime now = System.DateTime.UtcNow;
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, now.AddDays(-5));
+            _inbox.Add("n2", "MISSION_FAILED", new { missionCode = "M.2" }, now.AddDays(-4));
+            _inbox.Add("n3", "BADGE_EARNED", new { badgeCode = "CHEF" }, now.AddDays(-3));
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false);
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+
+            CollectionAssert.AreEquivalent(new[] { "n1", "n2", "n3" }, _inbox.Read);
+            Assert.AreEqual(now.AddDays(-3), _inbox.AllReadUpTo);
+            Assert.IsTrue(_storeService.GetAppState().inAppNotificationsMigrated);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_FirstRun_KeepsThePendingOneAndCleansAroundIt()
+        {
+            System.DateTime now = System.DateTime.UtcNow;
+            _inbox.Add("n-old", "MISSION_COMPLETED", new { missionCode = "M.1" }, now.AddDays(-5));
+            _inbox.Add("n-pending", "MISSION_COMPLETED", new { missionCode = "M.2" }, now.AddMinutes(-3));
+            _inbox.Add("n-challenge", "CHALLENGE_COMPLETED", new { challengeCode = "CH.1" }, now.AddMinutes(-2));
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false);
+
+            var result = await vm.CheckPendingGamificationRewardsAsync();
+
+            Assert.AreEqual("n-pending", result.Single().NotificationId);
+            CollectionAssert.AreEquivalent(new[] { "n-old", "n-challenge" }, _inbox.Read);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_FirstRun_CleanUpFails_IsRepeatedNextTime()
+        {
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, System.DateTime.UtcNow.AddDays(-5));
+            _inbox.FailMarkAll = true;
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false);
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+            Assert.IsFalse(_storeService.GetAppState().inAppNotificationsMigrated);
+
+            _inbox.FailMarkAll = false;
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+            Assert.IsTrue(_storeService.GetAppState().inAppNotificationsMigrated);
+        }
+
+        /// <summary>The profile loads but the account was not migrated on any device.</summary>
+        private static Mock<IAuthService> OnlineAuth()
+        {
+            var auth = new Mock<IAuthService>();
+            auth.Setup(a => a.RefreshProfileAsync()).ReturnsAsync(true);
+            auth.Setup(a => a.SyncSettingsAsync()).Returns(Task.CompletedTask);
+            return auth;
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_MigratedOnAnotherDevice_CelebratesWhateverIsUnread()
+        {
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, System.DateTime.UtcNow.AddDays(-2));
+            Mock<IAuthService> auth = OnlineAuth();
+            auth.Setup(a => a.RefreshProfileAsync()).ReturnsAsync(() =>
+            {
+                _storeService.store.Dispatch(AppActions.markInAppNotificationsMigrated.Invoke());
+                return true;
+            });
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false, auth: auth.Object);
+
+            var result = await vm.CheckPendingGamificationRewardsAsync();
+
+            Assert.AreEqual("n1", result.Single().NotificationId);
+            Assert.IsNull(_inbox.AllReadUpTo);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_ProfileNotLoaded_LeavesEverythingForLater()
+        {
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, System.DateTime.UtcNow.AddDays(-2));
+            Mock<IAuthService> auth = OnlineAuth();
+            auth.Setup(a => a.RefreshProfileAsync()).ReturnsAsync(false);
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false, auth: auth.Object);
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+
+            CollectionAssert.IsEmpty(_inbox.Read);
+            Assert.IsFalse(_storeService.GetAppState().inAppNotificationsMigrated);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_Migration_IsSavedInTheAccountOnce()
+        {
+            Mock<IAuthService> auth = OnlineAuth();
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false, auth: auth.Object);
+
+            await vm.CheckPendingGamificationRewardsAsync();
+            await vm.CheckPendingGamificationRewardsAsync();
+
+            Assert.IsTrue(_storeService.GetAppState().inAppNotificationsMigrated);
+            auth.Verify(a => a.SyncSettingsAsync(), Times.Once);
+            auth.Verify(a => a.RefreshProfileAsync(), Times.Once);
+        }
+
+        [Test]
+        public async Task HasUnreadNotifications_FollowsTheSummary()
+        {
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse());
+            Assert.IsFalse(await vm.HasUnreadNotificationsAsync());
+
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" });
+            Assert.IsTrue(await vm.HasUnreadNotificationsAsync());
         }
     }
 }

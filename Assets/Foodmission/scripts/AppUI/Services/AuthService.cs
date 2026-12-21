@@ -81,9 +81,9 @@ namespace eu.foodmission.platform
         private async Task<bool> CheckSessionCoreAsync()
         {
             bool valid = await VerifySessionAsync();
-            if (valid && HasUnsentCheckInAnswers(_storeService.GetAppState()))
+            if (valid && HasUnsentSettings(_storeService.GetAppState()))
             {
-                _ = SendPendingCheckInAnswersAsync();
+                _ = SendPendingSettingsAsync();
             }
             return valid;
         }
@@ -92,17 +92,32 @@ namespace eu.foodmission.platform
         public static bool HasUnsentCheckInAnswers(AppState state) =>
             state != null && state.checkInAnswersPendingSync && !string.IsNullOrEmpty(state.accessToken) && state.checkInAnswers?.Length > 0;
 
+        /// <summary>Changes the user can't redo from the Settings screen: sent again when the app opens.</summary>
+        public static bool HasUnsentSettings(AppState state) =>
+            HasUnsentCheckInAnswers(state) ||
+            (state != null && state.inAppNotificationsMigratedPendingSync && !string.IsNullOrEmpty(state.accessToken));
+
         /// <summary>Loads the profile first: the PATCH replaces the server list and carries every setting, so both must be merged.</summary>
-        private async Task SendPendingCheckInAnswersAsync()
+        private async Task SendPendingSettingsAsync()
         {
-            ProfileResponse profile = await FetchProfileAsync(_storeService.GetAppState().accessToken);
-            if (profile == null)
+            // Still offline: they stay pending
+            if (await RefreshProfileAsync())
             {
-                // Still offline: they stay pending
-                return;
+                await SyncSettingsAsync();
+            }
+        }
+
+        public async Task<bool> RefreshProfileAsync()
+        {
+            string userId = _storeService.GetAppState().userId;
+            ProfileResponse profile = await FetchProfileAsync(_storeService.GetAppState().accessToken);
+            // Signed out, or another account signed in, meanwhile
+            if (profile == null || _storeService.GetAppState().userId != userId)
+            {
+                return false;
             }
             DispatchProfileSynced(profile);
-            await SyncSettingsAsync();
+            return true;
         }
 
         private async Task<bool> VerifySessionAsync()
@@ -666,7 +681,8 @@ namespace eu.foodmission.platform
                     hiddenProgressWheels = state.hiddenProgressWheelsPendingSync ? (state.hiddenProgressWheels ?? new string[0]) : null,
                     // Same rule: a sync from a device that hasn't loaded the profile must not replace the server list
                     seenTutorials = state.seenTutorialsPendingSync ? (state.seenTutorials ?? new string[0]) : null,
-                    checkInAnswers = state.checkInAnswersPendingSync ? (state.checkInAnswers ?? new string[0]) : null
+                    checkInAnswers = state.checkInAnswersPendingSync ? (state.checkInAnswers ?? new string[0]) : null,
+                    inAppNotificationsMigrated = state.inAppNotificationsMigratedPendingSync ? true : null
                 }
             };
         }
@@ -698,6 +714,10 @@ namespace eu.foodmission.platform
                     if (request.settings?.seenTutorials != null)
                     {
                         _storeService.store.Dispatch(AppActions.markSeenTutorialsSynced.Invoke(request.settings.seenTutorials));
+                    }
+                    if (request.settings?.inAppNotificationsMigrated == true)
+                    {
+                        _storeService.store.Dispatch(AppActions.markInAppNotificationsMigratedSynced.Invoke());
                     }
                     if (request.settings?.checkInAnswers != null)
                     {

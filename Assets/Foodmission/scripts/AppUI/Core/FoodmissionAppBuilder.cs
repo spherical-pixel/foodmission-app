@@ -65,6 +65,7 @@ namespace eu.foodmission.platform
             builder.services.AddSingleton<IQuizService, QuizService>();
             builder.services.AddSingleton<IFoodFactService, FoodFactService>();
             builder.services.AddSingleton<IGamificationService, GamificationService>();
+            builder.services.AddSingleton<IInAppNotificationService, InAppNotificationService>();
             builder.services.AddSingleton<IProgressWheelService, ProgressWheelService>();
             builder.services.AddSingleton<IKnowledgeProgressService, KnowledgeProgressService>();
             builder.services.AddSingleton<IBadgeService, BadgeService>();
@@ -250,6 +251,8 @@ namespace eu.foodmission.platform
                             {
                                 _ = dailyReminders.SyncAsync();
                             }
+
+                            AppLifecycle.RaiseResumed();
                         }
                     }
                 }

@@ -44,6 +44,8 @@ namespace eu.foodmission.platform
         public static readonly ActionCreator<string[]> markHiddenProgressWheelsSynced = "app/markHiddenProgressWheelsSynced";
         public static readonly ActionCreator<string> markTutorialSeen = "app/markTutorialSeen";
         public static readonly ActionCreator<string[]> markSeenTutorialsSynced = "app/markSeenTutorialsSynced";
+        public static readonly ActionCreator markInAppNotificationsMigrated = "app/markInAppNotificationsMigrated";
+        public static readonly ActionCreator markInAppNotificationsMigratedSynced = "app/markInAppNotificationsMigratedSynced";
         public static readonly ActionCreator<string[]> rememberCheckInAnswers = "app/rememberCheckInAnswers";
         public static readonly ActionCreator<string[]> markCheckInAnswersSynced = "app/markCheckInAnswersSynced";
 
@@ -380,6 +382,8 @@ namespace eu.foodmission.platform
             newState.seenTutorialsPendingSync = false;
             newState.checkInAnswers = new string[0];
             newState.checkInAnswersPendingSync = false;
+            newState.inAppNotificationsMigrated = false;
+            newState.inAppNotificationsMigratedPendingSync = false;
             newState.knowledgeProgress = new KnowledgeProgress[0];
             newState.userGoals = new string[0];
             newState.dimensionLevels = new DimensionLevelEntry[0];
@@ -575,6 +579,9 @@ namespace eu.foodmission.platform
                         newState.seenTutorialsPendingSync = true;
                     }
                 }
+                // Never goes back: what this device did and the server lacks is sent on the next sync
+                newState.inAppNotificationsMigrated = state.inAppNotificationsMigrated || s.inAppNotificationsMigrated == true;
+                newState.inAppNotificationsMigratedPendingSync = newState.inAppNotificationsMigrated && s.inAppNotificationsMigrated != true;
                 if (s.checkInAnswers != null)
                 {
                     // Same rule as the tutorials; entries too old to matter never set pending
@@ -759,6 +766,21 @@ namespace eu.foodmission.platform
             {
                 newState.seenTutorialsPendingSync = false;
             }
+            return newState;
+        }
+
+        public static AppState MarkInAppNotificationsMigratedReducer(AppState state, IAction action)
+        {
+            var newState = state.Copy();
+            newState.inAppNotificationsMigrated = true;
+            newState.inAppNotificationsMigratedPendingSync = true;
+            return newState;
+        }
+
+        public static AppState MarkInAppNotificationsMigratedSyncedReducer(AppState state, IAction action)
+        {
+            var newState = state.Copy();
+            newState.inAppNotificationsMigratedPendingSync = false;
             return newState;
         }
 

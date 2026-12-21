@@ -26,5 +26,16 @@ namespace eu.foodmission.platform
                 new DailyFoodFactPrompt(viewModel)
             };
         }
+
+        /// <summary>Back from the background on Home: only what may have happened meanwhile (and the quest it unlocked).</summary>
+        public static IReadOnlyList<IHomePrompt> CreateForResume(HomeScreenViewModel viewModel, HomePromptRunState run)
+        {
+            return new IHomePrompt[]
+            {
+                new RewardCelebrationsPrompt(viewModel, run),
+                new FailedMissionsPrompt(viewModel, run),
+                new UnlockedQuestPrompt(viewModel, run)
+            };
+        }
     }
 }

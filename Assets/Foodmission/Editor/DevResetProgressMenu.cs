@@ -93,7 +93,7 @@ namespace eu.foodmission.platform.Editor
             }
 
             // Raw PlayerPrefs key (no FM_ prefix): the same quest is celebrated again when completed
-            PlayerPrefs.DeleteKey(HomeScreenViewModel.CelebratedQuestsKey(userId));
+            PlayerPrefs.DeleteKey(CelebrationHistory.QuestsKey(userId));
             PlayerPrefs.Save();
         }
 

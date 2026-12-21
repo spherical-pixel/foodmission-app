@@ -98,7 +98,7 @@ namespace eu.foodmission.platform
         private readonly IFoodFactService _foodFactService;
         private readonly IGamificationService _gamificationService;
         private readonly IBadgeService _badgeService;
-        private readonly BadgeCelebrationTracker _badgeTracker = new BadgeCelebrationTracker();
+        private readonly IInAppNotificationService _inAppNotificationService;
         private readonly IQuestProgressionService _questProgressionService;
         private readonly IProgressWheelService _progressWheelService;
         private IDisposableSubscription _wheelsSubscription;
@@ -132,8 +132,10 @@ namespace eu.foodmission.platform
             IMissionInputsService missionInputsService = null,
             IOnboardingRun onboardingRun = null,
             IDailyReminderService dailyReminderService = null,
-            ICheckInService checkInService = null) : base(storeService)
+            ICheckInService checkInService = null,
+            IInAppNotificationService inAppNotificationService = null) : base(storeService)
         {
+            _inAppNotificationService = inAppNotificationService ?? App.current?.services?.GetService<IInAppNotificationService>();
             _checkInService = checkInService ?? App.current?.services?.GetService<ICheckInService>();
             _dailyReminderService = dailyReminderService ?? App.current?.services?.GetService<IDailyReminderService>();
             _onboardingRun = onboardingRun ?? App.current?.services?.GetService<IOnboardingRun>();
@@ -825,10 +827,7 @@ namespace eu.foodmission.platform
                     return null;
                 }
 
-                var celebratedQuests = LoadCelebratedQuests(state.userId);
-                bool alreadyCelebrated = celebratedQuests.Contains(questId) ||
-                                         (!string.IsNullOrEmpty(progress.questCode) && celebratedQuests.Contains(progress.questCode));
-                if (alreadyCelebrated)
+                if (CelebrationHistory.IsQuestCelebrated(state.userId, questId, progress.questCode))
                 {
                     // Nothing to show: just stop treating the completed quest as the active one
                     await ClearCurrentQuestIfAsync(questId, progress.questCode);
@@ -916,13 +915,13 @@ namespace eu.foodmission.platform
         }
 
         /// <summary>
-        /// The celebration of a backend DIMENSION_LEVEL_UP event (metadata { dimensionCode, from, to }): the level card and the
+        /// The celebration of a DIMENSION_LEVEL_UP notification (data { dimensionCode, from, to }): the level card and the
         /// first quest of the new level. Null for an unknown dimension or level, so it is retried once the catalog is loaded.
         /// </summary>
-        private PendingRewardCelebration BuildLevelUpCelebration(UserEvent evt, Quest[] allQuests)
+        private PendingRewardCelebration BuildLevelUpCelebration(InAppNotification notification, Quest[] allQuests)
         {
-            string code = evt.metadata?["dimensionCode"]?.ToString();
-            string level = ContentLevel.Normalize(evt.metadata?["to"]?.ToString());
+            string code = notification.Get("dimensionCode");
+            string level = ContentLevel.Normalize(notification.Get("to"));
             Dimension dimension = !string.IsNullOrEmpty(code) ? _dimensionService?.GetDimension(code) : null;
             if (dimension == null || level == null)
             {
@@ -932,7 +931,7 @@ namespace eu.foodmission.platform
             var celebration = new PendingRewardCelebration
             {
                 ContextTitle = "@UI:DIMENSION_LEVEL_UP_TITLE",
-                EventId = evt.id,
+                NotificationId = notification.id,
                 LevelUp = new DimensionLevelUp
                 {
                     DimensionCode = dimension.code,
@@ -1005,36 +1004,8 @@ namespace eu.foodmission.platform
             _storeService?.store?.Dispatch(AppActions.setCurrentQuest.Invoke(string.Empty));
         }
 
-        private static bool IsQuestEventCelebrated(UserEvent evt, System.Collections.Generic.HashSet<string> celebratedQuests)
-        {
-            string questId = evt.metadata?["questId"]?.ToString();
-            string questCode = evt.metadata?["questCode"]?.ToString();
-            return (!string.IsNullOrEmpty(questId) && celebratedQuests.Contains(questId)) ||
-                   (!string.IsNullOrEmpty(questCode) && celebratedQuests.Contains(questCode));
-        }
-
-        public static string CelebratedQuestsKey(string userId) => $"celebrated_quest_ids_{userId}";
-
-        private const string LevelUpEventType = "DIMENSION_LEVEL_UP";
-        private static readonly string[] CelebrationEventTypes = { "MISSION_COMPLETED", "QUEST_COMPLETED", LevelUpEventType };
-
-        private static string CelebratedEventsKey(string userId) => $"celebrated_gamif_ids_{userId}";
-
-        private static void MarkEventCelebrated(string userId, string eventId)
-        {
-            var ids = PlayerPrefs.GetString(CelebratedEventsKey(userId), "")
-                .Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
-                .ToList();
-            if (!ids.Contains(eventId))
-            {
-                ids.Add(eventId);
-            }
-            PlayerPrefs.SetString(CelebratedEventsKey(userId), string.Join(",", ids.Skip(System.Math.Max(0, ids.Count - 50))));
-            PlayerPrefs.Save();
-        }
-
         /// <summary>
-        /// Call when a celebration is shown: only then is it remembered as celebrated (and a completed current quest
+        /// Call when a celebration is shown: only then is its notification marked as read (and a completed current quest
         /// cleared), so leaving Home before it shows never loses it.
         /// </summary>
         public async System.Threading.Tasks.Task MarkCelebrationShownAsync(PendingRewardCelebration celebration)
@@ -1047,19 +1018,13 @@ namespace eu.foodmission.platform
 
             try
             {
-                if (!string.IsNullOrEmpty(celebration.EventId))
-                {
-                    MarkEventCelebrated(userId, celebration.EventId);
-                }
-                if (celebration.IsBadge && !string.IsNullOrEmpty(celebration.Code))
-                {
-                    _badgeTracker.MarkCelebrated(userId, new[] { celebration.Code });
-                }
+                System.Threading.Tasks.Task read = MarkNotificationsReadAsync(celebration.NotificationId);
                 if (celebration.IsQuest)
                 {
-                    MarkQuestCelebrated(userId, celebration.QuestId, celebration.Code);
+                    CelebrationHistory.MarkQuest(userId, celebration.QuestId, celebration.Code);
                     await ClearCurrentQuestIfAsync(celebration.QuestId, celebration.Code);
                 }
+                await read;
             }
             catch (System.Exception ex)
             {
@@ -1067,107 +1032,32 @@ namespace eu.foodmission.platform
             }
         }
 
-        private static System.Collections.Generic.HashSet<string> LoadCelebratedQuests(string userId) =>
-            new System.Collections.Generic.HashSet<string>(
-                PlayerPrefs.GetString(CelebratedQuestsKey(userId), "").Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries),
-                System.StringComparer.OrdinalIgnoreCase);
-
-        private static void MarkQuestCelebrated(string userId, string questId, string questCode)
+        private System.Threading.Tasks.Task MarkNotificationsReadAsync(params string[] ids)
         {
-            var set = LoadCelebratedQuests(userId);
-            if (!string.IsNullOrEmpty(questId))
-            {
-                set.Add(questId);
-            }
-            if (!string.IsNullOrEmpty(questCode))
-            {
-                set.Add(questCode);
-            }
-            PlayerPrefs.SetString(CelebratedQuestsKey(userId), string.Join(",", set.TakeLast(50)));
-            PlayerPrefs.Save();
+            return _inAppNotificationService?.MarkReadAsync(ids) ?? System.Threading.Tasks.Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Badges earned since the last check, as celebrations. The backend grants badges asynchronously and
-        /// has no inbox, so this diffs profile.badges against BadgeCelebrationTracker. Codes are marked
-        /// celebrated when shown (MarkCelebrationShownAsync); a failed /badges/me leaves them for the next check.
-        /// </summary>
-        private async System.Threading.Tasks.Task<System.Collections.Generic.List<PendingRewardCelebration>> CollectBadgeCelebrationsAsync(
-            string userId, GamificationProfileResponse profile)
+        /// <summary>Back from the background: is there anything new to tell? False when it can't be known.</summary>
+        public async System.Threading.Tasks.Task<bool> HasUnreadNotificationsAsync()
         {
-            var results = new System.Collections.Generic.List<PendingRewardCelebration>();
-            string[] earned = profile.badges ?? new string[0];
-            _storeService?.store?.Dispatch(AppActions.setBadges.Invoke(earned));
-
-            if (_badgeService == null)
+            if (_inAppNotificationService == null || string.IsNullOrEmpty(_storeService?.GetAppState()?.accessToken))
             {
-                return results;
+                return false;
             }
-
-            UserBadge[] details = null;
-            if (_badgeTracker.IsFirstRun(userId))
-            {
-                // earnedAt is needed to tell a just-earned FIRST_STEP from history; without it, try again next check.
-                var (firstRunResponse, firstRunError) = await _badgeService.GetMyBadgesAsync();
-                if (firstRunResponse == null || firstRunError != null)
-                {
-                    return results;
-                }
-                details = firstRunResponse.badges;
-            }
-
-            var newCodes = _badgeTracker.GetNewlyEarned(userId, earned, details, System.DateTime.UtcNow);
-            if (newCodes.Count == 0)
-            {
-                return results;
-            }
-
-            if (details == null)
-            {
-                var (response, error) = await _badgeService.GetMyBadgesAsync();
-                if (response == null || error != null)
-                {
-                    return results;
-                }
-                details = response.badges;
-            }
-
-            foreach (string code in newCodes)
-            {
-                UserBadge badge = details?.FirstOrDefault(b => b != null && b.code == code);
-                var (xp, points) = SumBadgeWalletEntries(profile.recentWalletEntries, code);
-
-                results.Add(new PendingRewardCelebration
-                {
-                    Reward = new ContentReward
-                    {
-                        badgeId = code,
-                        badgeName = string.IsNullOrEmpty(badge?.name) ? code : badge.name,
-                        xp = xp > 0 ? (int?)xp : null,
-                        points = points > 0 ? (int?)points : null
-                    },
-                    ContextTitle = "@UI:BADGE_EARNED_TITLE",
-                    Code = code,
-                    IsBadge = true
-                });
-            }
-
-            return results;
+            var (summary, error) = await _inAppNotificationService.GetSummaryAsync();
+            return error == null && summary?.unreadCount > 0;
         }
 
-        /// <summary>A badge's own reward is credited with reason "Badge {CODE} completed" (CompletionRewardService).</summary>
-        private static (int Xp, int Points) SumBadgeWalletEntries(WalletEntry[] entries, string code)
+        /// <summary>Sum of the wallet entries of one completion, credited as "Mission|Quest|Badge {CODE} completed" (CompletionRewardService).</summary>
+        private static (int Xp, int Points) SumWalletEntries(WalletEntry[] entries, string label, string code)
         {
             int xp = 0;
             int points = 0;
-            string prefix = $"Badge {code} ";
+            string reason = $"{label} {code} completed";
             foreach (var w in entries ?? new WalletEntry[0])
             {
-                if (w == null || w.amount <= 0 || string.IsNullOrEmpty(w.currency) || string.IsNullOrEmpty(w.reason))
-                {
-                    continue;
-                }
-                if (!w.reason.StartsWith(prefix, System.StringComparison.Ordinal))
+                if (string.IsNullOrEmpty(code) || w == null || w.amount <= 0 || string.IsNullOrEmpty(w.currency) ||
+                    !string.Equals(w.reason, reason, System.StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
@@ -1183,271 +1073,98 @@ namespace eu.foodmission.platform
             return (xp, points);
         }
 
-        /// <summary>PlayerPrefs key of the newest gamification event already considered for celebrations.</summary>
-        public static string CelebrationCursorKey(string userId) => $"last_seen_gamif_ts_{userId}";
-
-        /// <summary>Dev time travel: moves the celebration cursor <paramref name="days"/> days back. Empty or unparsable values are returned unchanged.</summary>
-        public static string ShiftCelebrationCursor(string timestamp, int days)
+        // Only read once per user, to compare what earlier versions celebrated with the notifications
+        private static readonly string[] CelebrationEventTypes =
         {
-            if (string.IsNullOrEmpty(timestamp)
-                || !DateTime.TryParse(timestamp, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
-            {
-                return timestamp;
-            }
-            return parsed.AddDays(-days).ToString("o", System.Globalization.CultureInfo.InvariantCulture);
-        }
+            InAppNotificationTypes.MissionCompleted, InAppNotificationTypes.QuestCompleted, InAppNotificationTypes.DimensionLevelUp
+        };
 
+        /// <summary>
+        /// Celebrations of the unread notifications: missions, quests, level ups and badges, in that order (oldest first).
+        /// Also syncs the wallet and the badges. Nothing is marked as read here except what must not be shown.
+        /// </summary>
         public async System.Threading.Tasks.Task<System.Collections.Generic.List<PendingRewardCelebration>> CheckPendingGamificationRewardsAsync()
         {
-            if (_isCheckingRewards) return null;
-            if (_gamificationService == null) return null;
+            if (_isCheckingRewards || _gamificationService == null || _inAppNotificationService == null)
+            {
+                return null;
+            }
 
             _isCheckingRewards = true;
             try
             {
                 AppState state = _storeService?.GetAppState();
                 if (state == null || string.IsNullOrEmpty(state.userId) || string.IsNullOrEmpty(state.accessToken))
+                {
                     return null;
+                }
 
                 string userId = state.userId;
-                string cursorKey = CelebrationCursorKey(userId);
-                string celebratedKey = CelebratedEventsKey(userId);
+                bool isMigrated = state.inAppNotificationsMigrated;
+                bool isMigrationKnown = isMigrated;
+                if (!isMigrated && _authService != null)
+                {
+                    // It may have been done on another device: opening the app with an expired token doesn't load the profile
+                    isMigrationKnown = await _authService.RefreshProfileAsync();
+                    isMigrated = _storeService.GetAppState().inAppNotificationsMigrated;
+                }
 
-                string lastSeenTs = PlayerPrefs.GetString(cursorKey, "");
-                string celebratedIdsRaw = PlayerPrefs.GetString(celebratedKey, "");
-                var celebratedIds = new System.Collections.Generic.HashSet<string>(
-                    celebratedIdsRaw.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
-                );
-
-                // Only celebration events: a meal log or check-in records many others that would push completions out of the 30
-                var (profile, err) = await _gamificationService.GetGamificationProfileAsync(30, 30, CelebrationEventTypes);
-                if (profile == null || err != null)
+                // Notifications first: the wallet read afterwards has their rewards
+                var (unread, unreadError) = await _inAppNotificationService.GetUnreadAsync();
+                var (profile, profileError) = isMigrated
+                    ? await _gamificationService.GetGamificationProfileAsync(1, 100)
+                    : await _gamificationService.GetGamificationProfileAsync(100, 100, CelebrationEventTypes);
+                // Another account may have signed in while the requests were running
+                if (profile == null || profileError != null || _storeService.GetAppState().userId != userId)
+                {
                     return null;
+                }
 
-                // Sync wallet balance to Redux store
                 if (profile.wallet != null)
                 {
                     _storeService?.store?.Dispatch(AppActions.setWalletBalance.Invoke(
                         new AppActions.WalletPayload(profile.wallet.xp, profile.wallet.points)));
                 }
+                _storeService?.store?.Dispatch(AppActions.setBadges.Invoke(profile.badges ?? new string[0]));
 
-                // Badges do not depend on the mission/quest cursor below, so they are collected first.
-                var badgeCelebrations = await CollectBadgeCelebrationsAsync(userId, profile);
-
-                // If first time checking for this user, establish cursor with current newest event timestamp
-                // so historical past events are not celebrated on cold start.
-                if (string.IsNullOrEmpty(lastSeenTs))
+                if (unread == null || unreadError != null || !isMigrationKnown)
                 {
-                    string newest = profile.recentEvents?
-                        .Where(e => !string.IsNullOrEmpty(e.timestamp))
-                        .OrderByDescending(e => e.timestamp)
-                        .FirstOrDefault()?.timestamp ?? System.DateTime.UtcNow.ToString("o");
-
-                    PlayerPrefs.SetString(cursorKey, newest);
-                    PlayerPrefs.Save();
-                    return badgeCelebrations.Count > 0 ? badgeCelebrations : null;
+                    // Not known what was already told: everything stays unread for the next check
+                    return null;
                 }
 
-                System.DateTime lastSeenDate;
-                bool hasValidDate = System.DateTime.TryParse(lastSeenTs, out lastSeenDate);
+                var pending = isMigrated
+                    ? SkipAlreadyTold(userId, unread)
+                    : await CleanUpEarlierNotificationsAsync(userId, unread, profile.recentEvents);
+                var missions = pending.Where(n => n.type == InAppNotificationTypes.MissionCompleted).ToList();
+                var quests = pending.Where(n => n.type == InAppNotificationTypes.QuestCompleted).ToList();
+                var levelUps = pending.Where(n => n.type == InAppNotificationTypes.DimensionLevelUp).ToList();
+                var badges = pending.Where(n => n.type == InAppNotificationTypes.BadgeEarned).ToList();
 
-                // Completed missions and quests, and the level ups the backend applied when a quest completed a level
-                var candidateEvents = profile.recentEvents?
-                    .Where(e => !string.IsNullOrEmpty(e.id) && !celebratedIds.Contains(e.id))
-                    .Where(e => e.eventType == "MISSION_COMPLETED" || e.eventType == "QUEST_COMPLETED" || e.eventType == LevelUpEventType)
-                    .Where(e =>
-                    {
-                        if (string.IsNullOrEmpty(e.timestamp)) return false;
-                        if (hasValidDate && System.DateTime.TryParse(e.timestamp, out var eDate))
-                        {
-                            return eDate > lastSeenDate;
-                        }
-                        return string.Compare(e.timestamp, lastSeenTs, System.StringComparison.Ordinal) > 0;
-                    })
-                    .OrderBy(e => e.timestamp)
-                    .ToList();
-
-                // The cursor is only a floor set on the first run (so history isn't celebrated). It is not advanced:
-                // celebratedIds decides what was already shown, so events missed by a failed check are retried.
-                var celebratedQuests = LoadCelebratedQuests(userId);
-                candidateEvents = candidateEvents?
-                    .Where(e => e.eventType != "QUEST_COMPLETED" || !IsQuestEventCelebrated(e, celebratedQuests))
-                    .ToList();
-
-                if (candidateEvents == null || candidateEvents.Count == 0)
-                {
-                    PlayerPrefs.Save();
-                    return badgeCelebrations.Count > 0 ? badgeCelebrations : null;
-                }
-
-                var results = new System.Collections.Generic.List<PendingRewardCelebration>();
-                Quest[] cachedQuests = null;
-
-                if (candidateEvents.Any(e => e.eventType == LevelUpEventType))
+                Quest[] allQuests = null;
+                if (levelUps.Count > 0)
                 {
                     // The backend already raised the level: refresh the stored levels (gate, locks, "Tu nivel")
                     await DimensionLevels.RefreshAsync(_gamificationService, _storeService);
                 }
-
-                foreach (var evt in candidateEvents)
+                if (quests.Count + levelUps.Count > 0 && _questService != null)
                 {
-                    if (evt.eventType == LevelUpEventType)
-                    {
-                        if (cachedQuests == null && _questService != null)
-                        {
-                            var (allQuests, _) = await _questService.GetQuestsAsync();
-                            cachedQuests = allQuests;
-                        }
-                        PendingRewardCelebration levelUp = BuildLevelUpCelebration(evt, cachedQuests);
-                        if (levelUp != null)
-                        {
-                            results.Add(levelUp);
-                        }
-                        continue;
-                    }
-
-                    bool isMission = evt.eventType == "MISSION_COMPLETED";
-                    bool isQuest = evt.eventType == "QUEST_COMPLETED";
-
-                    string code = null;
-                    if (evt.metadata != null)
-                    {
-                        if (isMission) code = evt.metadata["missionCode"]?.ToString();
-                        else if (isQuest)
-                        {
-                            code = evt.metadata["questCode"]?.ToString();
-                            if (string.IsNullOrEmpty(code) && evt.metadata.ContainsKey("code"))
-                            {
-                                code = evt.metadata["code"]?.ToString();
-                            }
-                        }
-                    }
-
-                    // Correlate with wallet entries
-                    int xpEarned = 0;
-                    int pointsEarned = 0;
-
-                    if (profile.recentWalletEntries != null && profile.recentWalletEntries.Length > 0)
-                    {
-                        foreach (var w in profile.recentWalletEntries)
-                        {
-                            if (string.IsNullOrEmpty(w.currency) || w.amount <= 0) continue;
-
-                            bool matches = false;
-                            if (!string.IsNullOrEmpty(w.eventId) && w.eventId == evt.id)
-                            {
-                                matches = true;
-                            }
-                            else if (!string.IsNullOrEmpty(w.reason))
-                            {
-                                if (!string.IsNullOrEmpty(code) && w.reason.Contains(code))
-                                {
-                                    matches = true;
-                                }
-                                else if (isMission && w.reason.StartsWith("Mission ", System.StringComparison.OrdinalIgnoreCase))
-                                {
-                                    matches = true;
-                                }
-                                else if (isQuest && w.reason.StartsWith("Quest ", System.StringComparison.OrdinalIgnoreCase))
-                                {
-                                    matches = true;
-                                }
-                            }
-
-                            if (matches)
-                            {
-                                if (w.currency.Equals("XP", System.StringComparison.OrdinalIgnoreCase))
-                                    xpEarned += w.amount;
-                                else if (w.currency.Equals("POINTS", System.StringComparison.OrdinalIgnoreCase))
-                                    pointsEarned += w.amount;
-                            }
-                        }
-                    }
-
-                    // Fallback to service progress if wallet entry was not matched
-                    if (xpEarned == 0 && pointsEarned == 0 && !string.IsNullOrEmpty(code))
-                    {
-                        if (isMission && _missionService != null)
-                        {
-                            var (mProg, _) = await _missionService.GetMissionProgressAsync(code);
-                            if (mProg?.reward != null)
-                            {
-                                xpEarned = mProg.reward.xp ?? 0;
-                                pointsEarned = mProg.reward.points ?? 0;
-                            }
-                        }
-                        else if (isQuest && _questService != null)
-                        {
-                            var (qProg, _) = await _questService.GetQuestProgressAsync(code);
-                            if (qProg?.reward != null)
-                            {
-                                xpEarned = qProg.reward.xp ?? 0;
-                                pointsEarned = qProg.reward.points ?? 0;
-                            }
-                        }
-                    }
-
-                    string eventQuestId = isQuest ? evt.metadata?["questId"]?.ToString() : null;
-
-                    var reward = new ContentReward
-                    {
-                        xp = xpEarned > 0 ? (int?)xpEarned : null,
-                        points = pointsEarned > 0 ? (int?)pointsEarned : null
-                    };
-
-                    if (!reward.xp.HasValue && !reward.points.HasValue)
-                    {
-                        reward.xp = isQuest ? 100 : 50;
-                    }
-
-                    string contextTitle = isQuest
-                        ? "@UI:QUEST_REWARD_TITLE"
-                        : "@UI:MISSION_REWARD_TITLE";
-
-                    var celebration = new PendingRewardCelebration
-                    {
-                        Reward = reward,
-                        ContextTitle = contextTitle,
-                        EventId = evt.id,
-                        QuestId = eventQuestId,
-                        Code = code,
-                        IsQuest = isQuest
-                    };
-
-                    if (isQuest && !string.IsNullOrEmpty(code) && _questService != null)
-                    {
-                        if (cachedQuests == null)
-                        {
-                            var (allQuests, _) = await _questService.GetQuestsAsync();
-                            cachedQuests = allQuests;
-                        }
-                        Quest completedQuest = cachedQuests != null
-                            ? FindQuest(cachedQuests, eventQuestId) ?? FindQuest(cachedQuests, code)
-                            : null;
-                        celebration.ContextSubtitle = completedQuest?.GetDisplayName();
-
-                        // The next quest unlocked in sequence, or the level up when it was the last one of the user's level
-                        if (_questProgressionService != null)
-                        {
-                            await ResolveQuestFollowUpAsync(celebration, cachedQuests);
-                        }
-                    }
-                    else if (isMission && !string.IsNullOrEmpty(code) && _missionService != null)
-                    {
-                        var (mission, _) = await _missionService.GetMissionAsync(code);
-                        celebration.ContextSubtitle = mission?.title;
-                    }
-
-                    results.Add(celebration);
+                    (allQuests, _) = await _questService.GetQuestsAsync();
                 }
 
                 // Individual activities first, then quest completion, then the level up it caused, then badges
-                if (results.Count == 0)
+                var results = new System.Collections.Generic.List<PendingRewardCelebration>();
+                foreach (InAppNotification notification in missions)
                 {
-                    PlayerPrefs.Save();
-                    return badgeCelebrations.Count > 0 ? badgeCelebrations : null;
+                    results.Add(await BuildMissionCelebrationAsync(notification, profile.recentWalletEntries));
                 }
-                return results.OrderBy(r => r.LevelUp != null ? 2 : r.IsQuest ? 1 : 0).Concat(badgeCelebrations).ToList();
+                foreach (InAppNotification notification in quests)
+                {
+                    results.Add(await BuildQuestCelebrationAsync(notification, profile.recentWalletEntries, allQuests));
+                }
+                results.AddRange(levelUps.Select(n => BuildLevelUpCelebration(n, allQuests)).Where(c => c != null));
+                results.AddRange(await BuildBadgeCelebrationsAsync(badges, profile.recentWalletEntries));
+                return results.Count > 0 ? results : null;
             }
             catch (System.Exception ex)
             {
@@ -1459,6 +1176,193 @@ namespace eu.foodmission.platform
                 _isCheckingRewards = false;
             }
         }
+
+        /// <summary>
+        /// Leaves out, and marks as read, what the user already knows: challenges (their reward is shown when the app completes
+        /// them) and quests celebrated without their notification.
+        /// </summary>
+        private System.Collections.Generic.List<InAppNotification> SkipAlreadyTold(string userId, System.Collections.Generic.IEnumerable<InAppNotification> unread)
+        {
+            var told = unread.Where(n =>
+                n.type == InAppNotificationTypes.ChallengeCompleted ||
+                n.type == InAppNotificationTypes.ChallengeFailed ||
+                (n.type == InAppNotificationTypes.QuestCompleted && CelebrationHistory.IsQuestCelebrated(userId, n.Get("questId"), n.Get("questCode")))).ToList();
+            if (told.Count > 0)
+            {
+                _ = MarkNotificationsReadAsync(told.Select(n => n.id).ToArray());
+            }
+            return unread.Except(told).ToList();
+        }
+
+        /// <summary>
+        /// Once per account: the backend was creating notifications while earlier versions, which never marked them, told the
+        /// user the same things. Marks everything as read except the celebrations those versions had not shown yet.
+        /// </summary>
+        private async System.Threading.Tasks.Task<System.Collections.Generic.List<InAppNotification>> CleanUpEarlierNotificationsAsync(string userId, InAppNotification[] unread, UserEvent[] recentEvents)
+        {
+            System.DateTime now = System.DateTime.UtcNow;
+            var pending = unread.Where(n =>
+                (n.type == InAppNotificationTypes.BadgeEarned || CelebrationEventTypes.Contains(n.type)) &&
+                !(n.type == InAppNotificationTypes.QuestCompleted && CelebrationHistory.IsQuestCelebrated(userId, n.Get("questId"), n.Get("questCode"))) &&
+                !CelebrationHistory.WasTold(userId, n, recentEvents, now)).ToList();
+            if (unread.Length == 0)
+            {
+                RememberMigrated();
+                return pending;
+            }
+
+            // One request for everything before the first pending one (also what didn't fit in the list), then the ones in between
+            System.DateTime upTo = pending.Count > 0 ? pending[0].createdAt.AddMilliseconds(-1) : unread[unread.Length - 1].createdAt;
+            bool cleaned = await _inAppNotificationService.MarkAllReadAsync(upTo);
+            string[] inBetween = unread.Except(pending).Where(n => n.createdAt > upTo).Select(n => n.id).ToArray();
+            if (inBetween.Length > 0)
+            {
+                _ = MarkNotificationsReadAsync(inBetween);
+            }
+            if (cleaned && _storeService.GetAppState().userId == userId)
+            {
+                RememberMigrated();
+            }
+            return pending;
+        }
+
+        /// <summary>Kept in the account settings, so no other device cleans up again what is really pending.</summary>
+        private void RememberMigrated()
+        {
+            _storeService.store.Dispatch(AppActions.markInAppNotificationsMigrated.Invoke());
+            // When it fails it stays pending and is sent when the app opens
+            _ = _authService?.SyncSettingsAsync();
+        }
+
+        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildMissionCelebrationAsync(InAppNotification notification, WalletEntry[] walletEntries)
+        {
+            string code = notification.Get("missionCode");
+            ContentReward progressReward = null;
+            var (xp, points) = SumWalletEntries(walletEntries, "Mission", code);
+            string title = null;
+            if (!string.IsNullOrEmpty(code) && _missionService != null)
+            {
+                if (xp == 0 && points == 0)
+                {
+                    var (progress, _) = await _missionService.GetMissionProgressAsync(code);
+                    progressReward = progress?.reward;
+                }
+                var (mission, _) = await _missionService.GetMissionAsync(code);
+                title = mission?.title;
+            }
+
+            return new PendingRewardCelebration
+            {
+                NotificationId = notification.id,
+                Reward = CompletionReward(xp, points, progressReward, 50),
+                ContextTitle = "@UI:MISSION_REWARD_TITLE",
+                ContextSubtitle = title,
+                Code = code
+            };
+        }
+
+        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildQuestCelebrationAsync(InAppNotification notification, WalletEntry[] walletEntries, Quest[] allQuests)
+        {
+            string code = notification.Get("questCode");
+            string questId = notification.Get("questId");
+            ContentReward progressReward = null;
+            var (xp, points) = SumWalletEntries(walletEntries, "Quest", code);
+            if (xp == 0 && points == 0 && !string.IsNullOrEmpty(code) && _questService != null)
+            {
+                var (progress, _) = await _questService.GetQuestProgressAsync(code);
+                progressReward = progress?.reward;
+            }
+
+            var celebration = new PendingRewardCelebration
+            {
+                NotificationId = notification.id,
+                Reward = CompletionReward(xp, points, progressReward, 100),
+                ContextTitle = "@UI:QUEST_REWARD_TITLE",
+                QuestId = questId,
+                Code = code,
+                IsQuest = true
+            };
+            if (allQuests != null)
+            {
+                celebration.ContextSubtitle = (FindQuest(allQuests, questId) ?? FindQuest(allQuests, code))?.GetDisplayName();
+                // The next quest unlocked in sequence, or the dimension completed when it was the last one
+                await ResolveQuestFollowUpAsync(celebration, allQuests);
+            }
+            return celebration;
+        }
+
+        /// <summary>What the wallet credited, else the reward in the progress, else the usual XP of that kind of content.</summary>
+        private static ContentReward CompletionReward(int xp, int points, ContentReward progressReward, int defaultXp)
+        {
+            if (xp == 0 && points == 0)
+            {
+                xp = progressReward?.xp ?? 0;
+                points = progressReward?.points ?? 0;
+            }
+            if (xp <= 0 && points <= 0)
+            {
+                xp = defaultXp;
+            }
+            return new ContentReward
+            {
+                xp = xp > 0 ? (int?)xp : null,
+                points = points > 0 ? (int?)points : null
+            };
+        }
+
+        /// <summary>Badge names come from /badges/me; when it fails the notifications stay unread for the next check.</summary>
+        private async System.Threading.Tasks.Task<System.Collections.Generic.List<PendingRewardCelebration>> BuildBadgeCelebrationsAsync(
+            System.Collections.Generic.List<InAppNotification> notifications, WalletEntry[] walletEntries)
+        {
+            var results = new System.Collections.Generic.List<PendingRewardCelebration>();
+            if (notifications.Count == 0 || _badgeService == null)
+            {
+                return results;
+            }
+
+            var (response, error) = await _badgeService.GetMyBadgesAsync();
+            if (response == null || error != null)
+            {
+                return results;
+            }
+
+            foreach (InAppNotification notification in notifications)
+            {
+                string code = notification.Get("badgeCode");
+                if (string.IsNullOrEmpty(code))
+                {
+                    continue;
+                }
+
+                UserBadge badge = response.badges?.FirstOrDefault(b => b != null && b.code == code);
+                var (xp, points) = SumWalletEntries(walletEntries, "Badge", code);
+                results.Add(new PendingRewardCelebration
+                {
+                    NotificationId = notification.id,
+                    Reward = new ContentReward
+                    {
+                        badgeId = code,
+                        badgeName = string.IsNullOrEmpty(badge?.name) ? code : badge.name,
+                        xp = xp > 0 ? (int?)xp : null,
+                        points = points > 0 ? (int?)points : null
+                    },
+                    ContextTitle = "@UI:BADGE_EARNED_TITLE",
+                    Code = code
+                });
+            }
+            return results;
+        }
+
+        /// <summary>Dev time travel: moves the celebration cursor <paramref name="days"/> days back. Empty or unparsable values are returned unchanged.</summary>
+        public static string ShiftCelebrationCursor(string timestamp, int days)
+        {
+            if (string.IsNullOrEmpty(timestamp)
+                || !DateTime.TryParse(timestamp, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
+            {
+                return timestamp;
+            }
+            return parsed.AddDays(-days).ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+        }
     }
 
     public class PendingRewardCelebration
@@ -1467,11 +1371,11 @@ namespace eu.foodmission.platform
         public string ContextTitle { get; set; }
         /// <summary>Name of the completed quest or mission, shown under the title.</summary>
         public string ContextSubtitle { get; set; }
-        public string EventId { get; set; }
+        /// <summary>The notification to mark as read when shown; empty for the completed active quest safety net.</summary>
+        public string NotificationId { get; set; }
         public string QuestId { get; set; }
         public string Code { get; set; }
         public bool IsQuest { get; set; }
-        public bool IsBadge { get; set; }
         public Quest UnlockedQuest { get; set; }
         /// <summary>Set when the backend raised the user's level in the quest's dimension (the quest completed that level).</summary>
         public DimensionLevelUp LevelUp { get; set; }

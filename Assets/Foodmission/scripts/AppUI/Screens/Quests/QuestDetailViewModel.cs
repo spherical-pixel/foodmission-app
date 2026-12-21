@@ -498,6 +498,8 @@ namespace eu.foodmission.platform
             {
                 // Wallet first: setting EarnedReward opens the celebration, which reads the XP from the store
                 _storeService?.store?.Dispatch(AppActions.addWalletReward.Invoke(new AppActions.WalletPayload(progress.reward.xp ?? 0, progress.reward.points ?? 0)));
+                // Celebrated here: Home must not celebrate its notification again
+                CelebrationHistory.MarkQuest(_storeService?.GetAppState()?.userId, quest.id, quest.code);
                 EarnedReward = progress.reward;
             }
             else

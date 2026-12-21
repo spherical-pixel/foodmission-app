@@ -162,6 +162,13 @@ namespace eu.foodmission.platform
         public string[] checkInAnswers = new string[0];
         /// <summary>True while an answered day has not reached the server; only then is the list sent.</summary>
         public bool checkInAnswersPendingSync;
+        /// <summary>
+        /// This account's notifications from before the app used them were already cleaned up (once per account, on any
+        /// device); synced as settings.inAppNotificationsMigrated.
+        /// </summary>
+        public bool inAppNotificationsMigrated;
+        /// <summary>True while the clean-up has not reached the server settings; only then is it sent.</summary>
+        public bool inAppNotificationsMigratedPendingSync;
         /// <summary>Last knowledge bars from GET …/gamification/knowledge-progress (cache shown on Home before refreshing; no items).</summary>
         public KnowledgeProgress[] knowledgeProgress = new KnowledgeProgress[0];
         public string[] userGoals = new string[0];
@@ -248,6 +255,8 @@ namespace eu.foodmission.platform
                 seenTutorialsPendingSync = this.seenTutorialsPendingSync,
                 checkInAnswers = this.checkInAnswers != null ? (string[])this.checkInAnswers.Clone() : new string[0],
                 checkInAnswersPendingSync = this.checkInAnswersPendingSync,
+                inAppNotificationsMigrated = this.inAppNotificationsMigrated,
+                inAppNotificationsMigratedPendingSync = this.inAppNotificationsMigratedPendingSync,
                 knowledgeProgress = this.knowledgeProgress != null ? Array.ConvertAll(this.knowledgeProgress, k => k?.Copy()) : new KnowledgeProgress[0],
                 userGoals = this.userGoals != null ? (string[])this.userGoals.Clone() : new string[0],
                 dimensionLevels = this.dimensionLevels != null ? Array.ConvertAll(this.dimensionLevels, e => e?.Copy()) : new DimensionLevelEntry[0],
