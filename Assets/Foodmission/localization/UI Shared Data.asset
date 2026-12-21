@@ -5315,6 +5315,10 @@ MonoBehaviour:
     m_Key: HOME_QUEST_NEXT_FACT
     m_Metadata:
       m_Items: []
+  - m_Id: 81512035987218432
+    m_Key: HOME_QUEST_TODAY_DONE_MISSION_ENDS
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

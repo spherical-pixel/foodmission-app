@@ -5705,7 +5705,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81448580332642304
-    m_Localized: Niente in sospeso per oggi
+    m_Localized: Check-in fatto! Domani si continua
     m_Metadata:
       m_Items: []
   - m_Id: 81448580441694208
@@ -5730,6 +5730,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81474832330383360
     m_Localized: "CURIOSIT\xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Check-in fatto! Una delle tue missioni finisce oggi
     m_Metadata:
       m_Items: []
   references:

@@ -5671,7 +5671,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81448580332642304
-    m_Localized: Nothing pending for today
+    m_Localized: Check-in done! See you tomorrow
     m_Metadata:
       m_Items: []
   - m_Id: 81448580441694208
@@ -5696,6 +5696,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81474832330383360
     m_Localized: FACT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Check-in done! One of your missions ends today
     m_Metadata:
       m_Items: []
   references:

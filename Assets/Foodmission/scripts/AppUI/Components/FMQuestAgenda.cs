@@ -52,7 +52,7 @@ namespace eu.foodmission.platform.Components
 
             if (agenda.Running.Count > 0)
             {
-                AddToday(checkIn);
+                AddToday(checkIn, agenda.AnyEndsToday);
             }
             // Also without missions: many quests have none
             if (agenda.Next.Count > 0)
@@ -69,7 +69,7 @@ namespace eu.foodmission.platform.Components
             }
         }
 
-        private void AddToday(HomeCheckInState checkIn)
+        private void AddToday(HomeCheckInState checkIn, bool missionEndsToday)
         {
             if (checkIn == HomeCheckInState.Unknown)
             {
@@ -77,7 +77,8 @@ namespace eu.foodmission.platform.Components
             }
 
             bool done = checkIn == HomeCheckInState.Done;
-            VisualElement row = Row(Section("TODAY"), Localize(done ? "HOME_QUEST_TODAY_DONE" : "HOME_QUEST_CHECKIN_BUTTON"),
+            string key = !done ? "HOME_QUEST_CHECKIN_BUTTON" : missionEndsToday ? "HOME_QUEST_TODAY_DONE_MISSION_ENDS" : "HOME_QUEST_TODAY_DONE";
+            VisualElement row = Row(Section("TODAY"), Localize(key),
                 done ? "check" : "chat-circle-dots", () => CheckInClicked?.Invoke());
             // The one thing to do every day: the only row with a solid color
             row.EnableInClassList("fm-quest-agenda__row--main", !done);

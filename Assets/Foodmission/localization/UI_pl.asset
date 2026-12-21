@@ -5812,7 +5812,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81448580332642304
-    m_Localized: "Na dzi\u015B wszystko gotowe"
+    m_Localized: "Zameldowano! Jutro dzia\u0142amy dalej"
     m_Metadata:
       m_Items: []
   - m_Id: 81448580441694208
@@ -5837,6 +5837,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81474832330383360
     m_Localized: CIEKAWOSTKA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: "Zameldowano! Jedna z twoich misji ko\u0144czy si\u0119 dzi\u015B"
     m_Metadata:
       m_Items: []
   references:

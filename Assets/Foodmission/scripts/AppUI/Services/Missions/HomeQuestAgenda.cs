@@ -48,11 +48,15 @@ namespace eu.foodmission.platform
         /// <summary>Next quiz, food fact, challenge and (while another mission runs) mission to start: one of each at most.</summary>
         public IReadOnlyList<CurrentQuestItem> Next { get; }
 
-        private HomeQuestAgenda(IReadOnlyList<HomeQuestMission> running, IReadOnlyList<HomeQuestMission> toStart, IReadOnlyList<CurrentQuestItem> next)
+        /// <summary>The window of a running mission closes today. Not the same as its day 7, which starts the evening before.</summary>
+        public bool AnyEndsToday { get; }
+
+        private HomeQuestAgenda(IReadOnlyList<HomeQuestMission> running, IReadOnlyList<HomeQuestMission> toStart, IReadOnlyList<CurrentQuestItem> next, bool anyEndsToday = false)
         {
             Running = running;
             ToStart = toStart;
             Next = next;
+            AnyEndsToday = anyEndsToday;
         }
 
         public static HomeQuestAgenda For(CurrentQuest quest, DateTime nowLocal)
@@ -89,7 +93,9 @@ namespace eu.foodmission.platform
                 .Where(it => it != null)
                 .ToList();
 
-            return new HomeQuestAgenda(running, toStart, next);
+            bool anyEndsToday = pending.Any(it => IsType(it, QuestContentType.Mission) && IsRunning(it) && it.startedAt.HasValue &&
+                MissionDeadlines.DeadlineLocal(it.startedAt.Value.ToLocalTime()).Date == nowLocal.Date);
+            return new HomeQuestAgenda(running, toStart, next, anyEndsToday);
         }
 
         /// <summary>

@@ -45,6 +45,20 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void AnyEndsToday_LooksAtTheDeadlineDate_OfRunningMissions()
+        {
+            bool EndsToday(params CurrentQuestItem[] items) => HomeQuestAgenda.For(Quest(items), Now).AnyEndsToday;
+            CurrentQuestItem fresh = Mission("M.A1.3", CurrentQuestItemStatus.InProgress, 1, Now.AddDays(-2).ToUniversalTime());
+            DateTime closesTonight = Now.Date.AddDays(-7).AddHours(23.9);
+            DateTime closesTomorrow = Now.Date.AddDays(-6).AddMinutes(5);
+
+            Assert.IsFalse(EndsToday(fresh));
+            Assert.IsTrue(EndsToday(fresh, Mission("M.A1.4", CurrentQuestItemStatus.InProgress, 2, closesTonight.ToUniversalTime())), "one is enough");
+            Assert.IsFalse(EndsToday(Mission("M.A1.4", CurrentQuestItemStatus.InProgress, 1, closesTomorrow.ToUniversalTime())));
+            Assert.IsFalse(EndsToday(fresh, Mission("M.A1.4", CurrentQuestItemStatus.Failed, 2, closesTonight.ToUniversalTime())));
+        }
+
+        [Test]
         public void MissionWithALimit_ShowsNoPercentage()
         {
             HomeQuestAgenda agenda = HomeQuestAgenda.For(Quest(Mission("M.A6.3", CurrentQuestItemStatus.InProgress, 1, Now.ToUniversalTime(), 50f)), Now);

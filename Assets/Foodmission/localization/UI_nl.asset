@@ -5733,7 +5733,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81448580332642304
-    m_Localized: Niets meer te doen voor vandaag
+    m_Localized: Ingecheckt! Morgen gaan we verder
     m_Metadata:
       m_Items: []
   - m_Id: 81448580441694208
@@ -5758,6 +5758,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81474832330383360
     m_Localized: WEETJE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: Ingecheckt! Een van je missies eindigt vandaag
     m_Metadata:
       m_Items: []
   references:

@@ -5717,7 +5717,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81448580332642304
-    m_Localized: Za danes je vse opravljeno
+    m_Localized: Opravljeno za danes! Jutri nadaljujemo
     m_Metadata:
       m_Items: []
   - m_Id: 81448580441694208
@@ -5742,6 +5742,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81474832330383360
     m_Localized: ZANIMIVOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81512035987218432
+    m_Localized: "Opravljeno! Ena od tvojih misij se danes kon\u010Da"
     m_Metadata:
       m_Items: []
   references:
