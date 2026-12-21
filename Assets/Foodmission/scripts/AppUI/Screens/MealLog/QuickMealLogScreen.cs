@@ -296,8 +296,7 @@ namespace eu.foodmission.platform
 
         private void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(_viewModel.Questions) ||
-                e.PropertyName == nameof(_viewModel.Sections) ||
+            if (e.PropertyName == nameof(_viewModel.Sections) ||
                 e.PropertyName == nameof(_viewModel.ActiveQuestTitle))
             {
                 UpdateView();
@@ -513,7 +512,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            _factsPicker.SetContent(_viewModel.Sections, _viewModel.Questions);
+            _factsPicker.SetContent(_viewModel.Sections);
         }
 
         private void UpdateSubmitState()

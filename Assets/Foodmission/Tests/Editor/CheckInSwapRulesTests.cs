@@ -24,14 +24,13 @@ namespace eu.foodmission.platform.Tests
             CheckInSwapRules.Visible(plan, answers, day).FirstOrDefault(o => o.Swap == swap);
 
         [Test]
-        public void Counter_MaxIsRemaining_CappedAtFive()
+        public void Counter_IsNotLimitedByWhatTheMissionStillNeeds()
         {
             var (plan, answers) = Make(CheckInPlannerTests.MP("M.B6.5", 0f));
-            Assert.AreEqual(5, Option(plan, answers, 0, Snack).Max);
-            Assert.IsTrue(Option(plan, answers, 0, Snack).IsCounter);
+            Assert.AreEqual(6, Option(plan, answers, 0, Snack).Max);
 
             (plan, answers) = Make(CheckInPlannerTests.MP("M.B6.5", 0.6f));
-            Assert.AreEqual(2, Option(plan, answers, 0, Snack).Max);
+            Assert.AreEqual(6, Option(plan, answers, 0, Snack).Max);
         }
 
         [Test]
@@ -45,23 +44,30 @@ namespace eu.foodmission.platform.Tests
             }
             var (plan, answers) = Make(inputs);
 
-            CheckInSwapOption option = Option(plan, answers, 0, Snack);
+            CheckInSwapOption option = Option(plan, answers, plan.MealDays.Count - 1, Snack);
             Assert.AreEqual(4, option.Logged);
-            Assert.AreEqual(1, option.Max);
+            Assert.AreEqual(2, option.Max);
         }
 
         [Test]
-        public void Chip_LoggedThatDay_IsLocked()
+        public void EverySwap_CanBeToldSeveralTimesADay()
         {
-            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.I1.1", 0f));
+            // Lunch and dinner can both swap beef for legumes
+            var (plan, answers) = Make(CheckInPlannerTests.MP("M.I1.1", 0.5f));
+
+            Assert.IsTrue(CheckInSwapRules.Visible(plan, answers, 0).All(o => o.Max == 6));
+        }
+
+        [Test]
+        public void SwapLoggedThatDay_StillHasRoom()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.I1.1", 0.25f));
             inputs.LoggedSwaps.Add((inputs.Missions[0].StartLocal.Value.AddHours(3), BeefToLegumes));
             var (plan, answers) = Make(inputs);
 
-            CheckInSwapOption option = Option(plan, answers, 0, BeefToLegumes);
-            Assert.IsFalse(option.IsCounter);
+            CheckInSwapOption option = Option(plan, answers, plan.MealDays.Count - 1, BeefToLegumes);
             Assert.AreEqual(1, option.Logged);
-            Assert.AreEqual(0, option.Max);
-            Assert.AreEqual(1, Option(plan, answers, 1, BeefToLegumes).Max, "only that day");
+            Assert.AreEqual(5, option.Max);
         }
 
         [Test]
@@ -108,9 +114,9 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(answers.MealDays[1].NoSwaps);
 
             var (plan2, answers2) = Make(CheckInPlannerTests.MP("M.B6.5", 0.6f));
-            answers2.MealDays[0].Swaps[Snack] = 5;
+            answers2.MealDays[0].Swaps[Snack] = 9;
             Assert.IsTrue(CheckInSwapRules.ClearHidden(plan2, answers2));
-            Assert.AreEqual(2, answers2.MealDays[0].Swaps[Snack]);
+            Assert.AreEqual(6, answers2.MealDays[0].Swaps[Snack]);
             Assert.IsFalse(CheckInSwapRules.ClearHidden(plan2, answers2), "nothing left to change");
         }
 

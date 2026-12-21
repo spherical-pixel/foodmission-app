@@ -6,6 +6,11 @@
     background-color: transparent;
 }
 
+/* The safe area already keeps the buttons off the bottom edge: no screen padding below them */
+.fm-root.fm-step-flow {
+    padding-bottom: 16px;
+}
+
 .fm-step-flow__progress {
     flex-grow: 0;
     flex-shrink: 0;
@@ -36,9 +41,10 @@
 .fm-step-flow__companion {
     flex-grow: 0;
     flex-shrink: 0;
-    margin-left: 24px;
-    margin-right: 24px;
-    margin-bottom: 12px;
+    /* Clipped: Nutri's negative top margin counted as scrollable height. Padding keeps the card's shadow inside */
+    overflow: hidden;
+    padding: 0 24px 40px 24px;
+    margin-bottom: -28px;
 }
 
 .fm-step-flow__swipeview {
@@ -47,6 +53,17 @@
     /* align-items: stretch; */
     height: 100%;   
     width: 100%;
+}
+
+/* Check-in: takes the room left below Nutri, and FitSwipeViewToStep sets the minimum. With height 100% every page
+   scrolled past its end by Nutri's height. Kept here: Global Styles is part of the theme and loses to this sheet */
+.fm-step-flow .fm-mission-report-swipeview {
+    height: auto;
+}
+
+/* Never shorter than the screen: a clamped ScrollView drags shorter content down to the bottom */
+.fm-mission-report-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    min-height: 100%;
 }
 
 .appui-swipeview-item {
@@ -63,7 +80,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 24px;
+    padding: 16px 24px 8px 24px;
 }
 
 .fm-step-flow__btn-back {
@@ -77,8 +94,8 @@
 }
 
 .fm-step-flow__guide-nutri {
-    margin-top: -100px;
-    margin-bottom: 25px;
+    margin-top: -200px;
+    margin-bottom: -50px;
     height: 800px;
 }
 

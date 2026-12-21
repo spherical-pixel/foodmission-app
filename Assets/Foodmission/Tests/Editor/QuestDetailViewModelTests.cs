@@ -642,6 +642,7 @@ namespace eu.foodmission.platform.Tests
                 new MissionProgress { missionId = "id-2", missionCode = "M.B1.2", progress = 100f, completed = true }
             };
 
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-200" });
             _vm.SetQuestForTesting(quest, new QuestProgress { questId = "q-200", progress = 0f }, missionProgress: missionProgress);
 
             Dictionary<string, QuestActivityDisplayItem> byCode = _vm.Activities.ToDictionary(a => a.Item.contentCode);
@@ -649,6 +650,26 @@ namespace eu.foodmission.platform.Tests
             Assert.IsNull(byCode["M.B1.2"].ProgressLabel, "completed missions already show the completed node");
             Assert.AreEqual("0%", byCode["M.B1.3"].ProgressLabel);
             Assert.IsNull(byCode["QUIZ_1"].ProgressLabel);
+        }
+
+        [Test]
+        public void Activities_OfAQuestThatIsNotActive_HaveNoPercent()
+        {
+            var quest = new Quest
+            {
+                id = "q-202",
+                items = new[]
+                {
+                    new QuestItem { contentType = QuestContentType.Mission, contentCode = "M.B1.1", label = "Never started", sortOrder = 1 },
+                    new QuestItem { contentType = QuestContentType.Mission, contentCode = "M.B1.2", label = "Left halfway", sortOrder = 2 }
+                }
+            };
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "other-quest-id" });
+
+            _vm.SetQuestForTesting(quest, null, missionProgress: new[] { new MissionProgress { missionId = "id-2", missionCode = "M.B1.2", progress = 40f } });
+
+            CollectionAssert.AreEqual(new string[] { null, null }, _vm.Activities.Select(a => a.ProgressLabel).ToArray());
+            Assert.IsFalse(_vm.Activities.Any(a => a.CanStart));
         }
 
         [Test]

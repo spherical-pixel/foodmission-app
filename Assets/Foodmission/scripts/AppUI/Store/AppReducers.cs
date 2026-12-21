@@ -44,6 +44,8 @@ namespace eu.foodmission.platform
         public static readonly ActionCreator<string[]> markHiddenProgressWheelsSynced = "app/markHiddenProgressWheelsSynced";
         public static readonly ActionCreator<string> markTutorialSeen = "app/markTutorialSeen";
         public static readonly ActionCreator<string[]> markSeenTutorialsSynced = "app/markSeenTutorialsSynced";
+        public static readonly ActionCreator<string[]> rememberCheckInAnswers = "app/rememberCheckInAnswers";
+        public static readonly ActionCreator<string[]> markCheckInAnswersSynced = "app/markCheckInAnswersSynced";
 
         public readonly struct WalletPayload
         {
@@ -376,6 +378,8 @@ namespace eu.foodmission.platform
             newState.hiddenProgressWheelsPendingSync = false;
             newState.seenTutorials = new string[0];
             newState.seenTutorialsPendingSync = false;
+            newState.checkInAnswers = new string[0];
+            newState.checkInAnswersPendingSync = false;
             newState.knowledgeProgress = new KnowledgeProgress[0];
             newState.userGoals = new string[0];
             newState.dimensionLevels = new DimensionLevelEntry[0];
@@ -571,6 +575,15 @@ namespace eu.foodmission.platform
                         newState.seenTutorialsPendingSync = true;
                     }
                 }
+                if (s.checkInAnswers != null)
+                {
+                    // Same rule as the tutorials; entries too old to matter never set pending
+                    newState.checkInAnswers = CheckInDayEntries.Merge(state.checkInAnswers, s.checkInAnswers, DateTime.Today);
+                    if (newState.checkInAnswers.Except(s.checkInAnswers, StringComparer.OrdinalIgnoreCase).Any())
+                    {
+                        newState.checkInAnswersPendingSync = true;
+                    }
+                }
             }
 
             if (action.payload.pilotSurveyCycleState != null)
@@ -745,6 +758,26 @@ namespace eu.foodmission.platform
             if (sent.SequenceEqual(current))
             {
                 newState.seenTutorialsPendingSync = false;
+            }
+            return newState;
+        }
+
+        /// <summary>Payload = the whole list, already merged (<see cref="CheckInDayEntries.Merge"/>).</summary>
+        public static AppState RememberCheckInAnswersReducer(AppState state, IAction<string[]> action)
+        {
+            var newState = state.Copy();
+            newState.checkInAnswers = action.payload != null ? (string[])action.payload.Clone() : new string[0];
+            newState.checkInAnswersPendingSync = true;
+            return newState;
+        }
+
+        /// <summary>Payload = the list the PATCH sent; clears the pending flag only if no day was answered meanwhile.</summary>
+        public static AppState MarkCheckInAnswersSyncedReducer(AppState state, IAction<string[]> action)
+        {
+            var newState = state.Copy();
+            if ((action.payload ?? new string[0]).SequenceEqual(state.checkInAnswers ?? new string[0]))
+            {
+                newState.checkInAnswersPendingSync = false;
             }
             return newState;
         }

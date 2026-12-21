@@ -40,6 +40,11 @@ namespace eu.foodmission.platform
                 {
                     answers.MealDays[i].DayAnswers.Remove(code);
                     removed = true;
+                    string flag = plan.MealDays[i].DayQuestions.FirstOrDefault(q => string.Equals(q.MissionCode, code, StringComparison.OrdinalIgnoreCase))?.CountedFlag;
+                    if (flag != null && CountedQuestion(plan, answers, i) == null)
+                    {
+                        answers.MealDays[i].Counters.Remove(flag);
+                    }
                 }
             }
             return removed;
@@ -60,7 +65,8 @@ namespace eu.foodmission.platform
             IReadOnlyList<CheckInDayQuestion> visible = Visible(plan, answers, dayIndex);
             CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
             List<CheckInDayQuestion> unanswered = visible
-                .Where(q => (q.Step.DayQuestion.AllMeals || q.Step.DayQuestion.Coverage == DayCoverage.LoggedDay) && !answer.DayAnswers.ContainsKey(q.MissionCode))
+                .Where(q => (q.Step.DayQuestion.AllMeals || q.Step.DayQuestion.Coverage == DayCoverage.LoggedDay) &&
+                            !q.IsDecided && !q.IsCoveredByLog && !answer.DayAnswers.ContainsKey(q.MissionCode))
                 .ToList();
             if (unanswered.Count == 0)
             {
@@ -68,9 +74,11 @@ namespace eu.foodmission.platform
             }
 
             CheckInMealDay day = plan.MealDays[dayIndex];
-            bool sendsMeal = answer.Meals.Any(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.CanSendMeal(day, m.Key, m.Value));
-            bool sendsDayFlag = visible.Any(q => EventOf(q, answer) != null);
-            return sendsMeal || sendsDayFlag ? unanswered : new List<CheckInDayQuestion>();
+            bool sendsMeal = TellsAMeal(day, answer);
+            bool sendsDayFlag = visible.Any(q => !q.IsEvent && EventOf(q, answer) != null);
+            bool sendsCounter = CheckInCounterRules.Visible(plan, answers, dayIndex).Any(c => CheckInCounterRules.Units(c, answer) > 0);
+            bool sendsSwap = CheckInSwapRules.Visible(plan, answers, dayIndex).Any(o => answer.Swaps.TryGetValue(o.Swap, out int units) && units > 0);
+            return sendsMeal || sendsDayFlag || sendsCounter || sendsSwap ? unanswered : new List<CheckInDayQuestion>();
         }
 
         /// <summary>Event of the chosen option of this question, null when unanswered or the answer sends nothing.</summary>
@@ -80,8 +88,99 @@ namespace eu.foodmission.platform
             {
                 return null;
             }
-            return question.Step.Options[option].EventType;
+            string eventType = question.Step.Options[option].EventType;
+            if (option == question.Step.DayQuestion.CountedOption)
+            {
+                return UnitsOf(question, answer) > 0 ? eventType : null;
+            }
+            // A day already logged counts as logged without another meat-free log
+            return question.IsCoveredByLog && eventType == ClientEventTypes.MealMeatFree ? null : eventType;
         }
+
+        /// <summary>Meals this answer reports: the counter of a counted "Yes" (at least one unless some are logged), 1 otherwise.</summary>
+        public static int UnitsOf(CheckInDayQuestion question, CheckInMealDayAnswer answer)
+        {
+            if (!question.IsCounted || !answer.DayAnswers.TryGetValue(question.MissionCode, out int option) ||
+                option != question.Step.DayQuestion.CountedOption)
+            {
+                return 1;
+            }
+            answer.Counters.TryGetValue(question.CountedFlag, out int units);
+            return ClampUnits(question, units);
+        }
+
+        /// <summary>Units a counted "Yes" can have: none only when that day already has some logged.</summary>
+        public static int ClampUnits(CheckInDayQuestion question, int units) =>
+            Math.Max(question.LoggedUnits > 0 ? 0 : 1, Math.Min(units, question.MaxUnits));
+
+        /// <summary>The "in how many meals?" question of a day page, null when none is shown.</summary>
+        public static CheckInDayQuestion CountedQuestion(CheckInPlan plan, CheckInAnswers answers, int dayIndex) =>
+            Visible(plan, answers, dayIndex).FirstOrDefault(q => q.IsCounted);
+
+        /// <summary>Everything still pending on a day page was answered in this check-in (or nothing was pending).</summary>
+        public static bool IsDayAnswered(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            CheckInMealDay day = plan.MealDays[dayIndex];
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            return Visible(plan, answers, dayIndex).All(q => q.IsDecided || answer.DayAnswers.ContainsKey(q.MissionCode)) &&
+                   (!day.Pending.HasFlag(CheckInPending.Counters) || CheckInCounterRules.IsAnswered(plan, answers, dayIndex)) &&
+                   (!day.Pending.HasFlag(CheckInPending.Swaps) || CheckInSwapRules.IsAnswered(answer) || CheckInSwapRules.Visible(plan, answers, dayIndex).Count == 0) &&
+                   (!day.Pending.HasFlag(CheckInPending.Meals) || AnswersMeals(day, answer)) &&
+                   MealsMissingMeat(day, answer).Count == 0;
+        }
+
+        /// <summary>
+        /// Option shown as chosen. On a day answered before, what isn't in its logs was a "No" (always the last option);
+        /// null while the question is open.
+        /// </summary>
+        public static int? ShownOption(CheckInDayQuestion question, CheckInMealDayAnswer answer) =>
+            answer.DayAnswers.TryGetValue(question.MissionCode, out int chosen) ? chosen
+            : question.LoggedUnits > 0 ? question.Step.DayQuestion.CountedOption
+            : question.IsDecided ? question.Step.Options.Count - 1
+            : (int?)null;
+
+        /// <summary>Option shown as chosen on a question shared by several missions: none while one of them is open.</summary>
+        public static int? ShownOption(IReadOnlyList<CheckInDayQuestion> questions, CheckInMealDayAnswer answer)
+        {
+            CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
+            return question.LoggedUnits == 0 && questions.Any(q => ShownOption(q, answer) == null) ? null : ShownOption(question, answer);
+        }
+
+        /// <summary>"Nothing to add" shown as chosen: now, or on a day answered before while no counter is raised.</summary>
+        public static bool ShowsNothingToAdd(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            if (answer.NothingToAdd)
+            {
+                return true;
+            }
+            CheckInDayQuestion counted = CountedQuestion(plan, answers, dayIndex);
+            bool countedByChip = counted != null && counted.LoggedUnits > 0;
+            return !plan.MealDays[dayIndex].Pending.HasFlag(CheckInPending.Counters) &&
+                   (!countedByChip || (counted.IsDecided && !answer.Counters.ContainsKey(counted.CountedFlag))) &&
+                   !CheckInCounterRules.Visible(plan, answers, dayIndex).Any(c => CheckInCounterRules.Units(c, answer) > 0);
+        }
+
+        /// <summary>"No" shown as chosen on the swap question: now, or on a day answered before with no swap.</summary>
+        public static bool ShowsNoSwaps(CheckInPlan plan, CheckInAnswers answers, int dayIndex)
+        {
+            CheckInMealDay day = plan.MealDays[dayIndex];
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            return answer.NoSwaps || (day.SwapQuestion != null && !day.Pending.HasFlag(CheckInPending.Swaps) &&
+                                      day.SwapQuestion.Logged.Count == 0 && answer.Swaps.Count == 0);
+        }
+
+        /// <summary>Chosen meals still to be told "with or without meat".</summary>
+        public static IReadOnlyList<string> MealsMissingMeat(CheckInMealDay day, CheckInMealDayAnswer answer) =>
+            answer.Meals.Where(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.IsMeatUnanswered(day, m.Key, m.Value)).Select(m => m.Key).ToList();
+
+        /// <summary>The per-meal missions are answered: a new meal is told or a logged one completed, and no incomplete one is left unanswered.</summary>
+        public static bool AnswersMeals(CheckInMealDay day, CheckInMealDayAnswer answer) =>
+            day.IncompleteMeals.All(m => answer.LoggedMeals.ContainsKey(m.Meal.Id)) && (day.IncompleteMeals.Count > 0 || TellsAMeal(day, answer));
+
+        /// <summary>At least one open meal of the day is told.</summary>
+        public static bool TellsAMeal(CheckInMealDay day, CheckInMealDayAnswer answer) =>
+            answer.Meals.Any(m => day.OpenMealTypes.Contains(m.Key) && CheckInBuilder.CanSendMeal(day, m.Key, m.Value));
 
         private static int CountingAnswersBefore(CheckInPlan plan, CheckInAnswers answers, int dayIndex, string missionCode)
         {
@@ -90,7 +189,8 @@ namespace eu.foodmission.platform
             {
                 CheckInDayQuestion question = plan.MealDays[i].DayQuestions
                     .FirstOrDefault(q => string.Equals(q.MissionCode, missionCode, StringComparison.OrdinalIgnoreCase));
-                if (question != null && answers.MealDays[i].DayAnswers.TryGetValue(missionCode, out int option) &&
+                // A logged day is already in the backend progress behind Remaining
+                if (question != null && !question.IsCoveredByLog && answers.MealDays[i].DayAnswers.TryGetValue(missionCode, out int option) &&
                     question.Step.DayQuestion.CountingOptions.Contains(option))
                 {
                     count++;

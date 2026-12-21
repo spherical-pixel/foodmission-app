@@ -24,6 +24,8 @@ namespace eu.foodmission.platform
         public string[] hiddenProgressWheels;
         /// <summary>Section tutorials already shown. Null = not sent (server keeps its value).</summary>
         public string[] seenTutorials;
+        /// <summary>Check-in days already answered. Null = not sent (server keeps its value).</summary>
+        public string[] checkInAnswers;
     }
 
     /// <summary>

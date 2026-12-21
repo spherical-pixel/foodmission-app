@@ -658,6 +658,50 @@
     transition-timing-function: ease-in, ease-in;
 }
 
+.fm-nutri-dialog-buttons {
+    min-height: 660px;
+    justify-content: flex-end;
+}
+
+/* Long content: Nutri and the message scroll, the buttons only take their own height */
+.fm-nutri-dialog--scrolls .fm-nutri-dialog-buttons {
+    min-height: 0;
+    flex-shrink: 0;
+    margin-top: 24px;
+}
+
+/* The spacer after the buttons is margin enough: the screen's own would leave them too high */
+.fm-nutri-dialog--scrolls .fm-root {
+    padding-bottom: 0;
+}
+
+/* Out to the screen edges, so the card's shadow isn't cut and the scroll bar stays off the card */
+.fm-nutri-dialog-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 0 -70px;
+}
+
+.fm-nutri-dialog-scroll .unity-scroll-view__content-container {
+    min-height: 100%;
+    justify-content: center;
+    padding: 0 70px 30px 70px;
+}
+
+/* Over the side margin instead of taking width, so the card stays as wide as the button */
+.fm-nutri-dialog-scroll .unity-scroller--vertical {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+}
+
+.fm-nutri-dialog-scroll .fm-home-nutri-image {
+    height: 560px;
+    flex-shrink: 0;
+}
+
 /* Extra content under a Nutri message, e.g. the "meals with meat last week" stepper */
 .fm-nutri-dialog-content {
     margin-top: 16px;
@@ -2710,12 +2754,6 @@
 }
 
 
-.fm-mission-report-hint {
-    color: var(--appui-foregrounds-100);
-    margin-bottom: 16px;
-    white-space: normal;
-}
-
 .fm-step-flow__guide-nutri.fm-mission-report-nutri {
     height: 520px;
     margin-top: -100px;
@@ -2724,7 +2762,7 @@
 
 
 .fm-mission-report-body {
-    background-color: var(--fm-surface-bg-transparent);
+    background-color: var(--fm-checkin-card-bg);
     border-radius: 32px;
     padding: 24px;
     flex-shrink: 0;
@@ -2741,39 +2779,379 @@
     margin-bottom: 12px;
 }
 
-.fm-mission-report-label {
-    flex-grow: 1;
-    flex-shrink: 1;
-    white-space: normal;
-    margin-right: 12px;
-}
-
-.fm-mission-report-meal-title {
-    -unity-font-style: bold;
-    margin: 12px 0 4px 0;
-    color: var(--appui-foregrounds-100);
-}
-
 /* Mint like .box-background: the body is translucent over the green background */
 .fm-mission-report-meal-hint {
     color: var(--appui-primary-1000);
     -unity-font-style: italic;
     white-space: normal;
-    margin: 0 4px 8px 4px;
+    margin: 0 0 20px 0;
+}
+
+/* The answer that stops the user from going on, after pressing Next */
+.fm-mission-report-meal-hint.fm-checkin-missing {
+    color: #FFFFFF;
+    background-color: var(--fm-color-negative);
+    -unity-font-style: bold;
+    border-radius: 16px;
+    padding: 16px 20px;
+}
+
+/* Counter row: the texts wrap in their column and the stepper stays on the right */
+.fm-mission-report-stepper-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.fm-mission-report-stepper-row--single {
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.fm-mission-report-stepper-row__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 24px;
+}
+
+.fm-mission-report-stepper-row__label {
+    color: var(--appui-foregrounds-100);
+    white-space: normal;
+}
+
+.fm-mission-report-stepper-row__texts > .fm-mission-report-meal-hint {
+    margin: 14px 0 0 0;
+}
+
+.fm-mission-report-stepper-row > .fm-simple-stepper {
+    flex-shrink: 0;
+}
+
+.fm-mission-report-stepper-row .fm-arrow-stepper__label {
+    flex-basis: 96px;
+}
+
+/* White arrows over the translucent card; at the limit they only fade, without the filled disabled button */
+.fm-mission-report-stepper-row .fm-arrow-stepper__row .appui-button .appui-icon {
+    --unity-image-tint-color: var(--appui-foregrounds-100);
+}
+
+.fm-mission-report-stepper-row .fm-arrow-stepper__row .appui-button:disabled {
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 0.35;
 }
 
 /* Check-in day card: day questions above the meals */
-.fm-mission-report-day-question {
-    -unity-font-style: bold;
+/* One box per mission. The rows inside bring their own bottom margin */
+.fm-mission-report-section {
+    border-width: 2px;
+    border-color: var(--fm-checkin-border);
+    border-radius: 24px;
+    padding: 0 28px 8px 28px;
+    margin: 0 0 32px 0;
+}
+
+/* Tinted band across the top of the box: the negative margins undo its side padding */
+.fm-mission-report-section > .fm-mission-report-mission {
+    background-color: var(--fm-checkin-band-bg);
+    color: var(--appui-foregrounds-100);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    margin: 0 -28px 28px -28px;
+    padding: 18px 28px;
+}
+
+/* "Mission: name" above each section of the check-in; not italic, so it doesn't read as help text */
+.fm-mission-report-mission {
+    color: var(--appui-primary-1000);
     white-space: normal;
-    margin: 8px 0 4px 0;
+    margin: 24px 0 8px 0;
+}
+
+/* Several missions: "Missions:" and one bulleted line per title */
+.fm-mission-report-mission__row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 10px;
+}
+
+.fm-mission-report-mission__text,
+.fm-mission-report-mission__bullet {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+}
+
+.fm-mission-report-section > .fm-mission-report-mission .fm-mission-report-mission__text,
+.fm-mission-report-section > .fm-mission-report-mission .fm-mission-report-mission__bullet {
     color: var(--appui-foregrounds-100);
 }
 
-.fm-mission-report-day-separator {
-    border-top-width: 1px;
-    border-top-color: var(--appui-foregrounds-25);
-    margin: 4px 0 8px 0;
+.fm-mission-report-mission__bullet {
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+
+.fm-mission-report-mission__title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+/* Missions of a question open their info: taller rows, easier to press */
+.fm-mission-report-section > .fm-mission-report-mission--info {
+    padding: 4px 28px;
+}
+
+.fm-mission-report-mission--info > .fm-mission-report-mission__text {
+    margin-top: 14px;
+}
+
+.fm-mission-report-mission--info > .fm-mission-report-mission__row {
+    align-items: center;
+    margin-top: 0;
+    padding: 16px 0;
+}
+
+.fm-mission-report-mission__row--single {
+    margin-top: 0;
+}
+
+.fm-mission-report-mission__info {
+    --unity-image-tint-color: var(--appui-foregrounds-100);
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+.fm-mission-report-day-question {
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 0 0 8px 0;
+    color: var(--appui-foregrounds-100);
+}
+
+/* Asked once for several missions: their headers come after it */
+.fm-mission-report-day-question--over-missions {
+    margin: 20px 0 28px 0;
+}
+
+/* Check-in result: one card per mission under Nutri's thanks */
+.fm-mission-result__card {
+    background-color: var(--fm-surface-bg-alt);
+    border-width: 2px;
+    border-color: var(--appui-primary-900);
+    border-radius: 24px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+}
+
+.fm-mission-result__card--failed {
+    opacity: 0.65;
+}
+
+/* .box-background adds padding to every text inside the dialog */
+.fm-mission-result__card .unity-text-element {
+    padding-top: 0;
+    padding-bottom: 0;
+    white-space: normal;
+}
+
+.fm-mission-result__title,
+.fm-mission-result__day--last {
+    -unity-font-style: bold;
+}
+
+.fm-mission-result__bar {
+    --appui-linear-progress-height: 20px;
+    --appui-linear-progress-border-radius: 10px;
+    --progress-color: var(--appui-primary-600);
+    margin: 16px 0;
+}
+
+.fm-mission-result__row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.fm-mission-result__progress {
+    flex-shrink: 1;
+    margin-right: 16px;
+}
+
+/* One line always: the width is worked out before the bold of the last day, which then broke in two */
+.fm-mission-result__card .fm-mission-result__day,
+.fm-mission-info .fm-mission-result__day {
+    flex-shrink: 0;
+    white-space: nowrap;
+    -unity-text-align: upper-right;
+}
+
+/* Bottom sheet (FMBottomSheet): App UI's tray is measured for a smaller reference size */
+.appui-tray--bottom .appui-tray__tray {
+    max-width: 100%;
+    max-height: 80%;
+    border-top-left-radius: 48px;
+    border-top-right-radius: 48px;
+    background-color: var(--appui-backgrounds-100);
+}
+
+.appui-tray--bottom .appui-tray__handle-zone {
+    padding: 24px;
+}
+
+.appui-tray--bottom .appui-tray__handle {
+    width: 120px;
+    height: 12px;
+    border-radius: 6px;
+    margin: 0;
+    background-color: var(--appui-foregrounds-100);
+    opacity: 0.5;
+}
+
+.fm-bottom-sheet__safe-area,
+.fm-bottom-sheet {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.fm-bottom-sheet {
+    padding: 16px 64px 48px 64px;
+}
+
+.fm-bottom-sheet .fm-bottom-sheet__title {
+    -unity-font-style: bold;
+    flex-shrink: 0;
+    white-space: normal;
+    margin-bottom: 24px;
+}
+
+.fm-bottom-sheet__scroll {
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.fm-bottom-sheet__close {
+    flex-shrink: 0;
+    margin-top: 48px;
+}
+
+/* Mission info of the check-in: goal, then progress */
+.fm-mission-info__goal {
+    white-space: normal;
+    margin-bottom: 24px;
+}
+
+/* Last check-in step: what will be recorded, by day and mission */
+.fm-checkin-summary__group {
+    -unity-font-style: bold;
+    color: var(--appui-foregrounds-100);
+    margin: 8px 0 20px 0;
+}
+
+.fm-checkin-summary__row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.fm-checkin-summary__details {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+    margin-top: 8px;
+}
+
+/* One word or a number: its box fits it exactly, so rounding could break "No" in two lines */
+.fm-checkin-summary__value {
+    -unity-font-style: bold;
+    color: var(--appui-foregrounds-100);
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Check-in day strip: weekday initial over a circle (day number, or a check when nothing is left to ask) */
+.fm-checkin-strip {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.fm-checkin-strip__day {
+    flex-basis: 0;
+    flex-grow: 1;
+    max-width: 14.2%;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.fm-checkin-strip__initial {
+    color: var(--appui-foregrounds-100);
+    font-size: var(--appui-font-sizes-body-sm);
+    margin-bottom: 4px;
+}
+
+.fm-checkin-strip__mark {
+    width: 84px;
+    height: 84px;
+    border-radius: 42px;
+    border-width: 3px;
+    border-color: rgba(128, 128, 128, 0.35);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fm-checkin-strip__number {
+    color: var(--appui-foregrounds-100);
+    font-size: var(--appui-font-sizes-body-sm);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+}
+
+.fm-checkin-strip__day--open > .fm-checkin-strip__mark {
+    border-color: var(--appui-foregrounds-100);
+}
+
+.fm-checkin-strip__day--done > .fm-checkin-strip__mark {
+    background-color: var(--appui-primary-1000);
+    border-color: var(--appui-primary-1000);
+}
+
+.fm-checkin-strip__day--done .appui-icon {
+    --unity-image-tint-color: #024639;
+}
+
+/* The day being asked about: filled circle and a bar below it. Today only keeps a bold initial */
+.fm-checkin-strip__day--current {
+    border-bottom-width: 6px;
+    border-bottom-color: var(--appui-foregrounds-100);
+    padding-bottom: 10px;
+}
+
+.fm-checkin-strip__day--current > .fm-checkin-strip__mark {
+    border-width: 6px;
+    border-color: var(--appui-foregrounds-100);
+}
+
+.fm-checkin-strip__day--current.fm-checkin-strip__day--open > .fm-checkin-strip__mark {
+    background-color: var(--appui-foregrounds-100);
+}
+
+.fm-checkin-strip__day--current.fm-checkin-strip__day--open .fm-checkin-strip__number {
+    color: #024639;
+    -unity-font-style: bold;
+}
+
+.fm-checkin-strip__day--current > .fm-checkin-strip__initial,
+.fm-checkin-strip__day--today > .fm-checkin-strip__initial {
+    -unity-font-style: bold;
+}
+
+.fm-checkin-strip__day--outside {
+    opacity: 0.5;
 }
 
 /* Long answers ("Fleischlose / vegetarische Gerichte") wrap inside the chip instead of widening it past the card */
@@ -2801,6 +3179,62 @@
 
 .fm-mission-report-chip--selected {
     border-color: var(--appui-accent-100);
+}
+
+/* Meals of a day page: one full-width row each, what it had indented under it */
+.fm-mission-report-chip.fm-checkin-meal {
+    align-self: stretch;
+    justify-content: flex-start;
+    margin: 0 0 16px 0;
+}
+
+.fm-mission-report-chip.fm-checkin-meal .appui-button__title {
+    -unity-text-align: middle-left;
+}
+
+/* Room for the caret, which sits inside the row's border and above its bottom margin */
+.fm-mission-report-chip.fm-checkin-meal--foldable {
+    padding-right: 104px;
+}
+
+.appui-button.fm-checkin-meal__fold {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    bottom: 19px;
+    width: 100px;
+    height: auto;
+    min-height: 0;
+    border-width: 0;
+}
+
+.fm-checkin-meal__details {
+    /* The last option brings its own bottom margin */
+    margin: 0 0 8px 28px;
+    padding-left: 24px;
+    border-left-width: 3px;
+    border-left-color: var(--fm-checkin-border);
+}
+
+.fm-checkin-meal__done {
+    color: var(--appui-primary-1000);
+    white-space: normal;
+    margin-bottom: 16px;
+}
+
+/* A single answer as wide as the boxes above it */
+.fm-mission-report-row--wide > .fm-mission-report-chip {
+    flex-grow: 1;
+    margin: 4px 0;
+}
+
+/* Check-in only: the same chips sit on a light card in the product detail */
+.fm-mission-report-body .fm-mission-report-chip {
+    border-color: var(--fm-checkin-border);
+}
+
+.fm-mission-report-body .fm-mission-report-chip--selected {
+    border-color: var(--appui-foregrounds-100);
 }
 
 .fm-mission-report-bubble {
@@ -2857,9 +3291,22 @@
     -unity-font-style: italic;
 }
 
-.fm-mission-checklist-add {
-    align-self: flex-start;
-    margin-top: 4px;
+/* "Add product", "Find a product": as wide as the box, with the border of the answer buttons */
+.fm-mission-report-wide-button {
+    align-self: stretch;
+    justify-content: center;
+    margin: 4px 0 20px 0;
+    border-width: 3px;
+    border-color: var(--fm-checkin-border);
+}
+
+/* Icon and text centred together, instead of the text stretching next to an icon on the left */
+.fm-mission-report-wide-button .appui-button__titlecontainer {
+    flex-grow: 0;
+}
+
+.fm-mission-report-wide-button .appui-button__title {
+    width: auto;
 }
 
 .fm-mission-report-chip--locked {

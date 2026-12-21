@@ -518,13 +518,10 @@ namespace eu.foodmission.platform
             return _missionInputsService != null ? _missionInputsService.SuggestPreviousMeatMealsAsync() : System.Threading.Tasks.Task.FromResult(0);
         }
 
-        /// <summary>Opens the Nutri check-in; with a code only that mission is asked.</summary>
-        public void OpenCheckIn(string missionCode = null)
+        /// <summary>Opens the Nutri check-in: the same one from everywhere, with every active mission.</summary>
+        public void OpenCheckIn()
         {
-            var args = string.IsNullOrEmpty(missionCode)
-                ? Array.Empty<Unity.AppUI.Navigation.Argument>()
-                : new[] { new Unity.AppUI.Navigation.Argument("code", missionCode) };
-            RaiseNavigationRequested(Unity.AppUI.Navigation.Generated.Actions.open_mission_checkin, args);
+            RaiseNavigationRequested(Unity.AppUI.Navigation.Generated.Actions.open_mission_checkin);
         }
 
         public void OpenMissionModule(MissionModuleLink module)
@@ -943,7 +940,7 @@ namespace eu.foodmission.platform
                    (!string.IsNullOrEmpty(questCode) && celebratedQuests.Contains(questCode));
         }
 
-        private static string CelebratedQuestsKey(string userId) => $"celebrated_quest_ids_{userId}";
+        public static string CelebratedQuestsKey(string userId) => $"celebrated_quest_ids_{userId}";
 
         private const string LevelUpEventType = "DIMENSION_LEVEL_UP";
         private static readonly string[] CelebrationEventTypes = { "MISSION_COMPLETED", "QUEST_COMPLETED", LevelUpEventType };

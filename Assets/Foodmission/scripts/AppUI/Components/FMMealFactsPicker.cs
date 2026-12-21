@@ -29,7 +29,7 @@ namespace eu.foodmission.platform.Components
             _audioService = App.current?.services?.GetService<IAudioService>();
         }
 
-        public void SetContent(IReadOnlyList<QuickMealSection> sections, IReadOnlyList<QuickMealCheckItem> fallbackItems = null)
+        public void SetContent(IReadOnlyList<QuickMealSection> sections)
         {
             Clear();
 
@@ -41,13 +41,6 @@ namespace eu.foodmission.platform.Components
                     {
                         Add(BuildSection(section));
                     }
-                }
-            }
-            else if (fallbackItems != null)
-            {
-                foreach (QuickMealCheckItem item in fallbackItems)
-                {
-                    Add(BuildCard(item));
                 }
             }
         }

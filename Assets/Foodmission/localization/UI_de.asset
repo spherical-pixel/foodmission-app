@@ -1020,7 +1020,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Einkaufsliste"
+    m_Localized: Einkaufsliste
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2654,7 +2654,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Fleischlos / vegetarisch
+    m_Localized: Ohne Fleisch und Fisch (vegetarisch)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2666,7 +2666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Eine Portion H\xFClsenfr\xFCchte"
+    m_Localized: "H\xFClsenfr\xFCchte gegessen"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2674,7 +2674,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Ausgewogener Teller (\xBD Gem\xFCse, \xBC Eiwei\xDF, \xBC Kohlenhydrate)"
+    m_Localized: "Nachhaltiger Teller: Gem\xFCse, nachhaltige Eiwei\xDFquellen (H\xFClsenfr\xFCchte,
+      Tofu \u2026) und Vollkorn oder Knollen"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2686,7 +2687,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: Fleischportion bewusst bemessen
+    m_Localized: Portion Fleisch oder Fisch
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2711,18 +2712,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: "Kein zugesetzter Zucker, keine industriellen S\xFC\xDFwaren"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100 % pflanzlich oder fleischfrei?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Mit frischem Gem\xFCse oder H\xFClsenfr\xFCchten?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Nachhaltiger Teller oder alternatives Getreide?
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3437,9 +3426,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "An welchen Tagen hast du K\xFChlschrank, Gefrierschrank oder Vorratsschrank
-      so einger\xE4umt, dass das, was zuerst abl\xE4uft, vorne steht und zuerst gegessen
-      wird?"
+    m_Localized: "Hast du K\xFChlschrank, Gefrierschrank oder Vorratsschrank so einger\xE4umt,
+      dass das, was zuerst abl\xE4uft, vorne steht und zuerst gegessen wird?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3548,11 +3536,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Weniger genommen und den Rest aufgehoben
+    m_Localized: Eine kleinere Portion genommen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Es waren Reste
+    m_Localized: Reste aufgehoben oder gegessen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3564,34 +3552,20 @@ MonoBehaviour:
       erz\xE4hlt hast? W\xE4hle sie aus und sag mir, was drin war."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} Mahlzeit|{} Mahlzeiten}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690407
   - m_Id: 52041725676347453
-    m_Localized: "Alles klar, danke f\xFCrs Erz\xE4hlen! \U0001F64C"
+    m_Localized: "Alles klar, danke f\xFCrs Erz\xE4hlen!"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Du bist auf dem neuesten Stand, ich habe gerade keine Fragen \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Wenn du es schon in der App eingetragen hast, musst du es mir nicht
-      noch mal sagen \U0001F609"
+    m_Localized: Du bist auf dem neuesten Stand, ich habe gerade keine Fragen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: Das trage ich so ein. Passt alles?
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Eintragen"
+    m_Localized: Eintragen
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3606,25 +3580,17 @@ MonoBehaviour:
     m_Localized: Nein
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: Alles klar! Deine Mission steht bei {0} %.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Alles klar! Mission geschafft \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Super
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC {global.PET_NAME} erz\xE4hlen"
+    m_Localized: "{global.PET_NAME} erz\xE4hlen"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690407
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F In mein Ern\xE4hrungstagebuch eintragen"
+    m_Localized: "In mein Ern\xE4hrungstagebuch eintragen"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3994,7 +3960,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Bei {global.PET_NAME} melden"
+    m_Localized: Bei {global.PET_NAME} melden
     m_Metadata:
       m_Items:
       - rid: 4008881209995690407
@@ -4337,9 +4303,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: Beginne jede Mahlzeit mit einer kleineren Portion und nimm nur nach,
-      wenn du noch Hunger hast. Hake es ab, wenn du so Lebensmittel vor dem Wegwerfen
-      gerettet hast.
+    m_Localized: Beginne mit einer kleineren Portion und nimm nur nach, wenn du noch
+      Hunger hast.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4401,12 +4366,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: 'Bevor wir loslegen: Wie viele deiner Mahlzeiten hatten letzte Woche
-      Fleisch?'
+      Fleisch oder Fisch?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gl\xFCckwunsch! Du hast letzte Woche kein Fleisch gegessen. Dein
-      Ziel ist jetzt, das auch die n\xE4chsten 7 Tage durchzuhalten."
+    m_Localized: "Gl\xFCckwunsch! Du hast letzte Woche weder Fleisch noch Fisch gegessen.
+      Dein Ziel ist jetzt, das auch die n\xE4chsten 7 Tage durchzuhalten."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5260,7 +5225,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Hast du Fleisch gegessen?
+    m_Localized: Hast du Fleisch oder Fisch gegessen?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5329,27 +5294,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: geschafft! \U0001F389"
+    m_Localized: "Geschafft! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: hat diesmal nicht geklappt.'
+    m_Localized: Hat diesmal nicht geklappt.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} von {2} Swaps'
+    m_Localized: '{0} von {1} Swaps'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} von {2} Stufen'
+    m_Localized: '{0} von {1} Stufen'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} von {2} Tagen'
+    m_Localized: '{0} von {1} Tagen'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1} %'
+    m_Localized: '{0} %'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5674,6 +5639,78 @@ MonoBehaviour:
     m_Localized: "Hake alles an, was passt. Es z\xE4hlt f\xFCr deine Missionen."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: Bei wie vielen Mahlzeiten war das so?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: Bei wie vielen Mahlzeiten hattest du Fleisch oder Fisch?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "War bei deinem Fr\xFChst\xFCck ein ballaststoffreiches Lebensmittel
+      dabei?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: War bei allen deinen Hauptmahlzeiten ein ballaststoffreiches Lebensmittel
+      dabei?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Nichts hinzuzuf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Z\xE4hl es, wenn du Reste f\xFCr eine andere Mahlzeit aufhebst
+      und wenn du sie isst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Von {} Tag hast du mir noch nichts erz\xE4hlt.|Von {}
+      Tagen hast du mir noch nichts erz\xE4hlt.} Wollen wir das nachholen?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690407
+  - m_Id: 71273129698123790
+    m_Localized: Nachholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "Noch etwas hinzuf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Eine deiner Hauptmahlzeiten ist ohne ballaststoffreiches Lebensmittel
+      eingetragen, daher z\xE4hlt dieser Tag nicht f\xFCr die Mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Mission: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Missionen:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Sag mir, ob diese Mahlzeit Fleisch oder Fisch enthielt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Bisher: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Du hast an diesem Tag schon Mahlzeiten eingetragen. Deine Antwort
+      gilt f\xFCr alle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: Du hast an diesem Tag schon Mahlzeiten eingetragen. Mit dieser Antwort
+      kann die Mission diesmal nicht abgeschlossen werden.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5683,7 +5720,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5714,3 +5750,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

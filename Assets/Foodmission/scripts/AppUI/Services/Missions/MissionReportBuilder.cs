@@ -39,7 +39,7 @@ namespace eu.foodmission.platform
                 switch (step.Type)
                 {
                     case MissionStepType.Count:
-                        int count = Math.Clamp(answer.Count, 0, step.MaxCount);
+                        int count = Math.Clamp(answer.Count, 0, step.MaxAnswer);
                         for (int i = 0; i < count; i++)
                         {
                             AddEvent(items, indexOffset, missionCode, reportId, step.EventType, step, null);
@@ -53,14 +53,6 @@ namespace eu.foodmission.platform
                         }
                         break;
 
-                    case MissionStepType.DayPicker:
-                        foreach (DateTime day in answer.Days.Select(d => d.Date).Where(allowedDays.Contains).Distinct().OrderBy(d => d).Take(step.MaxCount))
-                        {
-                            DateTime moment = MissionReportDays.EventTimestampFor(day, missionStartLocal, nowLocal);
-                            AddEvent(items, indexOffset, missionCode, reportId, step.EventType, step, null, moment.ToUniversalTime().ToString("o"));
-                        }
-                        break;
-
                     case MissionStepType.OptionPicker:
                         foreach (KeyValuePair<int, int> kv in answer.OptionCounts.OrderBy(k => k.Key))
                         {
@@ -69,7 +61,7 @@ namespace eu.foodmission.platform
                                 continue;
                             }
                             MissionStepOption option = step.Options[kv.Key];
-                            int optionCount = Math.Clamp(kv.Value, 0, step.MaxCount);
+                            int optionCount = Math.Clamp(kv.Value, 0, step.MaxAnswer);
                             for (int i = 0; i < optionCount; i++)
                             {
                                 AddEvent(items, indexOffset, missionCode, reportId, option.EventType, step, option.Metadata);
@@ -126,6 +118,12 @@ namespace eu.foodmission.platform
 
             return items;
         }
+
+        /// <summary>"Yes" to a day question that isn't about a meal: one event dated that day.</summary>
+        public static void AddDayEvent(List<PendingReportItem> items, string missionCode, string reportId, MissionReportStep step, DateTime day,
+            DateTime? missionStartLocal, DateTime nowLocal) =>
+            AddEvent(items, 0, missionCode, reportId, step.EventType, step, null,
+                MissionReportDays.EventTimestampFor(day, missionStartLocal, nowLocal).ToUniversalTime().ToString("o"));
 
         private static void AddEvent(
             List<PendingReportItem> items,

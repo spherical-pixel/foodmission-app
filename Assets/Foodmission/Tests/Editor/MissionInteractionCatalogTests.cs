@@ -132,6 +132,10 @@ namespace eu.foodmission.platform.Tests
                                 $"{code} counting options need an event");
                             Assert.IsTrue(step.Options.All(o => !o.IsSwap), $"{code} day questions send flags");
                             break;
+                        case MissionStepType.DayCounter:
+                            Assert.Greater(step.Options.Count, 0, code);
+                            Assert.IsTrue(step.Options.All(o => !o.IsSwap && o.EventType != null && o.LabelKey != null), $"{code} counters send flags");
+                            break;
                         case MissionStepType.DaySwaps:
                             Assert.IsNotNull(step.DaySwaps, code);
                             Assert.Greater(step.Options.Count, 0, code);
@@ -197,22 +201,6 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void MissionSwaps_OnlyWaterAndSnackAreRepeatable()
-        {
-            string[] all =
-            {
-                ClientEventTypes.SwapBeefToPork, ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes,
-                ClientEventTypes.SwapPorkToChicken, ClientEventTypes.SwapPorkToLegumes, ClientEventTypes.SwapChickenToLegumes,
-                ClientEventTypes.SwapSugaryDrinkToWater, ClientEventTypes.SwapSnackToFruitNuts, ClientEventTypes.SwapSugaryCerealToOats,
-                ClientEventTypes.SwapReadyMealToHomecooked, ClientEventTypes.SwapProcessedMeatToLegumes
-            };
-
-            CollectionAssert.AreEquivalent(new[] { ClientEventTypes.SwapSugaryDrinkToWater, ClientEventTypes.SwapSnackToFruitNuts },
-                all.Where(MissionSwaps.IsRepeatable).ToArray());
-            Assert.AreEqual(5, MissionSwaps.MaxPerDay);
-        }
-
-        [Test]
         public void MissionSwaps_AsMealReport_KeepsOptionsAndTarget()
         {
             MissionReportStep daySwaps = MissionInteractionCatalog.Get("M.B1.5").Steps.Single();
@@ -268,19 +256,23 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("MISSION_QD_RAINBOW_COLOURS", step.PromptKey);
         }
 
-        [Test]
-        public void HighFibreBreakfast_IsOnePerDayBreakfastMealReport()
+        [TestCase("M.A6.2", "MISSION_QDAY_FIBRE_BREAKFAST", false, "BREAKFAST")]
+        [TestCase("M.I6.2", "MISSION_QDAY_FIBRE_MAIN_MEALS", true, "BREAKFAST", "LUNCH", "DINNER")]
+        public void HighFibreMeals_AreDayQuestionsAboutTheirMeals(string code, string promptKey, bool hasLimit, params string[] mealTypes)
         {
-            var step = MissionInteractionCatalog.Get("M.A6.2").Steps.Single();
+            var step = MissionInteractionCatalog.Get(code).Steps.Single();
 
-            Assert.AreEqual(MissionStepType.MealReport, step.Type);
-            Assert.IsTrue(step.OnePerDay);
-            CollectionAssert.AreEqual(new[] { "BREAKFAST" }, step.MealTypes.ToArray());
-            Assert.AreEqual(ClientEventTypes.NutritionHighFibreMeal, step.EventType);
-            Assert.AreEqual("MISSION_QD_NUTRITION_HIGH_FIBRE_MEAL", step.PromptKey);
+            Assert.AreEqual(MissionStepType.DayQuestion, step.Type);
+            Assert.AreEqual(promptKey, step.PromptKey);
+            Assert.AreEqual(7, step.MaxCount);
+            Assert.AreEqual(DayCoverage.FlagDay, step.DayQuestion.Coverage);
+            Assert.AreEqual(hasLimit, step.DayQuestion.HasLimit);
+            CollectionAssert.AreEqual(mealTypes, step.DayQuestion.MealTypes.ToArray());
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.NutritionHighFibreMeal, null }, step.Options.Select(o => o.EventType).ToArray());
         }
 
         [TestCase("M.I1.3", "MISSION_QDAY_MEAT", 2, DayCoverage.LoggedDay, false, false)]
+        [TestCase("M.A5.4", "MISSION_QDAY_FIFO", 3, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B5.5", "MISSION_QDAY_FOOD_SAVED", 4, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B6.1", "MISSION_QDAY_PROTEIN", 7, DayCoverage.FlagDay, false, false)]
         [TestCase("M.B6.2", "MISSION_QDAY_FRUIT_VEG", 7, DayCoverage.FlagDay, false, false)]
@@ -321,13 +313,61 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("MISSION_QDAY_NONE", step.Options[3].LabelKey);
         }
 
-        [TestCase("M.B1.1")]
-        [TestCase("M.B1.2")]
-        [TestCase("M.B1.3")]
-        [TestCase("M.A1.1")]
-        public void MealCountingMissions_StayMealReports(string code)
+        [Test]
+        public void LearnToLog_StaysPerMeal()
         {
-            Assert.AreEqual(MissionStepType.MealReport, MissionInteractionCatalog.Get(code).Steps.Single().Type);
+            Assert.AreEqual(MissionStepType.MealReport, MissionInteractionCatalog.Get("M.B1.1").Steps.Single().Type);
+        }
+
+        [TestCase("M.B1.2", false)]
+        [TestCase("M.B1.3", true)]
+        [TestCase("M.A1.1", true)]
+        public void MeatMissions_AskOncePerDay_WithACount(string code, bool hasLimit)
+        {
+            var step = MissionInteractionCatalog.Get(code).Steps.Single();
+
+            Assert.AreEqual(MissionStepType.DayQuestion, step.Type);
+            Assert.AreEqual("MISSION_QDAY_MEAT", step.PromptKey);
+            Assert.AreEqual(7, step.MaxCount);
+            Assert.AreEqual(DayCoverage.LoggedDay, step.DayQuestion.Coverage);
+            Assert.AreEqual(hasLimit, step.DayQuestion.HasLimit);
+            Assert.AreEqual(0, step.DayQuestion.CountedOption);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, step.DayQuestion.CountingOptions.ToArray());
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatConsumed, ClientEventTypes.MealMeatFree }, step.Options.Select(o => o.EventType).ToArray());
+            Assert.IsNull(MissionInteractionCatalog.Get("M.I1.3").Steps.Single().DayQuestion.CountedOption);
+        }
+
+        [TestCase("M.A1.2", 10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)]
+        [TestCase("M.A1.3", 5, ClientEventTypes.MealLegumeConsumed)]
+        [TestCase("M.A1.4", 5, ClientEventTypes.MealAlternativeStaple)]
+        [TestCase("M.A1.5", 10, ClientEventTypes.MealSustainablePlate)]
+        [TestCase("M.A2.4", 4, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.A5.1", 7, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.A5.2", 7, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.A5.3", 4, ClientEventTypes.FoodWasteExpiredConsumed)]
+        [TestCase("M.B2.2", 5, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.B2.4", 3, ClientEventTypes.MealLocalProduce)]
+        [TestCase("M.B5.1", 5, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.B5.2", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.B5.3", 1, ClientEventTypes.FoodWasteExpiredConsumed)]
+        [TestCase("M.I1.4", 4, ClientEventTypes.MealLegumeConsumed)]
+        [TestCase("M.I2.1", 3, ClientEventTypes.MealLocalProduce)]
+        [TestCase("M.I2.2", 8, ClientEventTypes.MealSeasonalProduce)]
+        [TestCase("M.I2.3", 3, ClientEventTypes.MealCertifiedProduct)]
+        [TestCase("M.I5.2", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I5.3", 3, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I5.4", 3, ClientEventTypes.FoodWasteHalfPlateSaved)]
+        [TestCase("M.I5.5", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
+        [TestCase("M.I6.4", 5, ClientEventTypes.NutritionHealthyFatChosen)]
+        public void FlagMissions_AreDayCounters(string code, int target, params string[] flags)
+        {
+            var step = MissionInteractionCatalog.Get(code).Steps.Last();
+
+            Assert.AreEqual(MissionStepType.DayCounter, step.Type);
+            Assert.AreEqual("MISSION_QDAY_COUNTERS", step.PromptKey);
+            Assert.AreEqual(target, step.MaxCount);
+            CollectionAssert.AreEqual(flags, step.Options.Select(o => o.EventType).ToArray());
+            Assert.IsTrue(step.Options.All(o => o.LabelKey == MealFlagLabels.KeyFor(o.EventType)));
         }
 
         [Test]
@@ -371,7 +411,7 @@ namespace eu.foodmission.platform.Tests
         [TestCase("M.A6.5", true)]   // Count of plant foods
         [TestCase("M.I1.5", false)]  // protein sources: the rule counts distinct sources
         [TestCase("M.I5.1", false)]  // YesNo: one is enough
-        [TestCase("M.A5.4", false)]  // DayPicker: covered days aren't offered again
+        [TestCase("M.A5.4", false)]  // DayQuestion: covered days aren't offered again
         [TestCase("M.A6.1", false)]  // DayChecklist: recorded colours are locked
         public void AddsUpAcrossReports_OnlyForStepsThatWouldCountRepeatsTwice(string code, bool expected)
         {

@@ -15,9 +15,8 @@ namespace eu.foodmission.platform
     {
         public const int EventsLimit = 100;
         public const int MealLogsLimit = 100;
-        private const string DecidedDaysKeyPrefix = "checkin_day_answers_";
-        /// <summary>Older answers can't be in any 7-day window any more.</summary>
-        private const int DecidedDaysKept = 14;
+        /// <summary>Where answered days were kept per user before they were synced in the settings.</summary>
+        private const string LegacyAnswersKeyPrefix = "checkin_day_answers_";
 
         private readonly IStoreService _storeService;
         private readonly IQuestService _questService;
@@ -25,6 +24,7 @@ namespace eu.foodmission.platform
         private readonly IMealLogService _mealLogService;
         private readonly IGamificationService _gamificationService;
         private readonly ILocalStorageService _storage;
+        private readonly IAuthService _auth;
 
         public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
 
@@ -34,8 +34,10 @@ namespace eu.foodmission.platform
             IMissionService missionService,
             IMealLogService mealLogService,
             IGamificationService gamificationService,
-            ILocalStorageService storage)
+            ILocalStorageService storage,
+            IAuthService auth)
         {
+            _auth = auth;
             _storage = storage;
             _storeService = storeService;
             _questService = questService;
@@ -44,11 +46,10 @@ namespace eu.foodmission.platform
             _gamificationService = gamificationService;
         }
 
-        public async Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync(string onlyMissionCode = null)
+        public async Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync()
         {
             try
             {
-                // Every active mission of the quest: the others still decide whether swaps go per meal
                 var (missions, _, missionsError) = await LoadActiveMissionsAsync(_storeService, _questService, _missionService);
                 if (missionsError != null)
                 {
@@ -57,13 +58,9 @@ namespace eu.foodmission.platform
 
                 DateTime now = Clock();
                 var inputs = new CheckInInputs { NowLocal = now };
-                foreach (CheckInMission mission in missions)
-                {
-                    bool covered = onlyMissionCode == null || string.Equals(mission.Code, onlyMissionCode, StringComparison.OrdinalIgnoreCase);
-                    (covered ? inputs.Missions : inputs.QuestMissions).Add(mission);
-                }
+                inputs.Missions.AddRange(missions);
                 // Only answers of each mission's current attempt
-                var attempts = new HashSet<string>(inputs.Missions.Select(m => Attempt(m.Code, m.StartLocal)), StringComparer.OrdinalIgnoreCase);
+                var attempts = new HashSet<string>(inputs.Missions.Select(m => Attempt(m.Code, CheckInDayEntries.StartKey(m.StartLocal))), StringComparer.OrdinalIgnoreCase);
                 foreach (var (code, start, day) in ReadDecidedDays())
                 {
                     if (!attempts.Contains(Attempt(code, start)))
@@ -85,7 +82,7 @@ namespace eu.foodmission.platform
 
                 // Day questions need the logged days too (a logged day is already decided); day swaps, the swaps already logged
                 if (inputs.Missions.Any(m => HasStep(m, MissionStepType.MealReport) || HasStep(m, MissionStepType.DayQuestion) ||
-                    HasStep(m, MissionStepType.DaySwaps)))
+                    HasStep(m, MissionStepType.DaySwaps) || HasStep(m, MissionStepType.DayCounter)))
                 {
                     string from = now.Date.AddDays(-(MissionReportDays.WindowDays - 1)).ToUniversalTime().ToString("o");
                     string to = now.ToUniversalTime().ToString("o");
@@ -94,32 +91,13 @@ namespace eu.foodmission.platform
                     {
                         return (null, logsError);
                     }
-                    foreach (MealLog log in logs?.data ?? Array.Empty<MealLog>())
-                    {
-                        if (log == null || string.IsNullOrEmpty(log.typeOfMeal) || !TryParseLocal(log.timestamp, out DateTime atLocal))
-                        {
-                            continue;
-                        }
-                        DateTime day = atLocal.Date;
-                        foreach (string swap in log.swaps ?? Array.Empty<string>())
-                        {
-                            if (!string.IsNullOrEmpty(swap))
-                            {
-                                inputs.LoggedSwaps.Add((atLocal, swap));
-                            }
-                        }
-                        if (!inputs.LoggedMealTypes.TryGetValue(day, out HashSet<string> types))
-                        {
-                            types = new HashSet<string>();
-                            inputs.LoggedMealTypes[day] = types;
-                        }
-                        types.Add(log.typeOfMeal);
-                    }
+                    RecordMealLogs(inputs, logs?.data);
+                    await LoadMealsFlaggedByEventAsync(inputs);
                 }
 
                 List<MissionReportStep> daySteps = inputs.Missions
                     .SelectMany(m => m.Interaction.Steps)
-                    .Where(s => (s.Type == MissionStepType.DayPicker || s.Type == MissionStepType.DayChecklist) && !string.IsNullOrEmpty(s.EventType))
+                    .Where(s => s.Type == MissionStepType.DayChecklist && !string.IsNullOrEmpty(s.EventType))
                     .ToList();
                 // Day questions decided by a flag: the days that flag was already recorded
                 string[] dayQuestionTypes = inputs.Missions
@@ -198,20 +176,88 @@ namespace eu.foodmission.platform
             }
         }
 
-        public void RememberDayAnswers(IEnumerable<(string MissionCode, DateTime? StartLocal, DateTime Day)> answered)
+        /// <summary>Meal types, swaps and flags of the window's meal logs. A draft takes its meal type, but its flags count toward nothing.</summary>
+        public static void RecordMealLogs(CheckInInputs inputs, IEnumerable<MealLog> logs)
         {
-            string key = DecidedDaysKey();
-            if (_storage == null || key == null || answered == null)
+            foreach (MealLog log in logs ?? Array.Empty<MealLog>())
+            {
+                if (log == null || string.IsNullOrEmpty(log.typeOfMeal) || !TryParseLocal(log.timestamp, out DateTime atLocal))
+                {
+                    continue;
+                }
+                foreach (string swap in log.swaps ?? Array.Empty<string>())
+                {
+                    if (!string.IsNullOrEmpty(swap))
+                    {
+                        inputs.LoggedSwaps.Add((atLocal, swap));
+                    }
+                }
+                if (!inputs.LoggedMealTypes.TryGetValue(atLocal.Date, out HashSet<string> types))
+                {
+                    types = new HashSet<string>();
+                    inputs.LoggedMealTypes[atLocal.Date] = types;
+                }
+                types.Add(log.typeOfMeal);
+                bool isDraft = string.Equals(log.status, "DRAFT", StringComparison.OrdinalIgnoreCase);
+                inputs.LoggedMeals.Add(new CheckInLoggedMeal(atLocal, log.typeOfMeal, isDraft ? null : log.flags, isDraft ? null : log.swaps, isDraft ? null : log.id));
+            }
+        }
+
+        /// <summary>
+        /// All-meals missions and those with a minimum per meal: flags told after logging the meal. Failures are ignored: the day is asked again
+        /// and the same events are sent, which the backend counts once.
+        /// </summary>
+        private async Task LoadMealsFlaggedByEventAsync(CheckInInputs inputs)
+        {
+            string[] flags = inputs.Missions
+                .SelectMany(m => m.Interaction.Steps)
+                .Where(s => s.DayQuestion != null && s.DayQuestion.AllMeals)
+                .SelectMany(s => s.DayQuestion.CountingOptions.Select(i => s.Options[i].EventType))
+                .Concat(inputs.Missions.SelectMany(m => m.Interaction.Steps).Where(s => s.MinPerMeal > 0).SelectMany(s => s.Options.Select(o => o.EventType)))
+                .Where(f => inputs.LoggedMeals.Any(m => m.Id != null && !m.Flags.Contains(f)))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (flags.Length == 0)
             {
                 return;
             }
 
+            var (events, error) = await LoadRecentEventsAsync(_gamificationService, flags, EventsLimit);
+            if (error != null)
+            {
+                Debug.LogWarning($"[CheckInService] Meal flag events not loaded: {error.message}");
+                return;
+            }
+            foreach (UserEvent userEvent in events ?? Array.Empty<UserEvent>())
+            {
+                string mealLogId = userEvent?.metadata != null ? ReadString(userEvent.metadata, "mealLogId") : null;
+                if (string.IsNullOrEmpty(mealLogId) || string.IsNullOrEmpty(userEvent.eventType))
+                {
+                    continue;
+                }
+                if (!inputs.MealsFlaggedByEvent.TryGetValue(userEvent.eventType, out HashSet<string> ids))
+                {
+                    ids = new HashSet<string>(StringComparer.Ordinal);
+                    inputs.MealsFlaggedByEvent[userEvent.eventType] = ids;
+                }
+                ids.Add(mealLogId);
+            }
+        }
+
+        public void RememberDayAnswers(IEnumerable<(string MissionCode, DateTime? StartLocal, DateTime Day)> answered)
+        {
             try
             {
-                DateTime oldest = Clock().Date.AddDays(-DecidedDaysKept);
-                var entries = new HashSet<string>(ReadDecidedDays().Where(d => d.Day >= oldest).Select(d => Entry(d.MissionCode, d.Start, d.Day)), StringComparer.OrdinalIgnoreCase);
-                entries.UnionWith(answered.Where(a => !string.IsNullOrEmpty(a.MissionCode)).Select(a => Entry(a.MissionCode, a.StartLocal, a.Day)));
-                _storage.SetValue(key, string.Join(";", entries));
+                string[] entries = answered?.Where(a => !string.IsNullOrEmpty(a.MissionCode))
+                    .Select(a => CheckInDayEntries.For(a.MissionCode, a.StartLocal, a.Day)).ToArray();
+                if (entries == null || entries.Length == 0 || string.IsNullOrEmpty(_storeService?.GetAppState()?.userId))
+                {
+                    return;
+                }
+
+                MigrateLegacyAnswers();
+                Remember(entries);
+                _ = SyncAnswersAsync();
             }
             catch (Exception ex)
             {
@@ -219,41 +265,48 @@ namespace eu.foodmission.platform
             }
         }
 
-        // Per user: several accounts can share a device
-        private string DecidedDaysKey()
+        private void Remember(IEnumerable<string> entries) => _storeService.store.Dispatch(AppActions.rememberCheckInAnswers.Invoke(
+            CheckInDayEntries.Merge(_storeService.GetAppState().checkInAnswers, entries, Clock())));
+
+        /// <summary>A failure leaves the answers pending: they go with the next settings sync.</summary>
+        private async Task SyncAnswersAsync()
         {
-            string userId = _storeService?.GetAppState()?.userId;
-            return string.IsNullOrEmpty(userId) ? null : DecidedDaysKeyPrefix + userId;
+            try
+            {
+                if (_auth != null)
+                {
+                    await _auth.SyncSettingsAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[CheckInService] Answered days not synced yet: {ex.Message}");
+            }
         }
 
-        // Entry: CODE|attempt start (UTC, "-" when unknown)|day
-        private static string StartKey(DateTime? startLocal) =>
-            startLocal.HasValue ? startLocal.Value.ToUniversalTime().ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) : "-";
-
-        private static string Attempt(string missionCode, DateTime? startLocal) => missionCode + "|" + StartKey(startLocal);
+        private void MigrateLegacyAnswers()
+        {
+            string userId = _storeService?.GetAppState()?.userId;
+            string key = LegacyAnswersKeyPrefix + userId;
+            if (_storage == null || string.IsNullOrEmpty(userId) || !_storage.HasValue(key))
+            {
+                return;
+            }
+            Remember((_storage.GetValue<string>(key, null) ?? string.Empty).Split(';'));
+            _storage.DeleteValue(key);
+        }
 
         private static string Attempt(string missionCode, string startKey) => missionCode + "|" + startKey;
 
-        private static string Entry(string missionCode, string startKey, DateTime day) =>
-            Attempt(missionCode, startKey) + "|" + day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-        private static string Entry(string missionCode, DateTime? startLocal, DateTime day) => Entry(missionCode, StartKey(startLocal), day);
-
         private List<(string MissionCode, string Start, DateTime Day)> ReadDecidedDays()
         {
+            MigrateLegacyAnswers();
             var result = new List<(string, string, DateTime)>();
-            string key = DecidedDaysKey();
-            string stored = key == null ? null : _storage?.GetValue<string>(key, null);
-            if (string.IsNullOrEmpty(stored))
+            foreach (string entry in _storeService?.GetAppState()?.checkInAnswers ?? Array.Empty<string>())
             {
-                return result;
-            }
-            foreach (string entry in stored.Split(';'))
-            {
-                string[] parts = entry.Split('|');
-                if (parts.Length == 3 && DateTime.TryParseExact(parts[2], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime day))
+                if (CheckInDayEntries.TryParse(entry, out string code, out string start, out DateTime day))
                 {
-                    result.Add((parts[0], parts[1], day));
+                    result.Add((code, start, day));
                 }
             }
             return result;
@@ -264,7 +317,7 @@ namespace eu.foodmission.platform
         /// product detail (ProductMissionService) so both ask about the same missions.
         /// </summary>
         public static async Task<(List<CheckInMission> Missions, Dictionary<string, MissionProgress> Progress, ApiErrorResponse Error)>
-            LoadActiveMissionsAsync(IStoreService store, IQuestService quests, IMissionService missions, string onlyMissionCode = null)
+            LoadActiveMissionsAsync(IStoreService store, IQuestService quests, IMissionService missions)
         {
             var active = new List<CheckInMission>();
             var progressByCode = new Dictionary<string, MissionProgress>(StringComparer.OrdinalIgnoreCase);
@@ -283,7 +336,6 @@ namespace eu.foodmission.platform
             List<string> codes = (quest?.items ?? Array.Empty<QuestItem>())
                 .Where(i => i != null && string.Equals(i.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(i.contentCode))
                 .Select(i => i.contentCode)
-                .Where(c => onlyMissionCode == null || string.Equals(c, onlyMissionCode, StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             if (codes.Count == 0)

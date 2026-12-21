@@ -1030,7 +1030,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Lista zakup\xF3w"
+    m_Localized: "Lista zakup\xF3w"
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2683,7 +2683,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: "Potrawy bezmi\u0119sne / wegetaria\u0144skie"
+    m_Localized: "Bez mi\u0119sa i ryb (wegetaria\u0144skie)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2695,7 +2695,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Ilo\u015B\u0107 spo\u017Cywanych ro\u015Blin str\u0105czkowych"
+    m_Localized: "Posi\u0142ek z ro\u015Blinami str\u0105czkowymi"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2703,8 +2703,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Zbilansowany posi\u0142ek (\xBD warzyw, \xBC bia\u0142ka, \xBC
-      w\u0119glowodan\xF3w)"
+    m_Localized: "Zr\xF3wnowa\u017Cony posi\u0142ek: warzywa, zr\xF3wnowa\u017Cone
+      \u017Ar\xF3d\u0142a bia\u0142ka (ro\u015Bliny str\u0105czkowe, tofu\u2026)
+      oraz produkty pe\u0142noziarniste lub bulwy"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2717,7 +2718,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Zliczona porcja mi\u0119sa"
+    m_Localized: "Porcja mi\u0119sa lub ryby"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2742,18 +2743,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: "Bez dodatku cukr\xF3w i przemys\u0142owych substancji s\u0142odz\u0105cych"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "Posi\u0142ek w 100% ro\u015Blinny czy bezmi\u0119sny?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Czy zawiera\u0142o \u015Bwie\u017Ce warzywa lub ro\u015Bliny str\u0105czkowe?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "Ekologiczny talerz czy alternatywne zbo\u017Ca?"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3487,7 +3476,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "W kt\xF3re dni u\u0142o\u017Cy\u0142e\u015B lod\xF3wk\u0119, zamra\u017Cark\u0119
+    m_Localized: "Czy u\u0142o\u017Cy\u0142e\u015B lod\xF3wk\u0119, zamra\u017Cark\u0119
       lub spi\u017Carni\u0119 tak, aby to, co najszybciej si\u0119 przeterminuje,
       by\u0142o z przodu i zosta\u0142o zjedzone jako pierwsze?"
     m_Metadata:
@@ -3598,11 +3587,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: "Na\u0142o\u017Cy\u0142em mniej i zachowa\u0142em reszt\u0119"
+    m_Localized: Mniejsza porcja na talerzu
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: "To by\u0142y resztki"
+    m_Localized: Resztki zachowane lub zjedzone
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3614,36 +3603,20 @@ MonoBehaviour:
       mi nie powiedzia\u0142e\u015B? Wybierz je i powiedz, co w nich by\u0142o."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: "{0}: {1:plural:{} posi\u0142ek|{} posi\u0142ki|{} posi\u0142k\xF3w|{}
-      posi\u0142ku}"
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690411
   - m_Id: 52041725676347453
-    m_Localized: "Zapisane, dzi\u0119ki, \u017Ce mi powiedzia\u0142e\u015B! \U0001F64C"
+    m_Localized: "Zapisane, dzi\u0119ki, \u017Ce mi powiedzia\u0142e\u015B!"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Jeste\u015B na bie\u017C\u0105co, nie mam teraz o co pyta\u0107
-      \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Je\u015Bli ju\u017C zapisa\u0142e\u015B to w aplikacji, nie musisz
-      mi tego m\xF3wi\u0107 ponownie \U0001F609"
+    m_Localized: "Jeste\u015B na bie\u017C\u0105co, nie mam teraz o co pyta\u0107"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Oto, co zapisz\u0119. Wszystko si\u0119 zgadza?"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Zapisz"
+    m_Localized: Zapisz
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3658,25 +3631,17 @@ MonoBehaviour:
     m_Localized: Nie
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: Zapisane! Twoja misja jest na {0}%.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Zapisane! Misja uko\u0144czona \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Super
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Powiedz {global.PET_NAME}"
+    m_Localized: Powiedz {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Zapisz w moim dzienniku posi\u0142k\xF3w"
+    m_Localized: "Zapisz w moim dzienniku posi\u0142k\xF3w"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4048,7 +4013,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Zamelduj si\u0119 u {global.PET_NAME}"
+    m_Localized: "Zamelduj si\u0119 u {global.PET_NAME}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411
@@ -4374,7 +4339,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203622
-    m_Localized: "Licz tylko to, o czym {global.PET_NAME} jeszcze nie wie."
+    m_Localized: Licz tylko to, o czym {global.PET_NAME} jeszcze nie wie.
     m_Metadata:
       m_Items:
       - rid: 4008881209995690411
@@ -4395,9 +4360,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Zaczynaj ka\u017Cdy posi\u0142ek od mniejszej porcji i dok\u0142adaj
-      tylko wtedy, gdy potrzebujesz. Zaznacz to, gdy w ten spos\xF3b unikn\u0105\u0142e\u015B
-      wyrzucania jedzenia."
+    m_Localized: "Zacznij od mniejszej porcji i dok\u0142adaj tylko wtedy, gdy potrzebujesz."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4459,12 +4422,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Zanim zaczniemy: ile twoich posi\u0142k\xF3w w zesz\u0142ym tygodniu
-      zawiera\u0142o mi\u0119so?"
+      zawiera\u0142o mi\u0119so lub ryb\u0119?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gratulacje! W zesz\u0142ym tygodniu nie jad\u0142e\u015B mi\u0119sa.
-      Twoim celem jest teraz utrzyma\u0107 to przez kolejne 7 dni."
+    m_Localized: "Gratulacje! W zesz\u0142ym tygodniu nie jad\u0142e\u015B mi\u0119sa
+      ani ryb. Twoim celem jest teraz utrzyma\u0107 to przez kolejne 7 dni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5346,7 +5309,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "Czy w Twoich posi\u0142kach by\u0142o mi\u0119so?"
+    m_Localized: "Czy w Twoich posi\u0142kach by\u0142o mi\u0119so lub ryba?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5420,27 +5383,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: uko\u0144czona! \U0001F389"
+    m_Localized: "Uko\u0144czona! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: tym razem si\u0119 nie uda\u0142o."
+    m_Localized: "Tym razem si\u0119 nie uda\u0142o."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} z {2} zamian'
+    m_Localized: '{0} z {1} zamian'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: "{0}: {1} z {2} poziom\xF3w"
+    m_Localized: "{0} z {1} poziom\xF3w"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} z {2} dni'
+    m_Localized: '{0} z {1} dni'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5775,6 +5738,79 @@ MonoBehaviour:
     m_Localized: "Zaznacz wszystko, co pasuje. To liczy si\u0119 do Twoich misji."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "W ilu posi\u0142kach tak by\u0142o?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "W ilu posi\u0142kach by\u0142o mi\u0119so lub ryba?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "Czy w Twoim \u015Bniadaniu by\u0142 produkt bogaty w b\u0142onnik?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "Czy we wszystkich Twoich g\u0142\xF3wnych posi\u0142kach by\u0142
+      produkt bogaty w b\u0142onnik?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nic do dodania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Policz to, gdy zachowujesz resztki na inny posi\u0142ek i gdy je
+      zjadasz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Zosta\u0142 {} dzie\u0144, o kt\xF3rym jeszcze nic nie
+      wiem.|Zosta\u0142y {} dni, o kt\xF3rych jeszcze nic nie wiem.|Zosta\u0142o
+      {} dni, o kt\xF3rych jeszcze nic nie wiem.|Zosta\u0142o {} dnia, o kt\xF3rych
+      jeszcze nic nie wiem.} Uzupe\u0142nimy to?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690411
+  - m_Id: 71273129698123790
+    m_Localized: "Uzupe\u0142nij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "Dodaj co\u015B jeszcze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Jeden z Twoich g\u0142\xF3wnych posi\u0142k\xF3w zapisano bez produktu
+      bogatego w b\u0142onnik, wi\u0119c ten dzie\u0144 nie liczy si\u0119 do misji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Misja: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Misje:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: "Powiedz mi, czy w tym posi\u0142ku by\u0142o mi\u0119so lub ryba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Do tej pory: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Masz ju\u017C zapisane posi\u0142ki z tego dnia. Twoja odpowied\u017A
+      dotyczy wszystkich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Masz ju\u017C zapisane posi\u0142ki z tego dnia. Przy tej odpowiedzi
+      misji nie da si\u0119 tym razem uko\u0144czy\u0107."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5784,7 +5820,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5815,3 +5850,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

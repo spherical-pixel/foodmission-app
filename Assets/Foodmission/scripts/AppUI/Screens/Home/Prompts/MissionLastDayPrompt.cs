@@ -49,7 +49,7 @@ namespace eu.foodmission.platform
                     new PromptChoice("@UI:MISSION_NUDGE_NOT_NOW", ButtonVariant.Default));
                 if (choice == 0)
                 {
-                    _viewModel.OpenCheckIn(single ? _day.Missions[0].Code : null);
+                    _viewModel.OpenCheckIn();
                     return HomePromptResult.Navigated;
                 }
                 return HomePromptResult.Dismissed;

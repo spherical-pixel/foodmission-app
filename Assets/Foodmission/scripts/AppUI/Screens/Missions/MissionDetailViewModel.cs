@@ -97,9 +97,7 @@ namespace eu.foodmission.platform
         /// <summary>Start, end and current day of the 7-day window: only while the user can still act on it.</summary>
         public bool ShowsSchedule => CanAct && StartLocal.HasValue;
         /// <summary>1–7, counted from the start time (not calendar days) so the window always has 7.</summary>
-        public int ScheduleDay => StartLocal.HasValue
-            ? Math.Clamp((int)Math.Floor((Clock() - StartLocal.Value).TotalDays) + 1, 1, MissionDeadlines.WindowDays)
-            : 0;
+        public int ScheduleDay => StartLocal.HasValue ? MissionDeadlines.ScheduleDay(StartLocal.Value, Clock()) : 0;
         public bool IsLastDay => ScheduleDay == MissionDeadlines.WindowDays;
 
         public bool IsFailed => MissionProgressState.IsFailed(MissionProgress);
@@ -204,13 +202,14 @@ namespace eu.foodmission.platform
             RaiseNavigationRequested(QuickMealLogFeature.Route(module.Action));
         }
 
+        /// <summary>The same check-in as from Home: every active mission is asked, each under its name.</summary>
         public void OpenCheckIn()
         {
             if (!CanAct || !Interaction.CanReport)
             {
                 return;
             }
-            RaiseNavigationRequested(Actions.open_mission_checkin, new Argument("code", Mission.code));
+            RaiseNavigationRequested(Actions.open_mission_checkin);
         }
 
         public void OpenContainingQuest()

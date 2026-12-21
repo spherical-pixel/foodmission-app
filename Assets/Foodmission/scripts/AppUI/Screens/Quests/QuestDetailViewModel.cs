@@ -21,7 +21,7 @@ namespace eu.foodmission.platform
         public bool IsFailed { get; set; }
         public float Progress { get; set; }
         public string StatusText { get; set; }
-        /// <summary>"NN%" for a pending mission, so the quest shows that it is moving; null otherwise.</summary>
+        /// <summary>"NN%" for a started mission of the active quest, so the quest shows that it is moving; null otherwise.</summary>
         public string ProgressLabel { get; set; }
         /// <summary>A mission of the current quest that the user hasn't started: the timeline shows a play button.</summary>
         public bool CanStart { get; set; }
@@ -538,7 +538,8 @@ namespace eu.foodmission.platform
                 {
                     progressLabel = LocalizationSettings.StringDatabase?.GetLocalizedString("UI", "MISSION_STATUS_FAILED");
                 }
-                else if (!isItemCompleted && !canStart && string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase))
+                // Only the active quest moves: elsewhere a "0%" would look like something already started
+                else if (IsCurrentQuest && !isItemCompleted && !canStart && string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase))
                 {
                     progressLabel = $"{(int)Math.Clamp(status.MissionPercent, 0f, 100f)}%";
                 }

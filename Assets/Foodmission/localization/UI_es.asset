@@ -800,7 +800,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985728
-    m_Localized: almuerzo
+    m_Localized: Almuerzo
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985729
@@ -808,7 +808,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985730
-    m_Localized: Bocadillo
+    m_Localized: "Tentempi\xE9"
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985731
@@ -2659,7 +2659,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Comida sin carne / vegetariana
+    m_Localized: Sin carne ni pescado (vegetariana)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2671,7 +2671,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Raci\xF3n de legumbres consumida"
+    m_Localized: "Com\xED legumbres"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2679,7 +2679,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Plato equilibrado (\xBD verdura, \xBC prote\xEDna, \xBC carbohidratos)"
+    m_Localized: "Plato sostenible: verduras, prote\xEDnas sostenibles (legumbres,
+      tofu\u2026) y cereales integrales o tub\xE9rculos"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2691,7 +2692,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Raci\xF3n de carne contabilizada"
+    m_Localized: "Raci\xF3n de carne o pescado"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2716,18 +2717,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: "Sin az\xFAcares a\xF1adidos ni dulces industriales"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "\xBFComida 100% vegetal o sin carne?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "\xBFIncluy\xF3 verduras frescas o legumbres?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "\xBFPlato sostenible o cereal alternativo?"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3446,8 +3435,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "\xBFQu\xE9 d\xEDas ordenaste la nevera, el congelador o la despensa
-      para que lo que caduca antes quede delante y se consuma primero?"
+    m_Localized: "\xBFOrdenaste la nevera, el congelador o la despensa para que lo
+      que caduca antes quede delante y se consuma primero?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3555,15 +3544,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: "Me serv\xED menos y guard\xE9 el resto"
+    m_Localized: "Me serv\xED una raci\xF3n m\xE1s peque\xF1a"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Eran sobras
+    m_Localized: "Guard\xE9 o com\xED sobras"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
-    m_Localized: "Us\xE9 algo con la fecha de consumo preferente pasada"
+    m_Localized: "Aprovech\xE9 un alimento pasada su fecha de consumo preferente"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347451
@@ -3571,35 +3560,20 @@ MonoBehaviour:
       El\xEDgelas y cu\xE9ntame qu\xE9 llevaban."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} comida|{} comidas}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690413
   - m_Id: 52041725676347453
-    m_Localized: "\xA1Apuntado! Gracias por cont\xE1rmelo \U0001F64C"
+    m_Localized: "\xA1Apuntado! Gracias por cont\xE1rmelo"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "\xA1Est\xE1s al d\xEDa! Ahora mismo no tengo nada que preguntarte
-      \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Si ya lo registraste en la app, no hace falta que me lo cuentes
-      otra vez \U0001F609"
+    m_Localized: "\xA1Est\xE1s al d\xEDa! Ahora mismo no tengo nada que preguntarte"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Esto es lo que voy a registrar. \xBFTodo bien?"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Registrar"
+    m_Localized: Registrar
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3614,25 +3588,17 @@ MonoBehaviour:
     m_Localized: No
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "\xA1Apuntado! Tu misi\xF3n va por el {0}%."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "\xA1Apuntado! Misi\xF3n completada \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Genial
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Cont\xE1rselo a {global.PET_NAME}"
+    m_Localized: "Cont\xE1rselo a {global.PET_NAME}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690413
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Apuntarlo en mi diario de comidas"
+    m_Localized: Apuntarlo en mi diario de comidas
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4000,7 +3966,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Hacer check-in con {global.PET_NAME}"
+    m_Localized: Hacer check-in con {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690413
@@ -4340,8 +4306,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Empieza cada comida con una raci\xF3n peque\xF1a y repite solo
-      si te hace falta. M\xE1rcalo cuando as\xED hayas evitado tirar comida."
+    m_Localized: "Empieza con una raci\xF3n m\xE1s peque\xF1a y s\xEDrvete m\xE1s
+      solo si lo necesitas."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4402,12 +4368,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Antes de empezar: \xBFcu\xE1ntas de tus comidas de la semana pasada
-      llevaban carne?"
+      llevaban carne o pescado?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "\xA1Enhorabuena! La semana pasada no comiste carne. Ahora tu objetivo
-      es seguir as\xED los pr\xF3ximos 7 d\xEDas."
+    m_Localized: "\xA1Enhorabuena! La semana pasada no comiste carne ni pescado.
+      Ahora tu objetivo es seguir as\xED los pr\xF3ximos 7 d\xEDas."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5187,7 +5153,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203800
-    m_Localized: Alimento aprovechado con la fecha de consumo preferente pasada
+    m_Localized: Alimento aprovechado pasada su fecha de consumo preferente
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203801
@@ -5254,7 +5220,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "\xBFComiste carne?"
+    m_Localized: "\xBFComiste carne o pescado?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5324,27 +5290,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: \xA1completada! \U0001F389"
+    m_Localized: "\xA1Completada! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: esta vez no ha salido.'
+    m_Localized: Esta vez no ha salido.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} de {2} cambios'
+    m_Localized: '{0} de {1} cambios'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} de {2} niveles'
+    m_Localized: '{0} de {1} niveles'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: "{0}: {1} de {2} d\xEDas"
+    m_Localized: "{0} de {1} d\xEDas"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5668,6 +5634,77 @@ MonoBehaviour:
     m_Localized: Marca todos los que encajen. Cuentan para tus misiones.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "\xBFEn cu\xE1ntas comidas pas\xF3 esto?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "\xBFEn cu\xE1ntas comidas hubo carne o pescado?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "\xBFTu desayuno incluy\xF3 alg\xFAn alimento rico en fibra?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "\xBFTodas tus comidas principales incluyeron alg\xFAn alimento
+      rico en fibra?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Nada que a\xF1adir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Cu\xE9ntalo cuando guardes sobras para otra comida y cuando te
+      las comas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Te falta {} d\xEDa por contarme.|Te faltan {} d\xEDas
+      por contarme.} \xBFLo completamos?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690413
+  - m_Id: 71273129698123790
+    m_Localized: "Ponerme al d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "A\xF1adir algo m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Una de tus comidas principales est\xE1 registrada sin un alimento
+      rico en fibra, as\xED que este d\xEDa no cuenta para la misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: "Misi\xF3n: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Misiones:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Dime si esta comida llevaba carne o pescado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Hasta ahora: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Ya tienes comidas registradas este d\xEDa. Tu respuesta vale para
+      todas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Ya tienes comidas registradas este d\xEDa. Con esta respuesta,
+      la misi\xF3n no se podr\xE1 completar esta vez."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5677,7 +5714,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5708,3 +5744,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

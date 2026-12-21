@@ -1029,7 +1029,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Shopping list"
+    m_Localized: Shopping list
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2665,7 +2665,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Meat-free / vegetarian food
+    m_Localized: No meat or fish (vegetarian)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2677,7 +2677,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: Portion of legumes consumed
+    m_Localized: Ate legumes
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2685,7 +2685,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Balanced plate (\xBD vegetables, \xBC protein, \xBC carbohydrates)"
+    m_Localized: "Sustainable plate: vegetables, sustainable protein (legumes, tofu\u2026)
+      and whole grains or tubers"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2697,7 +2698,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: Portion of meat counted
+    m_Localized: Portion of meat or fish
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2722,18 +2723,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: No added sugars or industrial sweeteners
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100% plant-based or meat-free meal?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: Did it include fresh vegetables or legumes?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Sustainable plate or alternative grain?
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3443,8 +3432,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: On which days did you arrange your fridge, freezer or cupboard so
-      that what expires first is at the front and gets eaten first?
+    m_Localized: Did you arrange your fridge, freezer or cupboard so that what expires
+      first is at the front and gets eaten first?
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3551,11 +3540,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Served myself less and saved the rest
+    m_Localized: Served myself a smaller portion
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: It was leftovers
+    m_Localized: Saved or ate leftovers
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3567,34 +3556,20 @@ MonoBehaviour:
       Pick them and tell me what they had.
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} meal|{} meals}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690406
   - m_Id: 52041725676347453
-    m_Localized: "Got it, thanks for telling me! \U0001F64C"
+    m_Localized: Got it, thanks for telling me!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "You're up to date, I have nothing to ask you right now \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "If you already logged it in the app, you don't need to tell me
-      again \U0001F609"
+    m_Localized: You're up to date, I have nothing to ask you right now
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: This is what I'll record. All good?
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Record it"
+    m_Localized: Record it
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3609,25 +3584,17 @@ MonoBehaviour:
     m_Localized: No
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: Got it! Your mission is at {0}%.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Got it! Mission completed \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Great
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Tell {global.PET_NAME}"
+    m_Localized: Tell {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Log it in my meal diary"
+    m_Localized: Log it in my meal diary
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3995,7 +3962,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Check in with {global.PET_NAME}"
+    m_Localized: Check in with {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690406
@@ -4334,8 +4301,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: Start each meal with a smaller serving and only add more if you
-      need it. Tick it when this saved food from going to waste.
+    m_Localized: Start with a smaller serving and only add more if you need it.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4393,12 +4359,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203641
-    m_Localized: 'Before we start: how many of your meals last week had meat?'
+    m_Localized: 'Before we start: how many of your meals last week had meat or fish?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: Congratulations! You didn't eat meat last week. Your goal now is
-      to keep it that way for the next 7 days.
+    m_Localized: Congratulations! You didn't eat meat or fish last week. Your goal
+      now is to keep it that way for the next 7 days.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5232,7 +5198,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Did you eat any meat?
+    m_Localized: Did you eat any meat or fish?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5301,27 +5267,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: completed! \U0001F389"
+    m_Localized: "Completed! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: didn''t work out this time.'
+    m_Localized: Didn't work out this time.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} of {2} swaps'
+    m_Localized: '{0} of {1} swaps'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} of {2} levels'
+    m_Localized: '{0} of {1} levels'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} of {2} days'
+    m_Localized: '{0} of {1} days'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5634,6 +5600,76 @@ MonoBehaviour:
     m_Localized: Tick all that fit. They count towards your missions.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: In how many meals did this happen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: In how many meals did you have meat or fish?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: Did your breakfast include a fibre-rich food?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: Did all your main meals include a fibre-rich food?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nothing to add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: Count it when you save leftovers for another meal, and when you
+      eat them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: '{0:plural:There is {} day you haven''t told me about.|There are
+      {} days you haven''t told me about.} Shall we fill in the gaps?'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690406
+  - m_Id: 71273129698123790
+    m_Localized: Catch up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Add something else
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: One of your main meals is logged without a fibre-rich food, so this
+      day doesn't count for the mission.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Mission: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Missions:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Tell me if this meal had meat or fish.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'So far: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: You already have meals logged on this day. Your answer applies to
+      all of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: You already have meals logged on this day. With this answer, the
+      mission can't be completed this time.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5643,7 +5679,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5674,3 +5709,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

@@ -14,7 +14,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_GroupsAllMissionFlagsAndSwapsInOneMealLog()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.2", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.4", Now.Date.AddDays(-1))));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date.AddDays(-1)), CheckInPlannerTests.M("M.B1.4", Now.Date.AddDays(-1))));
             var answers = CheckInAnswers.For(plan);
             int yesterday = plan.MealDays.FindIndex(d => d.Day == Now.Date.AddDays(-1));
             answers.MealDays[yesterday].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealMeatFree, ClientEventTypes.SwapBeefToLegumes };
@@ -32,7 +32,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_OneLogPerChosenMeal_AndSkipsMealsWithNothingChecked()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
             answers.MealDays[0].Meals["DINNER"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
@@ -44,9 +44,26 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void Build_MealOnStartDay_IsDatedAtTheLatestStartOfItsMissions()
+        {
+            DateTime yesterday = Now.Date.AddDays(-1);
+            DateTime start = yesterday.AddHours(14);
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(start), CheckInPlannerTests.M("M.B1.1", Now.Date.AddDays(-3))));
+            var answers = CheckInAnswers.For(plan);
+            CheckInMealDayAnswer day = answers.MealDays[plan.MealDays.FindIndex(d => d.Day == yesterday)];
+            day.Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+            day.Meals["DINNER"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+
+            var items = CheckInBuilder.Build(plan, answers, "r1", Now);
+
+            CollectionAssert.AreEqual(new[] { start, yesterday.AddHours(20) }.Select(t => t.ToUniversalTime().ToString("o")),
+                items.Select(i => i.MealLog.timestamp));
+        }
+
+        [Test]
         public void Build_DropsQuestionsNotApplicableToTheMealOrNotInPlan()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A6.2", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date, ClientEventTypes.NutritionHighFibreMeal, 0f, "BREAKFAST")));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.NutritionHighFibreMeal };
             answers.MealDays[0].Meals["BREAKFAST"] = new HashSet<string> { ClientEventTypes.NutritionHighFibreMeal, ClientEventTypes.MealVegan };
@@ -69,13 +86,13 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_DayEventsAndMissionSteps_UseRunningIndexes()
+        public void Build_EventDayQuestionsAndMissionSteps_UseRunningIndexes()
         {
             var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(
-                CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.A5.4", Now.AddDays(-1)), CheckInPlannerTests.M("M.B2.1")));
+                CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.A5.4", Now.AddDays(-1)), CheckInPlannerTests.M("M.B2.1")));
             var answers = CheckInAnswers.For(plan);
-            answers.MealDays[plan.MealDays.Count - 1].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
-            answers.DayEvents[0].Add(Now.Date);
+            answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
+            answers.MealDays[0].DayAnswers["M.A5.4"] = 0;
             answers.MissionSteps[0].Count = 2;
 
             var items = CheckInBuilder.Build(plan, answers, "r1", Now);
@@ -88,37 +105,10 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_DayEvent_IgnoresDaysThatAreNotOpen()
-        {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.4", Now.AddDays(-2))));
-            var answers = CheckInAnswers.For(plan);
-            answers.DayEvents[0].Add(Now.Date.AddDays(-3));
-            answers.DayEvents[0].Add(Now.Date.AddDays(1));
-            Assert.AreEqual(0, CheckInBuilder.Build(plan, answers, "r1", Now).Count);
-
-            answers.DayEvents[0].Add(Now.Date.AddDays(-1));
-            Assert.AreEqual(1, CheckInBuilder.Build(plan, answers, "r1", Now).Count);
-        }
-
-        [Test]
-        public void Build_DayEvent_OnMissionStartDay_IsDatedAtTheStart()
-        {
-            // Started at 18:00, after the noon a past day is dated at
-            DateTime start = Now.AddDays(-2);
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A5.4", start)));
-            var answers = CheckInAnswers.For(plan);
-            answers.DayEvents[0].Add(start.Date);
-
-            var item = CheckInBuilder.Build(plan, answers, "r1", Now).Single();
-
-            Assert.AreEqual(start.ToUniversalTime().ToString("o"), item.Event.createdAt);
-        }
-
-        [Test]
         public void Build_SwapOnlyMeal_IsSentWithSwapsOnly()
         {
             // Next to a per-meal mission (A1.3) the protein swaps stay per meal
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date), CheckInPlannerTests.M("M.B1.4", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date), CheckInPlannerTests.M("M.B1.4", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.SwapBeefToChicken };
 
@@ -131,7 +121,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_MealLogsKeepDayAndMealOrder_BeforeEvents()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B5.1", Now.Date), CheckInPlannerTests.M("M.B6.3", Now.Date), CheckInPlannerTests.M("M.B2.1")));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date, ClientEventTypes.FoodWasteHalfPlateSaved), CheckInPlannerTests.M("M.B6.3", Now.Date), CheckInPlannerTests.M("M.B2.1")));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.FoodWasteHalfPlateSaved };
             answers.MealDays[0].Meals["DINNER"] = new HashSet<string> { ClientEventTypes.SwapSugaryDrinkToWater };
@@ -146,22 +136,41 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void Build_ChosenMealWithMeatQuestionUnchecked_IsSentAsMeatFree()
+        public void Build_MeatQuestionLeftUnanswered_IsNeverTakenAsMeatFree()
         {
-            // The user saw "had meat?" for this meal and left it unchecked: the meal had no meat
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string>();
 
-            var log = CheckInBuilder.Build(plan, answers, "r1", Now).Single().MealLog;
+            Assert.IsEmpty(CheckInBuilder.Build(plan, answers, "r1", Now));
+        }
 
-            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealMeatFree }, log.flags);
+        [Test]
+        public void IsMeatUnanswered_UntilMeatOrMeatFreeIsTold()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(
+                CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date))).MealDays[0];
+            bool Unanswered(params string[] events) => CheckInBuilder.IsMeatUnanswered(day, "LUNCH", new HashSet<string>(events));
+
+            Assert.IsTrue(Unanswered());
+            Assert.IsTrue(Unanswered(ClientEventTypes.SwapBeefToLegumes), "a swap to legumes doesn't say the meal had no meat");
+            Assert.IsFalse(Unanswered(ClientEventTypes.MealMeatFree));
+            Assert.IsFalse(Unanswered(ClientEventTypes.MealMeatConsumed));
+            Assert.IsFalse(Unanswered(ClientEventTypes.SwapBeefToChicken), "a swap that ends in meat does");
+        }
+
+        [Test]
+        public void IsMeatUnanswered_NeverWhenMeatIsNotAsked()
+        {
+            CheckInMealDay day = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date))).MealDays[0];
+
+            Assert.IsFalse(CheckInBuilder.IsMeatUnanswered(day, "LUNCH", new HashSet<string>()));
         }
 
         [Test]
         public void Build_ChosenMealWithoutMeatQuestionAndNothingChecked_IsNotSent()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.A1.3", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.PerMeal(Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string>();
 
@@ -187,7 +196,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_SwapThatEndsInMeat_NeverInfersMeatFree()
         {
-            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.3", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date)));
+            var plan = CheckInPlanner.Plan(CheckInPlannerTests.Inputs(CheckInPlannerTests.M("M.B1.1", Now.Date), CheckInPlannerTests.M("M.B1.5", Now.Date)));
             var answers = CheckInAnswers.For(plan);
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.SwapBeefToChicken, ClientEventTypes.MealMeatFree };
 
@@ -244,7 +253,7 @@ namespace eu.foodmission.platform.Tests
         {
             DateTime start = Now.Date.AddDays(-3).AddHours(15);
             var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B6.2", 0f, start));
-            answers.MealDays[0].DayAnswers["M.B6.2"] = 0;
+            answers.MealDays[plan.MealDays.Count - 1].DayAnswers["M.B6.2"] = 0;
 
             Assert.AreEqual(start.ToUniversalTime().ToString("o"), CheckInBuilder.Build(plan, answers, "r1", Now).Single().MealLog.timestamp);
         }
@@ -266,7 +275,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_AllMealsYes_FlagsEveryMealOfThatDay()
         {
-            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.MP("M.A1.3", 0f));
+            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.A6.3", 0f), CheckInPlannerTests.PerMeal(Now.Date.AddDays(-3)));
             int day = plan.MealDays.FindIndex(d => d.Day == Now.Date.AddDays(-1));
             answers.MealDays[day].DayAnswers["M.A6.3"] = 0;
             answers.MealDays[day].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealLegumeConsumed };
@@ -281,7 +290,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Build_MealLevelQuestionsNeverUseOther()
         {
-            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B1.3", 0f));
+            var (plan, answers) = DayPlan(CheckInPlannerTests.MP("M.B1.1", 0f));
             answers.MealDays[0].Meals["LUNCH"] = new HashSet<string> { ClientEventTypes.MealMeatConsumed };
 
             var items = CheckInBuilder.Build(plan, answers, "r1", Now);

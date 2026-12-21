@@ -3,6 +3,9 @@
     "rootNamespace": "eu.foodmission.platform",
     "references": [
         "Foodmission",
+        "Unity.AppUI",
+        "Unity.AppUI.MVVM",
+        "Unity.AppUI.Redux",
         "Unity.Localization.Editor",
         "Unity.Localization"
     ],

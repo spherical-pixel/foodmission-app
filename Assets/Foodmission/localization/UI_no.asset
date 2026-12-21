@@ -1022,7 +1022,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Handleliste"
+    m_Localized: Handleliste
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2654,7 +2654,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: "Kj\xF8ttfri/vegetarisk mat"
+    m_Localized: "Uten kj\xF8tt og fisk (vegetarisk)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2666,7 +2666,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: Spist en porsjon med belgfrukter
+    m_Localized: Spiste belgfrukter
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2674,7 +2674,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Balansert tallerken (\xBD gr\xF8nnsaker, \xBC proteiner, \xBC karbohydrater)"
+    m_Localized: "B\xE6rekraftig tallerken: gr\xF8nnsaker, b\xE6rekraftige proteiner
+      (belgfrukter, tofu \u2026) og fullkorn eller rotknoller"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2686,7 +2687,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Porsjon kj\xF8tt registrert"
+    m_Localized: "Porsjon kj\xF8tt eller fisk"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2711,18 +2712,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: "Ikke noe tilsatt sukker eller industrielle s\xF8tningsmidler"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: "100 % plantebasert eller kj\xF8ttfritt m\xE5ltid?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Inneholdt det ferske gr\xF8nnsaker eller belgfrukter?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "B\xE6rekraftig tallerken eller alternativ kornsort?"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3438,9 +3427,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "P\xE5 hvilke dager organiserte du kj\xF8leskapet, fryseren eller
-      skapet, slik at det som g\xE5r ut p\xE5 dato f\xF8rst, st\xE5r fremst og blir
-      spist f\xF8rst?"
+    m_Localized: "Organiserte du kj\xF8leskapet, fryseren eller skapet, slik at det
+      som g\xE5r ut p\xE5 dato f\xF8rst, st\xE5r fremst og blir spist f\xF8rst?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3549,11 +3537,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Forsynte meg med mindre og sparte resten
+    m_Localized: Forsynte meg med en mindre porsjon
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Det ble rester
+    m_Localized: "Tok vare p\xE5 eller spiste rester"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3565,34 +3553,20 @@ MonoBehaviour:
       meg om enn\xE5? Velg dem og fortell hva de besto av."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: "{0}: {1:plural:{} m\xE5ltid|{} m\xE5ltider}"
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690410
   - m_Id: 52041725676347453
-    m_Localized: "Skj\xF8nner, takk for opplysningen! \U0001F64C"
+    m_Localized: "Skj\xF8nner, takk for opplysningen!"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Du er \xE0 jour. Jeg har ingenting \xE5 sp\xF8rre om n\xE5 \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Hvis du har loggf\xF8rt det, trenger du ikke fortelle meg om det
-      \U0001F609"
+    m_Localized: "Du er \xE0 jour. Jeg har ingenting \xE5 sp\xF8rre om n\xE5"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: Dette blir registrert. Ser det riktig ut?
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Registrer det"
+    m_Localized: Registrer det
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3607,25 +3581,17 @@ MonoBehaviour:
     m_Localized: Nei
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "Skj\xF8nner! Du har fullf\xF8rt {0}\_% av oppdraget."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Skj\xF8nner! Oppdraget er fullf\xF8rt \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Flott
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Fortell {global.PET_NAME}"
+    m_Localized: Fortell {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690410
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Legg inn i m\xE5ltidsloggen"
+    m_Localized: "Legg inn i m\xE5ltidsloggen"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3993,7 +3959,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Ta en prat med {global.PET_NAME}"
+    m_Localized: Ta en prat med {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690410
@@ -4336,8 +4302,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Start hvert m\xE5ltid med en mindre porsjon, og forsyn deg bare
-      med mer hvis du trenger det. Kryss av n\xE5r dette hindret matsvinn."
+    m_Localized: Start med en mindre porsjon, og forsyn deg bare med mer hvis du
+      trenger det.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4398,12 +4364,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "F\xF8r vi begynner: Hvor mange av m\xE5ltidene dine forrige uke
-      inneholdt kj\xF8tt?"
+      inneholdt kj\xF8tt eller fisk?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Gratulerer! Du spiste ikke kj\xF8tt forrige uke. M\xE5let ditt
-      n\xE5 er \xE5 fortsette slik de neste 7 dagene."
+    m_Localized: "Gratulerer! Du spiste verken kj\xF8tt eller fisk forrige uke. M\xE5let
+      ditt n\xE5 er \xE5 fortsette slik de neste 7 dagene."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5249,7 +5215,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: "Spiste du kj\xF8tt?"
+    m_Localized: "Spiste du kj\xF8tt eller fisk?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5319,27 +5285,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: fullf\xF8rt! \U0001F389"
+    m_Localized: "Fullf\xF8rt! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: du kom ikke helt i m\xE5l."
+    m_Localized: "Du kom ikke helt i m\xE5l."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} av {2} bytter'
+    m_Localized: '{0} av {1} bytter'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: "{0}: {1} av {2} niv\xE5er"
+    m_Localized: "{0} av {1} niv\xE5er"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} av {2} dager'
+    m_Localized: '{0} av {1} dager'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: "{0}: {1}\_%"
+    m_Localized: "{0}\_%"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5664,6 +5630,76 @@ MonoBehaviour:
     m_Localized: Kryss av for alt som passer. Det teller for oppdragene dine.
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "I hvor mange m\xE5ltider skjedde dette?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "I hvor mange m\xE5ltider spiste du kj\xF8tt eller fisk?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: Inneholdt frokosten din en fiberrik matvare?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "Inneholdt alle hovedm\xE5ltidene dine en fiberrik matvare?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: "Ingenting \xE5 legge til"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Tell det n\xE5r du tar vare p\xE5 rester til et annet m\xE5ltid,
+      og n\xE5r du spiser dem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: '{0:plural:Det er {} dag du ikke har fortalt meg om.|Det er {} dager
+      du ikke har fortalt meg om.} Skal vi fylle inn resten?'
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690410
+  - m_Id: 71273129698123790
+    m_Localized: Ta igjen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Legg til noe mer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Et av hovedm\xE5ltidene dine er registrert uten en fiberrik matvare,
+      s\xE5 denne dagen teller ikke for oppdraget."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Oppdrag: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Oppdrag:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: "Fortell meg om dette m\xE5ltidet hadde kj\xF8tt eller fisk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: "S\xE5 langt: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Du har allerede registrert m\xE5ltider denne dagen. Svaret ditt
+      gjelder for alle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Du har allerede registrert m\xE5ltider denne dagen. Med dette svaret
+      kan ikke oppdraget fullf\xF8res denne gangen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5673,7 +5709,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5704,3 +5739,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

@@ -1025,7 +1025,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Lista della spesa"
+    m_Localized: Lista della spesa
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2664,7 +2664,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Cibi senza carne / vegetariani
+    m_Localized: "Senza carne n\xE9 pesce (vegetariano)"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2676,7 +2676,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Quantit\xE0 di legumi consumata"
+    m_Localized: Ho mangiato legumi
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2684,7 +2684,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Piatto equilibrato (\xBD verdure, \xBC proteine, \xBC carboidrati)"
+    m_Localized: "Piatto sostenibile: verdure, proteine sostenibili (legumi, tofu\u2026)
+      e cereali integrali o tuberi"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2696,7 +2697,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Quantit\xE0 di carne conteggiata"
+    m_Localized: Porzione di carne o pesce
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2721,18 +2722,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: "Senza zuccheri aggiunti n\xE9 dolcificanti industriali"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: Pasto 100% vegetale o senza carne?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: C'erano verdure fresche o legumi?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: Piatto sostenibile o cereali alternativi?
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3448,8 +3437,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "In quali giorni hai sistemato frigorifero, congelatore o dispensa
-      in modo che ci\xF2 che scade prima stia davanti e venga mangiato per primo?"
+    m_Localized: "Hai sistemato frigorifero, congelatore o dispensa in modo che ci\xF2
+      che scade prima stia davanti e venga mangiato per primo?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3557,11 +3546,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Mi sono servito di meno e ho conservato il resto
+    m_Localized: "Mi sono servito una porzione pi\xF9 piccola"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Erano avanzi
+    m_Localized: Ho conservato o mangiato avanzi
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3573,34 +3562,20 @@ MonoBehaviour:
       e dimmi cosa contenevano.
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} pasto|{} pasti}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690409
   - m_Id: 52041725676347453
-    m_Localized: "Fatto, grazie per avermelo detto! \U0001F64C"
+    m_Localized: Fatto, grazie per avermelo detto!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Sei in pari, non ho nulla da chiederti ora \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "Se l'hai gi\xE0 registrato nell'app, non serve dirmelo di nuovo
-      \U0001F609"
+    m_Localized: Sei in pari, non ho nulla da chiederti ora
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "Ecco cosa registrer\xF2. Va tutto bene?"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Registra"
+    m_Localized: Registra
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3615,25 +3590,17 @@ MonoBehaviour:
     m_Localized: No
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "Fatto! La tua missione \xE8 al {0}%."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Fatto! Missione completata \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: Ottimo
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Raccontalo a {global.PET_NAME}"
+    m_Localized: Raccontalo a {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690409
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Registralo nel mio diario dei pasti"
+    m_Localized: Registralo nel mio diario dei pasti
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4002,7 +3969,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Check-in con {global.PET_NAME}"
+    m_Localized: Check-in con {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690409
@@ -4342,8 +4309,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Inizia ogni pasto con una porzione pi\xF9 piccola e aggiungine
-      solo se ne hai bisogno. Segnalalo quando  hai evitato di sprecare cibo."
+    m_Localized: "Inizia con una porzione pi\xF9 piccola e aggiungine solo se ne
+      hai bisogno."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4404,12 +4371,13 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: 'Prima di iniziare: quanti dei tuoi pasti della settimana scorsa
-      contenevano carne?'
+      contenevano carne o pesce?'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "Congratulazioni! La settimana scorsa non hai mangiato carne. Ora
-      il tuo obiettivo \xE8 continuare cos\xEC per i prossimi 7 giorni."
+    m_Localized: "Congratulazioni! La settimana scorsa non hai mangiato n\xE9 carne
+      n\xE9 pesce. Ora il tuo obiettivo \xE8 continuare cos\xEC per i prossimi 7
+      giorni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5253,7 +5221,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Hai mangiato carne?
+    m_Localized: Hai mangiato carne o pesce?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5323,27 +5291,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: completata! \U0001F389"
+    m_Localized: "Completata! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: "{0}: questa volta non \xE8 andata."
+    m_Localized: "Questa volta non \xE8 andata."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} su {2} scambi'
+    m_Localized: '{0} su {1} scambi'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} su {2} livelli'
+    m_Localized: '{0} su {1} livelli'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} su {2} giorni'
+    m_Localized: '{0} su {1} giorni'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1}%'
+    m_Localized: '{0}%'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5666,6 +5634,76 @@ MonoBehaviour:
     m_Localized: "Spunta tutto ci\xF2 che corrisponde. Conta per le tue missioni."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: "In quanti pasti \xE8 successo?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: In quanti pasti hai mangiato carne o pesce?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: La tua colazione conteneva un alimento ricco di fibre?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: Tutti i tuoi pasti principali contenevano un alimento ricco di fibre?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Niente da aggiungere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: Contalo quando conservi gli avanzi per un altro pasto e quando li
+      mangi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:C'\xE8 {} giorno di cui non mi hai ancora parlato.|Ci
+      sono {} giorni di cui non mi hai ancora parlato.} Completiamo?"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690409
+  - m_Id: 71273129698123790
+    m_Localized: Recupera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: Aggiungi qualcos'altro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Uno dei tuoi pasti principali \xE8 registrato senza un alimento
+      ricco di fibre, quindi questo giorno non conta per la missione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Missione: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Missioni:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Dimmi se in questo pasto c'era carne o pesce.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Finora: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Hai gi\xE0 registrato dei pasti in questo giorno. La tua risposta
+      vale per tutti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Hai gi\xE0 registrato dei pasti in questo giorno. Con questa risposta,
+      la missione non pu\xF2 essere completata questa volta."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5675,7 +5713,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5706,3 +5743,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

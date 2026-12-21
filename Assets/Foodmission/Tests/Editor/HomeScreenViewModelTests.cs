@@ -924,13 +924,9 @@ namespace eu.foodmission.platform.Tests
             Argument[] args = null;
             _vm.NavigationRequested += (a, ar) => { action = a; args = ar; };
 
-            _vm.OpenCheckIn("M.B1.4");
-            Assert.AreEqual(Actions.open_mission_checkin, action);
-            Assert.AreEqual("M.B1.4", args[0].value);
-
             _vm.OpenCheckIn();
             Assert.AreEqual(Actions.open_mission_checkin, action);
-            Assert.AreEqual(0, args.Length, "all-missions mode has no code");
+            Assert.AreEqual(0, args.Length);
 
             _vm.OpenMissionModule(MissionInteractionCatalog.QuickMealLog);
             Assert.AreEqual(Actions.go_to_meallog, action, "quick meal log switched off: full meal log");

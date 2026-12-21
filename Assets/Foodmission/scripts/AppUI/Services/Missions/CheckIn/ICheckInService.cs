@@ -6,8 +6,8 @@ namespace eu.foodmission.platform
 {
     public interface ICheckInService
     {
-        /// <summary>What the check-in should ask now. onlyMissionCode = single-mission mode.</summary>
-        Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync(string onlyMissionCode = null);
+        /// <summary>What the check-in should ask now.</summary>
+        Task<(CheckInPlan Plan, ApiErrorResponse Error)> LoadPlanAsync();
 
         /// <summary>
         /// Day questions answered and sent: not asked again for those days. A "No" sends nothing the backend could

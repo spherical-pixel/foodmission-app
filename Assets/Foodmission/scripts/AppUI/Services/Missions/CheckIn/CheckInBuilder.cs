@@ -31,19 +31,35 @@ namespace eu.foodmission.platform
                     .ToList();
                 foreach (string mealType in CheckInMealTypes.All)
                 {
-                    if (!day.OpenMealTypes.Contains(mealType) || !dayAnswer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
+                    // "Yes" to a question about this meal
+                    List<string> mealFlags = dayQuestions
+                        .Where(q => q.MealTypes.Contains(mealType))
+                        .Select(q => CheckInDayRules.EventOf(q, dayAnswer))
+                        .Where(e => e != null)
+                        .ToList();
+                    bool chosen = dayAnswer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents) && day.OpenMealTypes.Contains(mealType);
+                    if (!chosen && mealFlags.Count == 0)
                     {
                         continue;
                     }
 
-                    TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out List<string> swaps);
+                    var flags = new List<string>();
+                    var swaps = new List<string>();
+                    if (chosen)
+                    {
+                        TryBuildMeal(day, mealType, checkedEvents, out flags, out swaps);
+                    }
+                    flags.AddRange(mealFlags.Where(f => !flags.Contains(f)));
                     flags.AddRange(allMealsFlags.Where(f => !flags.Contains(f)));
                     if (flags.Count == 0 && swaps.Count == 0)
                     {
                         continue;
                     }
 
-                    DateTime moment = MissionReportDays.TimestampFor(day.Day, mealType, nowLocal);
+                    DateTime? latestStart = day.MealMissions.Select(m => m.StartLocal)
+                        .Concat(dayQuestions.Where(q => q.MealTypes.Contains(mealType)).Select(q => q.StartLocal))
+                        .Max();
+                    DateTime moment = MissionReportDays.TimestampFor(day.Day, mealType, nowLocal, latestStart);
                     items.Add(new PendingReportItem(new CreateMealLogRequest
                     {
                         typeOfMeal = mealType,
@@ -53,47 +69,25 @@ namespace eu.foodmission.platform
                     }));
                 }
 
-                // Every day answer of the day in one OTHER meal log: no food, only flags and swaps, never claiming which meal it was
-                List<CheckInDayQuestion> answered = dayQuestions.Where(q => CheckInDayRules.EventOf(q, dayAnswer) != null).ToList();
-                List<(string Swap, int Units)> swapUnits = CheckInSwapRules.Visible(plan, answers, i)
-                    .Select(o => (o.Swap, Units: dayAnswer.Swaps.TryGetValue(o.Swap, out int units) ? Math.Min(units, o.Max) : 0))
-                    .Where(s => s.Units > 0)
-                    .ToList();
-                if (answered.Count > 0 || swapUnits.Count > 0)
+                foreach (CheckInDayQuestion question in dayQuestions)
                 {
-                    DateTime? latestStart = answered.Select(q => q.StartLocal)
-                        .Concat(swapUnits.Count > 0 ? day.SwapQuestion.Missions.Select(m => m.StartLocal) : Enumerable.Empty<DateTime?>())
-                        .Where(start => start.HasValue).DefaultIfEmpty(null).Max();
-                    string timestamp = MissionReportDays.EventTimestampFor(day.Day, latestStart, nowLocal).ToUniversalTime().ToString("o");
-                    items.Add(new PendingReportItem(new CreateMealLogRequest
+                    string flag = CheckInDayRules.EventOf(question, dayAnswer);
+                    if (flag != null)
                     {
-                        typeOfMeal = OtherMealType,
-                        flags = answered.Count > 0 ? answered.Select(q => CheckInDayRules.EventOf(q, dayAnswer)).Distinct().ToArray() : null,
-                        swaps = swapUnits.Count > 0 ? swapUnits.Select(s => s.Swap).ToArray() : null,
-                        timestamp = timestamp
-                    }));
-                    // A meal log carries a swap once (backend @ArrayUnique): each further unit is its own OTHER log
-                    foreach (var (swap, units) in swapUnits)
-                    {
-                        for (int extra = 1; extra < units; extra++)
+                        items.AddRange(question.UnflaggedMeals.Select(m => FlagEvent(flag, m)));
+                        if (question.IsEvent)
                         {
-                            items.Add(new PendingReportItem(new CreateMealLogRequest
-                            {
-                                typeOfMeal = OtherMealType,
-                                swaps = new[] { swap },
-                                timestamp = timestamp
-                            }));
+                            MissionReportBuilder.AddDayEvent(items, question.MissionCode, reportId, question.Step, day.Day, question.StartLocal, nowLocal);
                         }
                     }
                 }
-            }
 
-            for (int i = 0; i < plan.DayEvents.Count && i < answers.DayEvents.Count; i++)
-            {
-                CheckInDayEvent dayEvent = plan.DayEvents[i];
-                var answer = new MissionStepAnswer();
-                answer.Days.AddRange(answers.DayEvents[i].Where(d => dayEvent.OpenDays.Contains(d.Date)).Select(d => d.Date));
-                items.AddRange(MissionReportBuilder.Build(dayEvent.MissionCode, new[] { dayEvent.Step }, new[] { answer }, reportId, dayEvent.StartLocal, nowLocal, items.Count));
+                foreach (CheckInIncompleteMeal incomplete in day.IncompleteMeals)
+                {
+                    items.AddRange(incomplete.Told(dayAnswer).Select(f => FlagEvent(f, incomplete.Meal)));
+                }
+
+                AddDayLogs(items, plan, answers, i, dayQuestions, allMealsFlags, nowLocal);
             }
 
             for (int i = 0; i < plan.MissionSteps.Count && i < answers.MissionSteps.Count; i++)
@@ -105,9 +99,113 @@ namespace eu.foodmission.platform
             return items;
         }
 
+        /// <summary>
+        /// Flag of a meal already logged: the backend keeps a confirmed log's flags, but its rules count the events by mealLogId.
+        /// </summary>
+        private static PendingReportItem FlagEvent(string flag, CheckInLoggedMeal meal) => new PendingReportItem(new CreateClientEventRequest
+        {
+            eventType = flag,
+            metadata = new Dictionary<string, object> { ["mealLogId"] = meal.Id, ["mealType"] = meal.TypeOfMeal },
+            idempotencyKey = $"meal-flag:{flag}:{meal.Id}",
+            createdAt = meal.AtLocal.ToUniversalTime().ToString("o")
+        });
+
+        /// <summary>
+        /// Day answers, counters and swaps of one day in OTHER meal logs: no food, only flags and swaps, never claiming which
+        /// meal it was. A log carries a flag or swap once (backend @ArrayUnique), so N meals are N logs; what is told together
+        /// shares them (log i carries everything counted at least i times).
+        /// </summary>
+        private static void AddDayLogs(List<PendingReportItem> items, CheckInPlan plan, CheckInAnswers answers, int dayIndex,
+            IReadOnlyList<CheckInDayQuestion> dayQuestions, List<string> allMealsFlags, DateTime nowLocal)
+        {
+            CheckInMealDay day = plan.MealDays[dayIndex];
+            CheckInMealDayAnswer answer = answers.MealDays[dayIndex];
+            var flagUnits = new List<(string Type, int Units)>();
+            var swapUnits = new List<(string Type, int Units)>();
+            var starts = new List<DateTime?>();
+
+            // With meals to flag the day is logged already
+            foreach (CheckInDayQuestion question in dayQuestions.Where(q => q.MealTypes.Count == 0 && q.UnflaggedMeals.Count == 0 && !q.IsEvent))
+            {
+                string flag = CheckInDayRules.EventOf(question, answer);
+                if (flag != null)
+                {
+                    AddUnits(flagUnits, flag, CheckInDayRules.UnitsOf(question, answer));
+                    starts.Add(question.StartLocal);
+                }
+            }
+            foreach (CheckInCounter counter in CheckInCounterRules.Visible(plan, answers, dayIndex))
+            {
+                int units = CheckInCounterRules.Units(counter, answer);
+                if (units > 0)
+                {
+                    AddUnits(flagUnits, counter.EventType, units);
+                    starts.AddRange(counter.Missions.Select(m => m.StartLocal));
+                }
+            }
+            foreach (CheckInSwapOption option in CheckInSwapRules.Visible(plan, answers, dayIndex))
+            {
+                int units = answer.Swaps.TryGetValue(option.Swap, out int told) ? Math.Min(told, option.Max) : 0;
+                if (units > 0)
+                {
+                    AddUnits(swapUnits, option.Swap, units);
+                    starts.AddRange(day.SwapQuestion.Missions.Select(m => m.StartLocal));
+                }
+            }
+
+            int logs = flagUnits.Concat(swapUnits).Select(u => u.Units).DefaultIfEmpty(0).Max();
+            string timestamp = MissionReportDays.EventTimestampFor(day.Day, starts.Where(s => s.HasValue).DefaultIfEmpty(null).Max(), nowLocal)
+                .ToUniversalTime().ToString("o");
+            for (int log = 0; log < logs; log++)
+            {
+                string[] flags = flagUnits.Where(u => u.Units > log).Select(u => u.Type).Union(allMealsFlags).ToArray();
+                string[] swaps = swapUnits.Where(u => u.Units > log).Select(u => u.Type).ToArray();
+                items.Add(new PendingReportItem(new CreateMealLogRequest
+                {
+                    typeOfMeal = OtherMealType,
+                    flags = flags.Length > 0 ? flags : null,
+                    swaps = swaps.Length > 0 ? swaps : null,
+                    timestamp = timestamp
+                }));
+            }
+        }
+
+        private static void AddUnits(List<(string Type, int Units)> list, string type, int units)
+        {
+            int index = list.FindIndex(u => u.Type == type);
+            if (index < 0)
+            {
+                list.Add((type, units));
+            }
+            else if (units > list[index].Units)
+            {
+                list[index] = (type, units);
+            }
+        }
+
         /// <summary>Whether a chosen meal would produce a meal log (otherwise the screen tells the user to mark something).</summary>
         public static bool CanSendMeal(CheckInMealDay day, string mealType, ISet<string> checkedEvents) =>
-            TryBuildMeal(day, mealType, checkedEvents, out _, out _);
+            TryBuildMeal(day, mealType, checkedEvents, out _, out _) && !IsMeatUnanswered(day, mealType, checkedEvents);
+
+        /// <summary>The meal is asked "meat or meat-free?" and neither was told: never guessed, it would pass silence off as meat-free.</summary>
+        public static bool IsMeatUnanswered(CheckInMealDay day, string mealType, ISet<string> checkedEvents)
+        {
+            IReadOnlyList<CheckInMealQuestion> questions = day.QuestionsFor(mealType);
+            if (!questions.Any(q => q.EventType == ClientEventTypes.MealMeatConsumed) || !questions.Any(q => q.EventType == ClientEventTypes.MealMeatFree))
+            {
+                return false;
+            }
+            TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out _);
+            return !flags.Contains(ClientEventTypes.MealMeatConsumed) && !flags.Contains(ClientEventTypes.MealMeatFree) &&
+                   !flags.Contains(ClientEventTypes.MealVegan);
+        }
+
+        /// <summary>Flags and swaps a chosen meal is recorded with.</summary>
+        public static IReadOnlyList<string> MealEvents(CheckInMealDay day, string mealType, ISet<string> checkedEvents)
+        {
+            TryBuildMeal(day, mealType, checkedEvents, out List<string> flags, out List<string> swaps);
+            return flags.Concat(swaps).ToList();
+        }
 
         private static bool TryBuildMeal(CheckInMealDay day, string mealType, ISet<string> checkedEvents, out List<string> flags, out List<string> swaps)
         {
@@ -129,12 +227,6 @@ namespace eu.foodmission.platform
             if (flags.Contains(ClientEventTypes.MealMeatFree) || flags.Contains(ClientEventTypes.MealVegan))
             {
                 flags.Remove(ClientEventTypes.MealMeatConsumed);
-            }
-            // The user was asked "had meat?" for this meal and left it unchecked: the meal was meat-free
-            if (!flags.Contains(ClientEventTypes.MealMeatConsumed) && !flags.Contains(ClientEventTypes.MealMeatFree) &&
-                !flags.Contains(ClientEventTypes.MealVegan) && questions.Any(q => q.EventType == ClientEventTypes.MealMeatConsumed))
-            {
-                flags.Add(ClientEventTypes.MealMeatFree);
             }
 
             return flags.Count > 0 || swaps.Count > 0;

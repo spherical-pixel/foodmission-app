@@ -40,6 +40,17 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void ResultLines_TakeOnlyTheNumbers_TheTitleIsOnTheCard()
+        {
+            Dictionary<string, string[]> csv = UiCsv.Read();
+            foreach (string key in Keys.Where(k => k.StartsWith("MISSION_CHECKIN_LINE_")))
+            {
+                int numbers = key == CheckInResultLines.DoneKey || key == CheckInResultLines.FailedKey ? 0 : key == CheckInResultLines.PercentKey ? 1 : 2;
+                Assert.AreEqual(numbers, Regex.Matches(csv[key][2], @"\{\d\}").Count, key);
+            }
+        }
+
+        [Test]
         public void Placeholders_MatchEnglishInEveryLanguage()
         {
             Dictionary<string, string[]> csv = UiCsv.Read();

@@ -158,6 +158,10 @@ namespace eu.foodmission.platform
         public string[] seenTutorials = new string[0];
         /// <summary>True while a newly seen tutorial has not reached the server; only then is the list sent.</summary>
         public bool seenTutorialsPendingSync;
+        /// <summary>Check-in days already answered (<see cref="CheckInDayEntries"/>); synced as settings.checkInAnswers.</summary>
+        public string[] checkInAnswers = new string[0];
+        /// <summary>True while an answered day has not reached the server; only then is the list sent.</summary>
+        public bool checkInAnswersPendingSync;
         /// <summary>Last knowledge bars from GET …/gamification/knowledge-progress (cache shown on Home before refreshing; no items).</summary>
         public KnowledgeProgress[] knowledgeProgress = new KnowledgeProgress[0];
         public string[] userGoals = new string[0];
@@ -242,6 +246,8 @@ namespace eu.foodmission.platform
                 hiddenProgressWheelsPendingSync = this.hiddenProgressWheelsPendingSync,
                 seenTutorials = this.seenTutorials != null ? (string[])this.seenTutorials.Clone() : new string[0],
                 seenTutorialsPendingSync = this.seenTutorialsPendingSync,
+                checkInAnswers = this.checkInAnswers != null ? (string[])this.checkInAnswers.Clone() : new string[0],
+                checkInAnswersPendingSync = this.checkInAnswersPendingSync,
                 knowledgeProgress = this.knowledgeProgress != null ? Array.ConvertAll(this.knowledgeProgress, k => k?.Copy()) : new KnowledgeProgress[0],
                 userGoals = this.userGoals != null ? (string[])this.userGoals.Clone() : new string[0],
                 dimensionLevels = this.dimensionLevels != null ? Array.ConvertAll(this.dimensionLevels, e => e?.Copy()) : new DimensionLevelEntry[0],

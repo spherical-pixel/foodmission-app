@@ -9,6 +9,7 @@ using Unity.AppUI.Navigation;
 using Unity.AppUI.UI;
 
 using UnityEngine;
+using UnityEngine.Accessibility;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Scripting;
 using UnityEngine.UIElements;
@@ -21,7 +22,8 @@ namespace eu.foodmission.platform
     public class MissionCheckInScreen : StepFlowScreenBase<MissionCheckInViewModel>
     {
         protected override int StepCount => _viewModel != null && _viewModel.StepCount > 0 ? _viewModel.StepCount : 1;
-        protected override string NextButtonLabel => "@UI:TXT_NEXT";
+        protected override string NextButtonLabel => _viewModel != null && _viewModel.KindOf(_viewModel.CurrentStepIndex) == CheckInStepKind.CatchUp
+            ? "@UI:MISSION_CHECKIN_CATCH_UP" : "@UI:TXT_NEXT";
         protected override string PreviousButtonLabel => "@UI:TXT_BACK";
         // Nothing marked: the last button only closes
         protected override string CompleteButtonLabel => _viewModel != null && _viewModel.IsSummaryEmpty ? "@UI:MISSION_CHECKIN_CLOSE" : "@UI:MISSION_REPORT_SEND";
@@ -31,8 +33,12 @@ namespace eu.foodmission.platform
         private VisualElement _bubbleCard;
         private readonly Dictionary<int, VisualElement> _bodies = new Dictionary<int, VisualElement>();
         private readonly Dictionary<int, VisualElement> _cards = new Dictionary<int, VisualElement>();
+        private const string MissingClass = "fm-checkin-missing";
         private SwipeView _swipeView;
         private const float StepPadding = 64f;
+        private readonly Dictionary<int, List<(VisualElement Cell, CheckInStripDay Day)>> _strips =
+            new Dictionary<int, List<(VisualElement Cell, CheckInStripDay Day)>>();
+        private readonly List<AccessibilityNode> _stripNodes = new List<AccessibilityNode>();
 
         private static string L(string key) => LocalizationSettings.StringDatabase.GetLocalizedString("UI", key);
 
@@ -45,6 +51,7 @@ namespace eu.foodmission.platform
             // The page scrolls as a whole; the SwipeView grows to the current step when it doesn't fit (FitSwipeViewToStep)
             _swipeView = contentContainer.Q<SwipeView>("step-swipeview");
             _swipeView?.AddToClassList("fm-mission-report-swipeview");
+            contentContainer.Q<ScrollView>("step-body-scroll")?.AddToClassList("fm-mission-report-scroll");
         }
 
         /// <summary>A failed load leaves nothing to answer: OK goes back instead of leaving an empty screen.</summary>
@@ -67,8 +74,7 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            string code = args?.FirstOrDefault(a => a.name == "code")?.value;
-            await viewModel.LoadAsync(string.IsNullOrEmpty(code) ? null : code);
+            await viewModel.LoadAsync();
             // The user may have gone back while the plan was loading
             if (_viewModel != viewModel || panel == null)
             {
@@ -77,17 +83,37 @@ namespace eu.foodmission.platform
             if (viewModel.IsUpToDate)
             {
                 NavController navController = _navController;
-                NutriMessageDialog.Show(UpToDateMessage(viewModel.Plan),
-                    new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
+                var actions = new List<FMDialogAction>();
+                if (viewModel.CanChangeAnswers)
+                {
+                    actions.Add(new FMDialogAction("@UI:MISSION_CHECKIN_CHANGE_ANSWERS", OpenAnswers));
+                }
+                actions.Add(new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
+                NutriMessageDialog.Show(UpToDateMessage(viewModel.Plan), actions.ToArray());
                 return;
             }
             OnStepChanged(_viewModel.CurrentStepIndex);
         }
 
-        /// <summary>Up to date; secured missions say when they will be completed.</summary>
+        private void OpenAnswers()
+        {
+            if (_viewModel == null)
+            {
+                return;
+            }
+            _viewModel.OpenAnswers();
+            // The step index may not change: bubble, height and accessibility nodes still need the page
+            OnStepChanged(_viewModel.CurrentStepIndex);
+        }
+
+        /// <summary>Up to date; today's lost questions say why, and secured missions say when they will be completed.</summary>
         private static string UpToDateMessage(CheckInPlan plan)
         {
             string message = L("MISSION_CHECKIN_UP_TO_DATE");
+            foreach (CheckInDayQuestion lost in plan.MealDays.Where(d => d.Day == plan.Today).SelectMany(d => d.DayQuestions).Where(q => q.IsLost))
+            {
+                message += "\n\n" + lost.MissionTitle + " · " + L("MISSION_REPORT_DAY_TODAY") + "\n" + L(MealStepHints.ForLostDay(lost.Step.PromptKey));
+            }
             foreach (CheckInMissionRef mission in plan.Secured.Where(m => m.StartLocal.HasValue))
             {
                 message += "\n\n" + LF("MISSION_SECURED_CHECKIN", mission.Title, CompletionDay(mission.StartLocal.Value));
@@ -101,15 +127,21 @@ namespace eu.foodmission.platform
 
         protected override void OnCloseRequested()
         {
+            NavController navController = _navController;
+            Leave(() => navController?.PopBackStack());
+        }
+
+        /// <summary>Leaves the check-in, asking first when there are answers that would be lost: coming back starts it again.</summary>
+        private void Leave(Action navigate)
+        {
             if (_viewModel == null || _viewModel.IsSubmitting)
             {
                 return;
             }
-            NavController navController = _navController;
             if (!_viewModel.HasUnsentAnswers)
             {
                 ResetNutriToIdle();
-                navController?.PopBackStack();
+                navigate();
                 return;
             }
             string messageKey = _viewModel.HasPartialSend ? "MISSION_CHECKIN_CLOSE_PARTIAL_MESSAGE" : "MISSION_CHECKIN_CLOSE_MESSAGE";
@@ -117,7 +149,7 @@ namespace eu.foodmission.platform
                 () =>
                 {
                     ResetNutriToIdle();
-                    navController?.PopBackStack();
+                    navigate();
                 },
                 semantic: AlertSemantic.Destructive,
                 confirmLabel: "@UI:MISSION_CHECKIN_CLOSE_CONFIRM");
@@ -126,13 +158,15 @@ namespace eu.foodmission.platform
         protected override void OnViewModelBound()
         {
             base.OnViewModelBound();
-            TrackLoadingOverlay(() => _viewModel.IsLoading || _viewModel.IsSubmitting,
-                nameof(MissionCheckInViewModel.IsLoading), nameof(MissionCheckInViewModel.IsSubmitting));
+            TrackLoadingOverlay(() => _viewModel.IsLoading || _viewModel.IsSubmitting || _viewModel.IsLoadingInfo,
+                nameof(MissionCheckInViewModel.IsLoading), nameof(MissionCheckInViewModel.IsSubmitting), nameof(MissionCheckInViewModel.IsLoadingInfo));
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
                 _viewModel.CheckInCompleted += OnCheckInCompleted;
                 _viewModel.CheckInDismissed += OnCheckInDismissed;
+                _viewModel.AnswerMissing += OnAnswerMissing;
+                _viewModel.MissionInfoReady += OnMissionInfoReady;
             }
         }
 
@@ -143,9 +177,12 @@ namespace eu.foodmission.platform
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
                 _viewModel.CheckInCompleted -= OnCheckInCompleted;
                 _viewModel.CheckInDismissed -= OnCheckInDismissed;
+                _viewModel.AnswerMissing -= OnAnswerMissing;
+                _viewModel.MissionInfoReady -= OnMissionInfoReady;
             }
             _bodies.Clear();
             _cards.Clear();
+            _strips.Clear();
             base.OnViewModelUnbinding();
         }
 
@@ -187,6 +224,7 @@ namespace eu.foodmission.platform
             {
                 RenderSummary(stepIndex);
             }
+            RefreshStripNodes();
             TriggerNutriSpeech();
         }
 
@@ -198,10 +236,13 @@ namespace eu.foodmission.platform
             }
 
             int step = _viewModel.CurrentStepIndex;
-            string message = _viewModel.KindOf(step) == CheckInStepKind.MealDay
-                ? LF(_viewModel.NutriPromptKey, DayLabel(_viewModel.Plan.MealDays[_viewModel.ItemIndexOf(step)].Day,
-                    capitalize: L(_viewModel.NutriPromptKey).StartsWith("{0}", StringComparison.Ordinal)))
-                : L(_viewModel.NutriPromptKey);
+            string message = _viewModel.KindOf(step) switch
+            {
+                CheckInStepKind.MealDay => LF(_viewModel.NutriPromptKey, DayLabel(_viewModel.Plan.MealDays[_viewModel.ItemIndexOf(step)].Day,
+                    capitalize: L(_viewModel.NutriPromptKey).StartsWith("{0}", StringComparison.Ordinal))),
+                CheckInStepKind.CatchUp => LF(_viewModel.NutriPromptKey, _viewModel.PastDaysLeft),
+                _ => L(_viewModel.NutriPromptKey)
+            };
             if (_bubbleText.text == message && _bubbleCard != null && _bubbleCard.ClassListContains("fm-step-flow__guide-card--visible"))
             {
                 return;
@@ -235,15 +276,6 @@ namespace eu.foodmission.platform
                     FitSwipeViewToStep(stepIndex);
                 }
             });
-            // Only meals can also be logged elsewhere in the app (quick meal log); every other answer goes through Nutri
-            if (stepIndex == 0 && _viewModel != null && _viewModel.KindOf(stepIndex) == CheckInStepKind.MealDay &&
-                _viewModel.Plan.MealDays[0].OpenMealTypes.Count > 0)
-            {
-                var hint = new Text { text = L("MISSION_REPORT_INTRO") };
-                hint.AddToClassList("fm-mission-report-hint");
-                card.Add(hint);
-            }
-
             var body = new VisualElement();
             card.Add(body);
             _bodies[stepIndex] = body;
@@ -287,73 +319,211 @@ namespace eu.foodmission.platform
                 case CheckInStepKind.MealDay:
                     RenderMealDay(stepIndex, _viewModel.Plan.MealDays[index], _viewModel.Answers.MealDays[index], body);
                     break;
-                case CheckInStepKind.DayEvent:
-                    RenderDayEvent(stepIndex, _viewModel.Plan.DayEvents[index], _viewModel.Answers.DayEvents[index], body);
-                    break;
                 case CheckInStepKind.MissionStep:
-                    RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], body);
+                    RenderMissionStep(stepIndex, _viewModel.Plan.MissionSteps[index], _viewModel.Answers.MissionSteps[index], Section(body));
+                    break;
+                case CheckInStepKind.CatchUp:
+                    RenderCatchUp(stepIndex, body);
                     break;
             }
         }
 
-        /// <summary>Re-renders every day card on the next frame: an answer can hide a question on later days.</summary>
+        /// <summary>Re-renders every day card on the next frame: an answer can hide a question on later days, and changes the strip.</summary>
         private void RenderDayCardsLater()
         {
             schedule.Execute(() =>
             {
-                for (int step = 0; _viewModel != null && step < _viewModel.Plan.MealDays.Count; step++)
+                for (int step = 0; _viewModel != null && step < _viewModel.Plan.StepCount; step++)
                 {
-                    RenderStep(step);
+                    if (_viewModel.KindOf(step) == CheckInStepKind.MealDay || _viewModel.KindOf(step) == CheckInStepKind.CatchUp)
+                    {
+                        RenderStep(step);
+                    }
                 }
+                RefreshStripNodes();
             });
         }
 
-        private void RenderMealDay(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement body)
+        /// <summary>The question is in Nutri's bubble and "Catch up" is the Next button: the card only holds the way out.</summary>
+        private void RenderCatchUp(int stepIndex, VisualElement body)
         {
-            IReadOnlyList<CheckInDayQuestion> dayQuestions = _viewModel.VisibleDayQuestions(stepIndex);
-            IReadOnlyList<CheckInDayQuestion> missing = _viewModel.MissingRequired(stepIndex);
-            foreach (CheckInDayQuestion question in dayQuestions)
+            RenderStrip(stepIndex, null, body);
+            var row = new VisualElement();
+            row.AddToClassList("fm-mission-report-row");
+            row.AddToClassList("fm-mission-report-row--wide");
+            row.Add(Chip(L("MISSION_NUDGE_NOT_NOW"), false, SkipCatchUp));
+            body.Add(row);
+        }
+
+        private async void SkipCatchUp()
+        {
+            try
             {
-                var missionTitle = new Text { text = question.MissionTitle };
-                missionTitle.AddToClassList("fm-mission-report-meal-hint");
-                var prompt = new Text { text = L(question.Step.PromptKey) };
-                prompt.AddToClassList("fm-mission-report-day-question");
-                body.Add(prompt);
-                body.Add(missionTitle);
-
-                var row = new VisualElement();
-                row.AddToClassList("fm-mission-report-row");
-                bool answered = answer.DayAnswers.TryGetValue(question.MissionCode, out int chosen);
-                for (int option = 0; option < question.Step.Options.Count; option++)
+                if (_viewModel != null)
                 {
-                    int captured = option;
-                    string codeCaptured = question.MissionCode;
-                    row.Add(Chip(L(question.Step.Options[option].LabelKey), answered && chosen == option, () =>
-                    {
-                        _viewModel.SetDayAnswer(stepIndex, codeCaptured, captured);
-                        RenderDayCardsLater();
-                    }));
-                }
-                body.Add(row);
-
-                if (missing.Contains(question))
-                {
-                    var requiredHint = new Text { text = L("MISSION_CHECKIN_DAY_REQUIRED_HINT") };
-                    requiredHint.AddToClassList("fm-mission-report-meal-hint");
-                    body.Add(requiredHint);
+                    await _viewModel.SkipCatchUpAsync();
                 }
             }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInScreen] Skip catch-up failed: {ex.Message}");
+            }
+        }
+
+        // ── Day strip (spec 2026-12-10 §5.2) ──────────────────
+
+        private void RenderStrip(int stepIndex, DateTime? current, VisualElement body)
+        {
+            var strip = new VisualElement();
+            strip.AddToClassList("fm-checkin-strip");
+            var cells = new List<(VisualElement Cell, CheckInStripDay Day)>();
+            foreach (CheckInStripDay day in CheckInDayStrip.For(_viewModel.Plan, _viewModel.IsDayAnswered, current))
+            {
+                DateTime captured = day.Day;
+                VisualElement cell = DayCell(day.Day, day.Status == CheckInStripStatus.Done, day.CanOpen && !day.IsCurrent ? () => GoToDay(captured) : (Action)null);
+                cell.EnableInClassList("fm-checkin-strip__day--open", day.Status == CheckInStripStatus.Open);
+                cell.EnableInClassList("fm-checkin-strip__day--outside", day.Status == CheckInStripStatus.Outside);
+                cell.EnableInClassList("fm-checkin-strip__day--current", day.IsCurrent);
+                strip.Add(cell);
+                cells.Add((cell, day));
+            }
+            _strips[stepIndex] = cells;
+            body.Add(strip);
+        }
+
+        /// <summary>Weekday initial over a circle with the day number, or a check when done.</summary>
+        private VisualElement DayCell(DateTime day, bool done, Action onClick)
+        {
+            var cell = new VisualElement();
+            cell.AddToClassList("fm-checkin-strip__day");
+            cell.EnableInClassList("fm-checkin-strip__day--done", done);
+            cell.EnableInClassList("fm-checkin-strip__day--today", day.Date == _viewModel.Plan.Today);
+            var initial = new Text { text = DayFormat.Capitalize(DayFormat.Short(day, Formatter), Formatter).Substring(0, 1) };
+            initial.AddToClassList("fm-checkin-strip__initial");
+            cell.Add(initial);
+
+            var mark = new VisualElement();
+            mark.AddToClassList("fm-checkin-strip__mark");
+            if (done)
+            {
+                // The UI font has no "✓" glyph
+                mark.Add(new Icon { iconName = "check", size = IconSize.M });
+            }
+            else
+            {
+                var number = new Text { text = day.Day.ToString(CultureInfo.InvariantCulture) };
+                number.AddToClassList("fm-checkin-strip__number");
+                mark.Add(number);
+            }
+            cell.Add(mark);
+            if (onClick != null)
+            {
+                cell.AddManipulator(new Pressable(onClick));
+            }
+            return cell;
+        }
+
+        private async void GoToDay(DateTime day)
+        {
+            try
+            {
+                if (_viewModel != null)
+                {
+                    await _viewModel.GoToDayAsync(day);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInScreen] Opening a day failed: {ex.Message}");
+            }
+        }
+
+        protected override void SetupAccessibilityNodes()
+        {
+            base.SetupAccessibilityNodes();
+            RefreshStripNodes();
+        }
+
+        protected override void TeardownAccessibilityNodes()
+        {
+            ClearStripNodes();
+            base.TeardownAccessibilityNodes();
+        }
+
+        private void ClearStripNodes()
+        {
+            foreach (AccessibilityNode node in _stripNodes)
+            {
+                _accessibilityHierarchy?.RemoveNode(node);
+            }
+            _stripNodes.Clear();
+        }
+
+        /// <summary>Nodes of the current step's strip: its cells are rebuilt with every answer.</summary>
+        private void RefreshStripNodes()
+        {
+            ClearStripNodes();
+            if (_accessibilityHierarchy == null || _viewModel == null || !_strips.TryGetValue(_viewModel.CurrentStepIndex, out var cells))
+            {
+                return;
+            }
+
+            foreach (var (cell, day) in cells.Where(c => c.Day.Status != CheckInStripStatus.Outside))
+            {
+                string status = L(day.Status == CheckInStripStatus.Done ? "ONBOARDING_PROGRESS_STATE_DONE" : "ONBOARDING_PROGRESS_STATE_PENDING");
+                AccessibilityNode node = _accessibilityHierarchy.AddNode($"{DayLabel(day.Day, capitalize: true)}, {status}");
+                node.role = AccessibilityRole.Button;
+                node.state = day.IsCurrent ? AccessibilityState.Selected : day.CanOpen ? AccessibilityState.None : AccessibilityState.Disabled;
+                node.frameGetter = () =>
+                {
+                    if (cell.panel == null)
+                    {
+                        return Rect.zero;
+                    }
+                    Rect rect = cell.worldBound;
+                    float scale = cell.panel.scaledPixelsPerPoint;
+                    return new Rect(rect.position * scale, rect.size * scale);
+                };
+                node.invoked += () =>
+                {
+                    if (!day.CanOpen || day.IsCurrent)
+                    {
+                        return false;
+                    }
+                    GoToDay(day.Day);
+                    return true;
+                };
+                _stripNodes.Add(node);
+            }
+        }
+
+        // ── Day page: yes/no and meat, counters, swaps, per meal ──
+
+        private void RenderMealDay(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement body)
+        {
+            RenderStrip(stepIndex, day.Day, body);
+
+            IReadOnlyList<CheckInDayQuestion> dayQuestions = _viewModel.VisibleDayQuestions(stepIndex);
+            IReadOnlyList<CheckInDayQuestion> missing = _viewModel.MissingRequired(stepIndex);
+            // Missions asking the same thing are one question
+            foreach (IGrouping<string, CheckInDayQuestion> sameQuestion in dayQuestions.GroupBy(q => q.Step.PromptKey))
+            {
+                RenderDayQuestion(stepIndex, sameQuestion.ToList(), answer, sameQuestion.Any(missing.Contains), Section(body));
+            }
+
+            IReadOnlyList<CheckInCounter> counters = _viewModel.VisibleCounters(stepIndex);
+            RenderCounters(stepIndex, counters, answer, body);
 
             IReadOnlyList<CheckInSwapOption> swapOptions = _viewModel.VisibleSwapOptions(stepIndex);
             if (swapOptions.Count > 0)
             {
-                RenderSwapQuestion(stepIndex, day.SwapQuestion, answer, swapOptions, body);
+                RenderSwapQuestion(stepIndex, day.SwapQuestion, answer, swapOptions, Section(body));
             }
 
-            if (day.OpenMealTypes.Count == 0)
+            if (!day.AsksMeals)
             {
                 // Earlier answers covered what this day was asked for
-                if (dayQuestions.Count == 0 && swapOptions.Count == 0)
+                if (dayQuestions.Count == 0 && swapOptions.Count == 0 && counters.Count == 0)
                 {
                     var nothingLeft = new Text { text = L("MISSION_CHECKIN_DAY_NOTHING_LEFT") };
                     nothingLeft.AddToClassList("fm-mission-report-meal-hint");
@@ -361,88 +531,415 @@ namespace eu.foodmission.platform
                 }
                 return;
             }
-            if (dayQuestions.Count > 0 || swapOptions.Count > 0)
-            {
-                var separator = new VisualElement();
-                separator.AddToClassList("fm-mission-report-day-separator");
-                body.Add(separator);
-            }
+            RenderMeals(stepIndex, day, answer, Section(body));
+        }
 
-            var mealRow = new VisualElement();
-            mealRow.AddToClassList("fm-mission-report-row");
-            foreach (string mealType in day.OpenMealTypes)
-            {
-                string captured = mealType;
-                mealRow.Add(Chip(L("TYPE_" + mealType), answer.Meals.ContainsKey(mealType), () =>
-                {
-                    _viewModel.ToggleMeal(stepIndex, captured);
-                    RenderStepLater(stepIndex);
-                }));
-            }
-            body.Add(mealRow);
-
+        /// <summary>One full-width row per meal; a marked one unfolds what it had right under it.</summary>
+        private void RenderMeals(int stepIndex, CheckInMealDay day, CheckInMealDayAnswer answer, VisualElement section)
+        {
+            AddMissionHeader(section, day.MealMissions.Select(m => (m.Code, m.Title)));
             // Once per day, not under every meal: says what to look for before a meal is picked
-            foreach (string hintKey in day.HintKeys)
+            foreach (string dayHintKey in day.HintKeys)
             {
-                var hint = new Text { text = L(hintKey) };
-                hint.AddToClassList("fm-mission-report-meal-hint");
-                body.Add(hint);
+                section.Add(Line(L(dayHintKey), "fm-mission-report-meal-hint"));
             }
 
             foreach (string mealType in CheckInMealTypes.All)
             {
-                if (!answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents))
+                // Logged before, here or in the meal log: what it had is only read
+                CheckInDoneMeal done = day.DoneMeals.FirstOrDefault(m => m.MealType == mealType);
+                if (done != null)
+                {
+                    section.Add(MealChip(LockedChip(L("TYPE_" + mealType))));
+                    if (done.Marked.Count > 0)
+                    {
+                        MealDetails(section).Add(Line(string.Join(", ", done.Marked.Select(q => L(q.LabelKey))), "fm-checkin-meal__done"));
+                    }
+                }
+                foreach (CheckInIncompleteMeal incomplete in day.IncompleteMeals.Where(m => m.Meal.TypeOfMeal == mealType))
+                {
+                    RenderIncompleteMeal(stepIndex, incomplete, answer, section);
+                }
+                if (!day.OpenMealTypes.Contains(mealType))
                 {
                     continue;
                 }
 
-                var title = new Text { text = L("TYPE_" + mealType) };
-                title.AddToClassList("fm-mission-report-meal-title");
-                body.Add(title);
+                string mealCaptured = mealType;
+                bool isChosen = answer.Meals.TryGetValue(mealType, out HashSet<string> checkedEvents);
+                FMButton chip = MealChip(Chip(L("TYPE_" + mealType), isChosen, () =>
+                {
+                    _viewModel.ToggleMeal(stepIndex, mealCaptured);
+                    RenderDayCardsLater();
+                }));
+                if (!isChosen)
+                {
+                    section.Add(chip);
+                    continue;
+                }
 
-                var questions = new VisualElement();
-                questions.AddToClassList("fm-mission-report-row");
+                bool isCollapsed = _viewModel.IsMealCollapsed(stepIndex, mealType);
+                section.Add(FoldableMealRow(chip, isCollapsed, () =>
+                {
+                    _viewModel.ToggleMealCollapsed(stepIndex, mealCaptured);
+                    RenderDayCardsLater();
+                }));
+                VisualElement details = MealDetails(section);
+                bool isMeatMissing = CheckInBuilder.IsMeatUnanswered(day, mealType, checkedEvents);
+                string hintKey = isMeatMissing ? "MISSION_CHECKIN_MEAL_MEAT_HINT"
+                    : !CheckInBuilder.CanSendMeal(day, mealType, checkedEvents) ? "MISSION_CHECKIN_MEAL_EMPTY_HINT"
+                    : null;
+                if (isCollapsed)
+                {
+                    details.Add(hintKey != null
+                        ? MissingHint(stepIndex, hintKey, isMeatMissing)
+                        : Line(string.Join(", ", CheckInBuilder.MealEvents(day, mealType, checkedEvents)
+                            .Select(MealFlagLabels.KeyFor).Where(k => k != null).Select(k => L(k))), "fm-checkin-meal__done"));
+                    continue;
+                }
+
                 foreach (CheckInMealQuestion question in day.QuestionsFor(mealType))
                 {
-                    string mealCaptured = mealType;
                     string eventCaptured = question.EventType;
-                    questions.Add(Chip(L(question.LabelKey), checkedEvents.Contains(question.EventType), () =>
+                    details.Add(MealChip(Chip(L(question.LabelKey), checkedEvents.Contains(question.EventType), () =>
                     {
                         _viewModel.ToggleMealEvent(stepIndex, mealCaptured, eventCaptured);
-                        RenderStepLater(stepIndex);
-                    }));
+                        RenderDayCardsLater();
+                    })));
                 }
-                body.Add(questions);
-
-                if (!CheckInBuilder.CanSendMeal(day, mealType, checkedEvents))
+                if (hintKey != null)
                 {
-                    var emptyHint = new Text { text = L("MISSION_CHECKIN_MEAL_EMPTY_HINT") };
-                    emptyHint.AddToClassList("fm-mission-report-meal-hint");
-                    body.Add(emptyHint);
+                    details.Add(MissingHint(stepIndex, hintKey, isMeatMissing));
                 }
             }
         }
 
-        /// <summary>"Did you make any of these food swaps?": counters for repeatable swaps, chips for the rest, plus "No".</summary>
+        /// <summary>A logged meal a mission can't count yet: what it has is locked, the rest can be added.</summary>
+        private void RenderIncompleteMeal(int stepIndex, CheckInIncompleteMeal incomplete, CheckInMealDayAnswer answer, VisualElement section)
+        {
+            string mealLogId = incomplete.Meal.Id;
+            section.Add(MealChip(LockedChip(L("TYPE_" + incomplete.Meal.TypeOfMeal))));
+            VisualElement details = MealDetails(section);
+            foreach (CheckInMealQuestion question in incomplete.Recorded)
+            {
+                details.Add(MealChip(LockedChip(L(question.LabelKey))));
+            }
+            IReadOnlyList<string> told = incomplete.Told(answer);
+            foreach (CheckInMealQuestion question in incomplete.Missing)
+            {
+                string eventCaptured = question.EventType;
+                details.Add(MealChip(Chip(L(question.LabelKey), told.Contains(question.EventType), () =>
+                {
+                    _viewModel.ToggleLoggedMealEvent(stepIndex, mealLogId, eventCaptured);
+                    RenderDayCardsLater();
+                })));
+            }
+            bool isNothingToAdd = answer.LoggedMeals.ContainsKey(mealLogId) && told.Count == 0;
+            details.Add(MealChip(Chip(L("MISSION_QDAY_NOTHING_TO_ADD"), isNothingToAdd, () =>
+            {
+                _viewModel.ToggleLoggedMealNothingToAdd(stepIndex, mealLogId);
+                RenderDayCardsLater();
+            })));
+            string hintKey = MealStepHints.ForIncompleteMeal(incomplete, answer);
+            if (hintKey != null)
+            {
+                details.Add(Line(L(hintKey), "fm-mission-report-meal-hint"));
+            }
+        }
+
+        private static FMButton MealChip(FMButton chip)
+        {
+            chip.AddToClassList("fm-checkin-meal");
+            return chip;
+        }
+
+        /// <summary>A chosen meal with a caret over its right end: folds what it had without unmarking it.</summary>
+        private static VisualElement FoldableMealRow(FMButton chip, bool isCollapsed, Action onFold)
+        {
+            var row = new VisualElement();
+            chip.AddToClassList("fm-checkin-meal--foldable");
+            row.Add(chip);
+            // A sibling, not a child: a tap on it never reaches the meal's own button
+            var fold = new IconButton { icon = isCollapsed ? "caret-down" : "caret-up", size = Size.S };
+            // Same colours as the marked row under it
+            fold.AddToClassList("appui-button--accent");
+            fold.AddToClassList("fm-checkin-meal__fold");
+            fold.clicked += onFold;
+            row.Add(fold);
+            return row;
+        }
+
+        /// <summary>Indented block under a meal row, with a thin line that ties it to its meal.</summary>
+        private static VisualElement MealDetails(VisualElement section)
+        {
+            var details = new VisualElement();
+            details.AddToClassList("fm-checkin-meal__details");
+            section.Add(details);
+            return details;
+        }
+
+        /// <summary>What an answer is missing; a required one stands out once the user has tried to go on without it.</summary>
+        private Text MissingHint(int stepIndex, string key, bool isRequired)
+        {
+            Text hint = Line(L(key), "fm-mission-report-meal-hint");
+            hint.EnableInClassList(MissingClass, isRequired && _viewModel.IsMissingHighlighted(stepIndex));
+            return hint;
+        }
+
+        /// <summary>Takes the user to the first missing answer of the page.</summary>
+        private void OnAnswerMissing(int stepIndex)
+        {
+            RenderDayCardsLater();
+            // After the new rows have their size
+            schedule.Execute(() =>
+            {
+                if (_viewModel == null || _viewModel.CurrentStepIndex != stepIndex || !_bodies.TryGetValue(stepIndex, out VisualElement body))
+                {
+                    return;
+                }
+                VisualElement hint = body.Q(className: MissingClass);
+                if (hint != null)
+                {
+                    contentContainer.Q<ScrollView>("step-body-scroll")?.ScrollTo(hint);
+                }
+            }).StartingIn(150);
+        }
+
+        private static Text Line(string text, string className)
+        {
+            var line = new Text { text = text };
+            line.AddToClassList(className);
+            return line;
+        }
+
+        /// <summary>Thin-bordered box around what one mission (or the same ones) asks.</summary>
+        private static VisualElement Section(VisualElement body)
+        {
+            var section = new VisualElement();
+            section.AddToClassList("fm-mission-report-section");
+            body.Add(section);
+            return section;
+        }
+
+        /// <summary>"Mission: …" above every section, so it's clear which mission is asking; several go one per line.</summary>
+        private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles) => AddMissionHeader(body, missionTitles, null);
+
+        /// <summary>The header of a question: each mission opens what it asks for (<see cref="OnMissionInfoReady"/>).</summary>
+        private void AddMissionHeader(VisualElement body, IEnumerable<(string Code, string Title)> missions)
+        {
+            List<(string Code, string Title)> list = missions.ToList();
+            AddMissionHeader(body, list.Select(m => m.Title), title => ShowMissionInfo(list.First(m => m.Title == title).Code));
+        }
+
+        private static void AddMissionHeader(VisualElement body, IEnumerable<string> missionTitles, Action<string> onInfo)
+        {
+            (string key, IReadOnlyList<string> titles) = MissionHeader(missionTitles);
+            if (key == null)
+            {
+                return;
+            }
+
+            var header = new VisualElement();
+            header.AddToClassList("fm-mission-report-mission");
+            header.EnableInClassList("fm-mission-report-mission--info", onInfo != null);
+            if (titles.Count == 1)
+            {
+                var single = new VisualElement();
+                single.AddToClassList("fm-mission-report-mission__row");
+                single.AddToClassList("fm-mission-report-mission__row--single");
+                Text text = Line(LF(key, titles[0]), "fm-mission-report-mission__text");
+                text.AddToClassList("fm-mission-report-mission__title");
+                single.Add(text);
+                AddInfo(single, titles[0], onInfo);
+                header.Add(single);
+                body.Add(header);
+                return;
+            }
+
+            header.Add(Line(L(key), "fm-mission-report-mission__text"));
+            foreach (string title in titles)
+            {
+                // The bullet is its own element, so a title on two lines stays aligned
+                var row = new VisualElement();
+                row.AddToClassList("fm-mission-report-mission__row");
+                row.Add(Line("•", "fm-mission-report-mission__bullet"));
+                Text name = Line(title, "fm-mission-report-mission__text");
+                name.AddToClassList("fm-mission-report-mission__title");
+                row.Add(name);
+                AddInfo(row, title, onInfo);
+                header.Add(row);
+            }
+            body.Add(header);
+        }
+
+        /// <summary>The icon says it opens; the whole row can be pressed, the icon alone is too small for a finger.</summary>
+        private static void AddInfo(VisualElement row, string title, Action<string> onInfo)
+        {
+            if (onInfo == null)
+            {
+                return;
+            }
+            var icon = new Icon { iconName = "info", size = IconSize.S };
+            icon.AddToClassList("fm-mission-report-mission__info");
+            row.Add(icon);
+            row.AddManipulator(new Pressable(() => onInfo(title)));
+        }
+
+        private async void ShowMissionInfo(string missionCode)
+        {
+            try
+            {
+                if (_viewModel != null)
+                {
+                    await _viewModel.ShowMissionInfoAsync(missionCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[MissionCheckInScreen] ShowMissionInfo error: {ex.Message}");
+            }
+        }
+
+        private void OnMissionInfoReady(CheckInMissionInfo info)
+        {
+            if (panel == null)
+            {
+                return;
+            }
+            FMBottomSheet.Show(this, info.Title, new MissionInfoContent(info), "@UI:txtGotIt");
+        }
+
+        /// <summary>UI.csv key and titles of a section header; a null key when no mission has a title.</summary>
+        public static (string Key, IReadOnlyList<string> Titles) MissionHeader(IEnumerable<string> missionTitles)
+        {
+            List<string> titles = missionTitles.Where(t => !string.IsNullOrEmpty(t)).Distinct().ToList();
+            if (titles.Count == 0)
+            {
+                return (null, null);
+            }
+            return (titles.Count == 1 ? "MISSION_CHECKIN_MISSION" : "MISSION_CHECKIN_MISSIONS", titles);
+        }
+
+        /// <summary>One question of the day, with the missions it answers for and, on a counted "Yes", its counter.</summary>
+        private void RenderDayQuestion(int stepIndex, IReadOnlyList<CheckInDayQuestion> questions, CheckInMealDayAnswer answer, bool isMissing, VisualElement body)
+        {
+            CheckInDayQuestion question = questions.FirstOrDefault(q => q.IsCounted) ?? questions[0];
+            AddMissionHeader(body, questions.Select(q => (q.MissionCode, q.MissionTitle)));
+            body.Add(Line(L(question.Step.PromptKey), "fm-mission-report-day-question"));
+            int? shown = CheckInDayRules.ShownOption(questions, answer);
+            string hintKey = question.IsLost ? MealStepHints.ForLostDay(question.Step.PromptKey)
+                : MealStepHints.ForUnflaggedMeals(question, shown) ?? MealStepHints.ForDayQuestion(question.Step.PromptKey);
+            if (hintKey != null)
+            {
+                body.Add(Line(L(hintKey), "fm-mission-report-meal-hint"));
+            }
+
+            // Meat already logged that day: "Yes" can't be taken back, only raised. A lost day can't be answered
+            bool locked = question.LoggedUnits > 0 || question.IsLost;
+            var row = new VisualElement();
+            row.AddToClassList("fm-mission-report-row");
+            for (int option = 0; option < question.Step.Options.Count; option++)
+            {
+                int captured = option;
+                FMButton chip = Chip(L(question.Step.Options[option].LabelKey), shown == option, () =>
+                {
+                    _viewModel.SetDayAnswer(stepIndex, question.MissionCode, captured);
+                    RenderDayCardsLater();
+                });
+                chip.SetEnabled(!locked);
+                chip.EnableInClassList("fm-mission-report-chip--locked", locked);
+                row.Add(chip);
+            }
+            body.Add(row);
+
+            if (question.IsCounted && shown == question.Step.DayQuestion.CountedOption)
+            {
+                answer.Counters.TryGetValue(question.CountedFlag, out int units);
+                body.Add(CounterRow(stepIndex, L("MISSION_QDAY_MEAT_COUNT"), question.CountedFlag, question.LoggedUnits,
+                    CheckInDayRules.ClampUnits(question, units), question.MaxUnits, Math.Max(1, question.LoggedUnits)));
+                // Page counters bring their own "Nothing to add"
+                if (locked && _viewModel.VisibleCounters(stepIndex).Count == 0)
+                {
+                    body.Add(NothingToAddRow(stepIndex));
+                }
+            }
+
+            if (isMissing)
+            {
+                body.Add(MissingHint(stepIndex, "MISSION_CHECKIN_DAY_REQUIRED_HINT", true));
+            }
+        }
+
+        /// <summary>"In how many meals did this happen?": one counter per flag, and "Nothing to add" for all of them.</summary>
+        private void RenderCounters(int stepIndex, IReadOnlyList<CheckInCounter> counters, CheckInMealDayAnswer answer, VisualElement body)
+        {
+            if (counters.Count == 0)
+            {
+                return;
+            }
+
+            // The question is asked once; with several missions, each header goes over the counters that count for it
+            IReadOnlyList<IReadOnlyList<CheckInCounter>> groups = CheckInCounterRules.ByMissions(counters);
+            Text question = Line(L("MISSION_QDAY_COUNTERS"), "fm-mission-report-day-question");
+            if (groups.Count > 1)
+            {
+                question.AddToClassList("fm-mission-report-day-question--over-missions");
+                body.Add(question);
+            }
+            foreach (IReadOnlyList<CheckInCounter> group in groups)
+            {
+                VisualElement section = Section(body);
+                AddMissionHeader(section, group[0].Missions.Select(m => (m.Code, m.Title)));
+                if (groups.Count == 1)
+                {
+                    section.Add(question);
+                }
+                foreach (CheckInCounter counter in group)
+                {
+                    section.Add(CounterRow(stepIndex, L(counter.LabelKey), counter.EventType, counter.Logged, CheckInCounterRules.Units(counter, answer), counter.Max, counter.Logged,
+                        counter.HintKey != null ? L(counter.HintKey) : null));
+                }
+            }
+            body.Add(NothingToAddRow(stepIndex));
+        }
+
+        /// <summary>A counter that starts at what that day already has logged: only the increase is sent.</summary>
+        private VisualElement CounterRow(int stepIndex, string label, string eventType, int logged, int units, int max, int min, string hint = null)
+        {
+            FMArrowStepper stepper = Stepper(logged + units, logged + max, v =>
+            {
+                _viewModel.SetCounterUnits(stepIndex, eventType, v - logged);
+                RenderDayCardsLater();
+            }, min);
+            stepper.SetEnabled(max > 0);
+            return StepperRow(label, hint, stepper);
+        }
+
+        private VisualElement NothingToAddRow(int stepIndex)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("fm-mission-report-row");
+            row.AddToClassList("fm-mission-report-row--wide");
+            bool shown = CheckInDayRules.ShowsNothingToAdd(_viewModel.Plan, _viewModel.Answers, _viewModel.ItemIndexOf(stepIndex));
+            row.Add(Chip(L("MISSION_QDAY_NOTHING_TO_ADD"), shown, () =>
+            {
+                _viewModel.ToggleNothingToAdd(stepIndex);
+                RenderDayCardsLater();
+            }));
+            return row;
+        }
+
+        /// <summary>"Did you make any of these food swaps?": a counter per swap, plus "No".</summary>
         private void RenderSwapQuestion(int stepIndex, CheckInSwapQuestion question, CheckInMealDayAnswer answer,
             IReadOnlyList<CheckInSwapOption> options, VisualElement body)
         {
-            var prompt = new Text { text = L(MissionSwaps.PromptKey) };
-            prompt.AddToClassList("fm-mission-report-day-question");
-            body.Add(prompt);
-            var missionTitles = new Text { text = string.Join(", ", question.Missions.Select(m => m.Title)) };
-            missionTitles.AddToClassList("fm-mission-report-meal-hint");
-            body.Add(missionTitles);
+            AddMissionHeader(body, question.Missions.Select(m => (m.Code, m.Title)));
+            body.Add(Line(L(MissionSwaps.PromptKey), "fm-mission-report-day-question"));
 
-            foreach (CheckInSwapOption option in options.Where(o => o.IsCounter))
+            foreach (CheckInSwapOption option in options)
             {
                 string swap = option.Swap;
                 int logged = option.Logged;
-                var counterRow = new VisualElement();
-                counterRow.AddToClassList("fm-mission-report-row");
-                var label = new Text { text = L(MealFlagLabels.KeyFor(swap)) };
-                label.AddToClassList("fm-mission-report-label");
-                counterRow.Add(label);
                 answer.Swaps.TryGetValue(swap, out int units);
                 // Already logged that day is the minimum: only the increase is sent
                 FMArrowStepper stepper = Stepper(logged + units, logged + option.Max, v =>
@@ -451,28 +948,13 @@ namespace eu.foodmission.platform
                     RenderDayCardsLater();
                 }, logged);
                 stepper.SetEnabled(option.Max > 0);
-                counterRow.Add(stepper);
-                body.Add(counterRow);
+                body.Add(StepperRow(L(MealFlagLabels.KeyFor(swap)), null, stepper));
             }
 
             var row = new VisualElement();
             row.AddToClassList("fm-mission-report-row");
-            foreach (CheckInSwapOption option in options.Where(o => !o.IsCounter))
-            {
-                string swap = option.Swap;
-                FMButton chip = Chip(L(MealFlagLabels.KeyFor(swap)), option.Logged > 0 || answer.Swaps.ContainsKey(swap), () =>
-                {
-                    _viewModel.ToggleDaySwap(stepIndex, swap);
-                    RenderDayCardsLater();
-                });
-                if (option.Max == 0)
-                {
-                    chip.SetEnabled(false);
-                    chip.AddToClassList("fm-mission-report-chip--locked");
-                }
-                row.Add(chip);
-            }
-            row.Add(Chip(L("MISSION_QDAY_NONE"), answer.NoSwaps, () =>
+            row.AddToClassList("fm-mission-report-row--wide");
+            row.Add(Chip(L("MISSION_QDAY_NONE"), CheckInDayRules.ShowsNoSwaps(_viewModel.Plan, _viewModel.Answers, _viewModel.ItemIndexOf(stepIndex)), () =>
             {
                 _viewModel.SetNoSwaps(stepIndex);
                 RenderDayCardsLater();
@@ -480,27 +962,9 @@ namespace eu.foodmission.platform
             body.Add(row);
         }
 
-        private void RenderDayEvent(int stepIndex, CheckInDayEvent dayEvent, HashSet<DateTime> selected, VisualElement body)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("fm-mission-report-row");
-            foreach (DateTime day in dayEvent.OpenDays)
-            {
-                DateTime captured = day;
-                row.Add(Chip(DayChipLabel(day), selected.Contains(day), () =>
-                {
-                    _viewModel.ToggleEventDay(stepIndex, captured);
-                    RenderStepLater(stepIndex);
-                }));
-            }
-            body.Add(row);
-        }
-
         private void RenderMissionStep(int stepIndex, CheckInMissionStep missionStep, MissionStepAnswer answer, VisualElement body)
         {
-            var missionTitle = new Text { text = missionStep.MissionTitle };
-            missionTitle.AddToClassList("fm-mission-report-meal-title");
-            body.Add(missionTitle);
+            AddMissionHeader(body, new[] { (missionStep.MissionCode, missionStep.MissionTitle) });
 
             if (missionStep.Step.AddsUpAcrossReports)
             {
@@ -519,7 +983,12 @@ namespace eu.foodmission.platform
             switch (step.Type)
             {
                 case MissionStepType.Count:
-                    body.Add(Stepper(answer.Count, step.MaxCount, v => _viewModel.SetCount(stepIndex, v)));
+                    // Nutri asks the question: the counter needs no label
+                    var counter = new VisualElement();
+                    counter.AddToClassList("fm-mission-report-stepper-row");
+                    counter.AddToClassList("fm-mission-report-stepper-row--single");
+                    counter.Add(Stepper(answer.Count, step.MaxAnswer, v => _viewModel.SetCount(stepIndex, v)));
+                    body.Add(counter);
                     break;
                 case MissionStepType.YesNo:
                     var row = new VisualElement();
@@ -532,14 +1001,9 @@ namespace eu.foodmission.platform
                     for (int o = 0; o < step.Options.Count; o++)
                     {
                         int optionIndex = o;
-                        var optionRow = new VisualElement();
-                        optionRow.AddToClassList("fm-mission-report-row");
-                        var label = new Text { text = L(step.Options[o].LabelKey) };
-                        label.AddToClassList("fm-mission-report-label");
-                        optionRow.Add(label);
                         answer.OptionCounts.TryGetValue(o, out int current);
-                        optionRow.Add(Stepper(current, step.MaxCount, v => _viewModel.SetOptionCount(stepIndex, optionIndex, v)));
-                        body.Add(optionRow);
+                        body.Add(StepperRow(L(step.Options[o].LabelKey), null,
+                            Stepper(current, step.MaxAnswer, v => _viewModel.SetOptionCount(stepIndex, optionIndex, v))));
                     }
                     break;
                 case MissionStepType.ProductChecklist:
@@ -549,6 +1013,26 @@ namespace eu.foodmission.platform
                     RenderDayChecklist(stepIndex, missionStep, answer, body);
                     break;
             }
+
+            if (_viewModel.CanFindProduct(stepIndex))
+            {
+                body.Add(FindProductButton());
+            }
+        }
+
+        /// <summary>Same search as in the mission detail: the product's data and the mission's card are in its detail.</summary>
+        private FMButton FindProductButton()
+        {
+            var button = new FMButton
+            {
+                title = L(MissionInteractionCatalog.FindProduct.ButtonKey),
+                leadingIcon = "fm-search",
+                variant = ButtonVariant.Default,
+                size = Size.S
+            };
+            button.AddToClassList("fm-mission-report-wide-button");
+            button.clicked += () => Leave(() => _viewModel?.OpenProductSearch());
+            return button;
         }
 
         private void RenderProductChecklist(int stepIndex, MissionReportStep step, MissionStepAnswer answer, VisualElement body)
@@ -598,7 +1082,7 @@ namespace eu.foodmission.platform
                 variant = ButtonVariant.Default,
                 size = Size.S
             };
-            add.AddToClassList("fm-mission-checklist-add");
+            add.AddToClassList("fm-mission-report-wide-button");
             add.SetEnabled(answer.Products.Count < step.MaxCount);
             add.clicked += () =>
             {
@@ -718,24 +1202,85 @@ namespace eu.foodmission.platform
             {
                 card.EnableInClassList("fm-mission-report-body--empty", _viewModel.IsSummaryEmpty);
             }
-            foreach (CheckInSummaryLine line in _viewModel.BuildSummary())
+            foreach (CheckInSummaryGroup group in _viewModel.BuildSummary())
             {
-                string text = line.Kind == CheckInStepKind.MealDay
-                    ? LF("MISSION_CHECKIN_SUMMARY_MEALS", DayLabel(line.Day.Value, capitalize: true), line.Count)
-                    : LF("MISSION_REPORT_SUMMARY_LINE", MissionPromptText.Question(L(line.PromptKey)), line.Count);
-                var row = new Text { text = text };
-                row.AddToClassList("fm-mission-report-label");
-                body.Add(row);
+                body.Add(Line(group.Day.HasValue ? DayLabel(group.Day.Value, capitalize: true) : L("WEEK"), "fm-checkin-summary__group"));
+                foreach (CheckInSummarySection summarySection in group.Sections)
+                {
+                    VisualElement section = Section(body);
+                    AddMissionHeader(section, summarySection.MissionTitles);
+                    if (summarySection.PromptKey != null)
+                    {
+                        section.Add(Line(MissionPromptText.Question(L(summarySection.PromptKey)), "fm-mission-report-day-question"));
+                    }
+                    foreach (CheckInSummaryRow row in summarySection.Rows)
+                    {
+                        section.Add(SummaryRow(row));
+                    }
+                }
             }
+        }
+
+        /// <summary>What was marked on the left, how many or the answer on the right, as the counters of the day pages.</summary>
+        private VisualElement SummaryRow(CheckInSummaryRow row)
+        {
+            var element = new VisualElement();
+            element.AddToClassList("fm-checkin-summary__row");
+            var texts = new VisualElement();
+            texts.AddToClassList("fm-mission-report-stepper-row__texts");
+            string label = row.Day.HasValue ? DayLabel(row.Day.Value, capitalize: true)
+                : row.LabelNumber.HasValue ? LF(row.LabelKey, row.LabelNumber.Value)
+                : MissionPromptText.Question(L(row.LabelKey));
+            texts.Add(Line(label, "fm-mission-report-stepper-row__label"));
+            string details = string.Join(", ", row.DetailKeys.Select(L));
+            if (details.Length > 0)
+            {
+                texts.Add(Line(details, "fm-checkin-summary__details"));
+            }
+            element.Add(texts);
+
+            string value = row.Count.HasValue ? row.Count.Value.ToString(CultureInfo.InvariantCulture) : row.ValueKey != null ? L(row.ValueKey) : null;
+            if (value != null)
+            {
+                element.Add(Line(value, "fm-checkin-summary__value"));
+            }
+            return element;
         }
 
         // ── Controls ──────────────────────────────────────────
 
         private static FMButton Chip(string title, bool selected, Action onClick) => MissionChips.Chip(title, selected, onClick);
 
-        private static FMArrowStepper Stepper(int value, int max, Action<int> onChanged, int min = 0)
+        /// <summary>Already recorded: marked, and can't be taken back here.</summary>
+        private static FMButton LockedChip(string title)
         {
-            var stepper = new FMArrowStepper { Choices = Enumerable.Range(min, max - min + 1).Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray() };
+            FMButton chip = Chip(title, true, () => { });
+            chip.SetEnabled(false);
+            chip.AddToClassList("fm-mission-report-chip--locked");
+            return chip;
+        }
+
+        /// <summary>The text wraps in its own column, so the stepper always stays on the right of the same row.</summary>
+        public static VisualElement StepperRow(string label, string hint, FMArrowStepper stepper)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("fm-mission-report-stepper-row");
+            var texts = new VisualElement();
+            texts.AddToClassList("fm-mission-report-stepper-row__texts");
+            texts.Add(Line(label, "fm-mission-report-stepper-row__label"));
+            if (!string.IsNullOrEmpty(hint))
+            {
+                texts.Add(Line(hint, "fm-mission-report-meal-hint"));
+            }
+            row.Add(texts);
+            row.Add(stepper);
+            return row;
+        }
+
+        public static FMArrowStepper Stepper(int value, int max, Action<int> onChanged, int min = 0)
+        {
+            // Not cyclic: "−" at the minimum must not jump to the maximum
+            var stepper = new FMArrowStepper { Cyclic = false, Choices = Enumerable.Range(min, max - min + 1).Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray() };
             stepper.SelectedIndex = Math.Clamp(value, min, max) - min;
             stepper.valueChanged += (_, e) => onChanged(min + e.newValue);
             return stepper;
@@ -744,19 +1289,13 @@ namespace eu.foodmission.platform
         // "Monday, November 2": the check-in reaches 7 days back, so the weekday alone can be ambiguous
         private string DayLabel(DateTime day, bool capitalize = false)
         {
-            DateTime today = _viewModel.Clock().Date;
+            DateTime today = _viewModel.Plan.Today;
             if (day.Date == today)
             {
                 return L("MISSION_REPORT_DAY_TODAY");
             }
             string label = DayFormat.Long(day, Formatter);
             return capitalize ? DayFormat.Capitalize(label, Formatter) : label;
-        }
-
-        private string DayChipLabel(DateTime day)
-        {
-            DateTime today = _viewModel.Clock().Date;
-            return day.Date == today ? L("MISSION_REPORT_DAY_TODAY") : DayFormat.Capitalize(DayFormat.Short(day, Formatter), Formatter);
         }
 
         // ── Completion ────────────────────────────────────────
@@ -771,38 +1310,13 @@ namespace eu.foodmission.platform
         {
             ResetNutriToIdle();
             NavController navController = _navController;
-            MissionProgress progress = outcome.SingleMissionProgress;
-            string message;
-            if (progress == null)
+            // Nutri tells it here, so Home won't announce it again
+            foreach (MissionProgress failed in outcome.Missions.Select(m => m.Progress).Where(MissionProgressState.IsFailed))
             {
-                // Concrete progress per mission ("3 of 4 swaps") under the thanks (spec 2026-10-27 swaps §8)
-                message = string.Join("\n", new[] { L("MISSION_CHECKIN_RESULT") }.Concat(outcome.Missions
-                    .Where(m => m.Line != null)
-                    .Select(m => LF(m.Line.Key, m.Line.Args))));
-                foreach (MissionProgress failed in outcome.Missions.Select(m => m.Progress).Where(MissionProgressState.IsFailed))
-                {
-                    App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(failed);
-                }
-            }
-            else if (MissionProgressState.IsFailed(progress))
-            {
-                // Nutri tells it here, so Home won't announce it again
-                message = L("MISSION_FAILED_MESSAGE");
-                App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(progress);
-            }
-            else if (MissionProgressState.IsCompleted(progress))
-            {
-                message = L("MISSION_REPORT_RESULT_COMPLETED");
-            }
-            else
-            {
-                CheckInResultLine line = outcome.Missions.Select(m => m.Line).FirstOrDefault();
-                message = line != null && line.Key != CheckInResultLines.PercentKey
-                    ? L("MISSION_CHECKIN_RESULT") + "\n" + LF(line.Key, line.Args)
-                    : LF("MISSION_REPORT_RESULT_PROGRESS", Mathf.RoundToInt(progress.progress));
+                App.current?.services?.GetService<IMissionFailureService>()?.Acknowledge(failed);
             }
 
-            NutriMessageDialog.Show(message,
+            NutriMessageDialog.ShowWithLongContent(L("MISSION_CHECKIN_RESULT"), outcome.Missions.Count > 0 ? new MissionResultList(outcome.Missions) : null, null,
                 new FMDialogAction("@UI:MISSION_REPORT_CLOSE", () => navController?.PopBackStack(), ButtonVariant.Accent));
         }
     }

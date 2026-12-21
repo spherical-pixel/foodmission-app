@@ -69,7 +69,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void Visible_DerivedMeatQuestion_HiddenOnceAMealWithMeatChipIsChosen()
         {
-            var (plan, answers) = Make(CheckInPlannerTests.MP("M.I1.3", 0f), CheckInPlannerTests.MP("M.B1.3", 0f));
+            var (plan, answers) = Make(CheckInPlannerTests.MP("M.I1.3", 0f), CheckInPlannerTests.MP("M.B1.1", 0f));
             Assert.IsTrue(Asks(plan, answers, 0, "M.I1.3"));
 
             answers.MealDays[0].Meals["LUNCH"] = new System.Collections.Generic.HashSet<string>();
@@ -100,6 +100,82 @@ namespace eu.foodmission.platform.Tests
 
             answers.MealDays[0].DayAnswers["M.A6.3"] = No;
             Assert.IsEmpty(CheckInDayRules.MissingRequired(plan, answers, 0));
+        }
+
+        // ── What a decided day shows preselected (spec 2026-12-10 §5.3) ──
+
+        private static (CheckInPlan Plan, CheckInAnswers Answers) Decided(string code)
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP(code, 0f));
+            inputs.DecidedDays[code] = new System.Collections.Generic.HashSet<DateTime> { CheckInPlannerTests.Now.Date };
+            var plan = CheckInPlanner.Plan(inputs);
+            return (plan, CheckInAnswers.For(plan));
+        }
+
+        [Test]
+        public void ShownOption_IsTheAnswer_OrNoOnADecidedDay()
+        {
+            var (open, openAnswers) = Make(CheckInPlannerTests.MP("M.B6.1", 0f));
+            Assert.IsNull(CheckInDayRules.ShownOption(open.MealDays[0].DayQuestions[0], openAnswers.MealDays[0]));
+
+            var (plan, answers) = Decided("M.B6.1");
+            CheckInDayQuestion question = plan.MealDays[0].DayQuestions[0];
+            Assert.AreEqual(No, CheckInDayRules.ShownOption(question, answers.MealDays[0]));
+
+            answers.MealDays[0].DayAnswers["M.B6.1"] = Yes;
+            Assert.AreEqual(Yes, CheckInDayRules.ShownOption(question, answers.MealDays[0]));
+        }
+
+        [Test]
+        public void ShownOption_IsYes_WhenMeatIsLogged()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.A1.1", 0f));
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(CheckInPlannerTests.Now.Date.AddHours(12), "LUNCH", new[] { ClientEventTypes.MealMeatConsumed }));
+            var plan = CheckInPlanner.Plan(inputs);
+
+            Assert.AreEqual(Yes, CheckInDayRules.ShownOption(plan.MealDays[0].DayQuestions[0], CheckInAnswers.For(plan).MealDays[0]));
+        }
+
+        [Test]
+        public void ShowsNothingToAdd_OnADecidedDay_UntilACounterIsRaised()
+        {
+            var (open, openAnswers) = Make(CheckInPlannerTests.MP("M.A5.1", 0f));
+            Assert.IsFalse(CheckInDayRules.ShowsNothingToAdd(open, openAnswers, 0));
+            openAnswers.MealDays[0].NothingToAdd = true;
+            Assert.IsTrue(CheckInDayRules.ShowsNothingToAdd(open, openAnswers, 0));
+
+            var (plan, answers) = Decided("M.A5.1");
+            Assert.IsTrue(CheckInDayRules.ShowsNothingToAdd(plan, answers, 0));
+            answers.MealDays[0].Counters[ClientEventTypes.FoodWasteHalfPlateSaved] = 1;
+            Assert.IsFalse(CheckInDayRules.ShowsNothingToAdd(plan, answers, 0));
+        }
+
+        [Test]
+        public void ShowsNoSwaps_OnADecidedDayWithoutSwaps()
+        {
+            var (open, openAnswers) = Make(CheckInPlannerTests.MP("M.B6.5", 0f));
+            Assert.IsFalse(CheckInDayRules.ShowsNoSwaps(open, openAnswers, 0));
+
+            var (plan, answers) = Decided("M.B6.5");
+            Assert.IsTrue(CheckInDayRules.ShowsNoSwaps(plan, answers, 0));
+            answers.MealDays[0].Swaps[ClientEventTypes.SwapSnackToFruitNuts] = 1;
+            Assert.IsFalse(CheckInDayRules.ShowsNoSwaps(plan, answers, 0));
+        }
+
+        [Test]
+        public void ShownOption_OfSharedQuestion_IsOpenWhileOneMissionIs()
+        {
+            CheckInInputs inputs = CheckInPlannerTests.Inputs(CheckInPlannerTests.MP("M.B1.2", 0f), CheckInPlannerTests.MP("M.B1.3", 0f));
+            inputs.DecidedDays["M.B1.2"] = new System.Collections.Generic.HashSet<DateTime> { CheckInPlannerTests.Now.Date };
+            var plan = CheckInPlanner.Plan(inputs);
+            var answer = CheckInAnswers.For(plan).MealDays[0];
+            Assert.AreEqual(2, plan.MealDays[0].DayQuestions.Count);
+
+            Assert.IsNull(CheckInDayRules.ShownOption(plan.MealDays[0].DayQuestions, answer));
+
+            answer.DayAnswers["M.B1.2"] = No;
+            answer.DayAnswers["M.B1.3"] = No;
+            Assert.AreEqual(No, CheckInDayRules.ShownOption(plan.MealDays[0].DayQuestions, answer));
         }
     }
 }

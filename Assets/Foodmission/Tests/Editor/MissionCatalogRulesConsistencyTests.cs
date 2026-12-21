@@ -96,9 +96,6 @@ namespace eu.foodmission.platform.Tests
                     case MissionStepType.YesNo:
                         list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, false));
                         break;
-                    case MissionStepType.DayPicker:
-                        list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, true));
-                        break;
                     case MissionStepType.OptionPicker:
                         foreach (MissionStepOption option in step.Options)
                         {
@@ -123,10 +120,23 @@ namespace eu.foodmission.platform.Tests
                         list.AddRange(ChecklistSignatures(step));
                         break;
                     case MissionStepType.DayQuestion:
-                        // One OTHER meal log per day: rules restricted to main meals must not count it
+                        if (step.EventType != null)
+                        {
+                            list.Add(EventSignature(step.EventType, step.FixedMetadata, null, step.DistinctField, true));
+                            break;
+                        }
+                        // One OTHER meal log per day (rules restricted to main meals must not count it), or one log per meal asked about
                         var dayFlags = step.Options.Where(o => o.EventType != null).Select(o => o.EventType).ToList();
                         dayFlags.Add(ClientEventTypes.MealLogged);
+                        string[] dayMealTypes = step.DayQuestion.MealTypes.Count > 0 ? step.DayQuestion.MealTypes.ToArray() : new[] { "OTHER" };
                         foreach (string flag in dayFlags)
+                        {
+                            list.Add(MealSignature(flag, dayMealTypes));
+                        }
+                        break;
+                    case MissionStepType.DayCounter:
+                        // One OTHER meal log per counted meal
+                        foreach (string flag in step.Options.Select(o => o.EventType).Append(ClientEventTypes.MealLogged))
                         {
                             list.Add(MealSignature(flag, new[] { "OTHER" }));
                         }

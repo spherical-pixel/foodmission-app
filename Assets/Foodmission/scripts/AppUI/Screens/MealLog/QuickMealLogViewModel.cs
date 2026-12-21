@@ -76,9 +76,6 @@ namespace eu.foodmission.platform
         private string _activeQuestCode = "";
 
         [ObservableProperty]
-        private List<QuickMealCheckItem> _questions = new();
-
-        [ObservableProperty]
         private List<QuickMealSection> _sections = new();
 
         [ObservableProperty]
@@ -214,14 +211,12 @@ namespace eu.foodmission.platform
                     }
                 }
 
-                Questions = GetDefaultQuestions();
                 _allSections = MealFacts.BuildStandardSections();
                 ApplySectionFilter();
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[{GetType().Name}] LoadActiveQuestQuestionsAsync error: {ex.Message}");
-                Questions = GetDefaultQuestions();
                 _allSections = MealFacts.BuildStandardSections();
                 ApplySectionFilter();
             }
@@ -279,37 +274,6 @@ namespace eu.foodmission.platform
             OnPropertyChanged(nameof(HasMissionItems));
         }
 
-        private List<QuickMealCheckItem> GetDefaultQuestions()
-        {
-            return new List<QuickMealCheckItem>
-            {
-                new QuickMealCheckItem
-                {
-                    Id = "q_plant_based",
-                    Icon = "🌱",
-                    Prompt = "@UI:EVENTS_Q_PLANT_BASED",
-                    EventType = ClientEventTypes.MealMeatFree,
-                    IsChecked = false
-                },
-                new QuickMealCheckItem
-                {
-                    Id = "q_veg_legumes",
-                    Icon = "🥗",
-                    Prompt = "@UI:EVENTS_Q_VEG_LEGUMES",
-                    EventType = ClientEventTypes.MealLegumeConsumed,
-                    IsChecked = false
-                },
-                new QuickMealCheckItem
-                {
-                    Id = "q_local_season",
-                    Icon = "🌾",
-                    Prompt = "@UI:EVENTS_Q_LOCAL_SEASON",
-                    EventType = ClientEventTypes.MealSustainablePlate,
-                    IsChecked = false
-                }
-            };
-        }
-
         public void ToggleSection(string sectionId)
         {
             if (Sections == null) return;
@@ -331,10 +295,6 @@ namespace eu.foodmission.platform
                     var found = sec.Items?.FirstOrDefault(q => q.Id == id);
                     if (found != null) { target = found; break; }
                 }
-            }
-            if (target == null && Questions != null)
-            {
-                target = Questions.FirstOrDefault(q => q.Id == id);
             }
             if (target == null)
             {
@@ -358,14 +318,6 @@ namespace eu.foodmission.platform
                     }
                 }
             }
-
-            if (Questions != null)
-            {
-                foreach (var item in Questions)
-                {
-                    yield return item;
-                }
-            }
         }
 
         public void SelectSwapForQuestion(string id, string swapOption)
@@ -378,10 +330,6 @@ namespace eu.foodmission.platform
                     var found = sec.Items?.FirstOrDefault(q => q.Id == id);
                     if (found != null) { target = found; break; }
                 }
-            }
-            if (target == null && Questions != null)
-            {
-                target = Questions.FirstOrDefault(q => q.Id == id);
             }
             if (target == null || string.IsNullOrEmpty(swapOption))
             {
@@ -397,10 +345,6 @@ namespace eu.foodmission.platform
             if (Sections != null)
             {
                 Sections = new List<QuickMealSection>(Sections);
-            }
-            if (Questions != null)
-            {
-                Questions = new List<QuickMealCheckItem>(Questions);
             }
         }
 
@@ -448,20 +392,12 @@ namespace eu.foodmission.platform
                     if (sec.Items != null) allItems.AddRange(sec.Items);
                 }
             }
-            else if (Questions != null)
-            {
-                allItems.AddRange(Questions);
-            }
 
             MealFacts.ApplySelections(allItems, log.flags, log.swaps);
 
             if (Sections != null && Sections.Count > 0)
             {
                 Sections = new List<QuickMealSection>(Sections);
-            }
-            else if (Questions != null)
-            {
-                Questions = new List<QuickMealCheckItem>(Questions);
             }
         }
 
@@ -549,10 +485,6 @@ namespace eu.foodmission.platform
                             allChecked.AddRange(sec.Items.Where(i => i.IsChecked));
                         }
                     }
-                }
-                else if (Questions != null)
-                {
-                    allChecked.AddRange(Questions.Where(q => q.IsChecked));
                 }
 
                 var (flagArray, swapArray) = MealFacts.Build(allChecked);

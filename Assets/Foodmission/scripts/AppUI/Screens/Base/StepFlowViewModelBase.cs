@@ -41,6 +41,10 @@ namespace eu.foodmission.platform
         protected virtual int GetPreviousStepIndex(int currentIndex) => currentIndex - 1;
         protected virtual bool CheckIsLastStep(int currentIndex) => GetNextStepIndex(currentIndex) >= StepCount;
 
+        // ── Progress bar (optional override when some steps are usually passed over) ─
+        public virtual int ProgressCount => StepCount;
+        public virtual int ProgressIndexOf(int stepIndex) => stepIndex;
+
         // ── Initialization ────────────────────────────────────
         public virtual void Initialize()
         {

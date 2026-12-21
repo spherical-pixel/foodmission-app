@@ -93,6 +93,8 @@ namespace eu.foodmission.platform.Tests
                 .AddCase(AppActions.markHiddenProgressWheelsSynced, AppReducers.MarkHiddenProgressWheelsSyncedReducer)
                 .AddCase(AppActions.markTutorialSeen, AppReducers.MarkTutorialSeenReducer)
                 .AddCase(AppActions.markSeenTutorialsSynced, AppReducers.MarkSeenTutorialsSyncedReducer)
+                .AddCase(AppActions.rememberCheckInAnswers, AppReducers.RememberCheckInAnswersReducer)
+                .AddCase(AppActions.markCheckInAnswersSynced, AppReducers.MarkCheckInAnswersSyncedReducer)
                 // Food Info
                 .AddCase(AppActions.foodInfoAddRequested, AppReducers.FoodInfoAddRequestedReducer)
                 .AddCase(AppActions.foodInfoAddRequestConsumed, AppReducers.FoodInfoAddRequestConsumedReducer);

@@ -1019,7 +1019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: "\U0001F4DD Nakupovalni seznam"
+    m_Localized: Nakupovalni seznam
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -2657,7 +2657,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380160
-    m_Localized: Brezmesna/vegetarijanska hrana
+    m_Localized: Brez mesa in rib (vegetarijansko)
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380161
@@ -2669,7 +2669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380163
-    m_Localized: "Zau\u017Eita porcija stro\u010Dnic"
+    m_Localized: "Obrok s stro\u010Dnicami"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380164
@@ -2677,8 +2677,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380165
-    m_Localized: "Uravnote\u017Een kro\u017Enik (\xBD zelenjave, \xBC beljakovin,
-      \xBC ogljikovih hidratov)"
+    m_Localized: "Trajnostni kro\u017Enik: zelenjava, trajnostne beljakovine (stro\u010Dnice,
+      tofu \u2026) ter polnozrnata \u017Eita ali gomolji"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380166
@@ -2690,7 +2690,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380168
-    m_Localized: "Zau\u017Eita porcija mesa"
+    m_Localized: Porcija mesa ali ribe
     m_Metadata:
       m_Items: []
   - m_Id: 49269589228380169
@@ -2715,18 +2715,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49269589228380174
     m_Localized: Brez dodanih sladkorjev ali industrijskih sladic
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574464
-    m_Localized: 100-% rastlinski ali brezmesni obrok?
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574465
-    m_Localized: "Ali je vklju\u010Deval sve\u017Eo zelenjavo ali stro\u010Dnice?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49269589232574466
-    m_Localized: "Trajnostni kro\u017Enik ali alternativna \u017Eita?"
     m_Metadata:
       m_Items: []
   - m_Id: 49269589232574467
@@ -3451,9 +3439,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347422
-    m_Localized: "Ob katerih dneh si pospravil/pospravila hladilnik, zamrzovalnik
-      ali omaro tako, da so izdelki, ki jim rok uporabe pote\u010De najprej, spredaj
-      in se prvi porabijo?"
+    m_Localized: "Ali si pospravil/pospravila hladilnik, zamrzovalnik ali omaro tako,
+      da so izdelki, ki jim rok uporabe pote\u010De najprej, spredaj in se prvi porabijo?"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347423
@@ -3561,11 +3548,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347448
-    m_Localized: Postregel/postregla sem si manj in preostanek shranil/-a
+    m_Localized: "Manj\u0161a porcija na kro\u017Eniku"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347449
-    m_Localized: Bili so ostanki hrane
+    m_Localized: Ostanki shranjeni ali pojedeni
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347450
@@ -3577,35 +3564,20 @@ MonoBehaviour:
       povedal/-a? Izberi jih in mi povej, kaj so vsebovali."
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347452
-    m_Localized: '{0}: {1:plural:{} obrok|{} obroka|{} obroki|{} obrokov}'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690412
   - m_Id: 52041725676347453
-    m_Localized: "Razumem, hvala, ker si mi povedal/-a! \U0001F64C"
+    m_Localized: Razumem, hvala, ker si mi povedal/-a!
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347454
-    m_Localized: "Vse je posodobljeno, trenutno te nimam ni\u010Desar vpra\u0161ati
-      \U0001F60A"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347455
-    m_Localized: "\u010Ce si to \u017Ee zabele\u017Eil/-a v aplikaciji, mi ni treba
-      ponovno povedati \U0001F609"
+    m_Localized: "Vse je posodobljeno, trenutno te nimam ni\u010Desar vpra\u0161ati"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347456
     m_Localized: "To bom zabele\u017Eil/-a. Je vse v redu?"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347457
-    m_Localized: "{0} \u2192 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347458
-    m_Localized: "\u2705 Zabele\u017Ei"
+    m_Localized: "Zabele\u017Ei"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347459
@@ -3620,25 +3592,17 @@ MonoBehaviour:
     m_Localized: Ne
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347462
-    m_Localized: "Zabele\u017Eeno! Tvoja misija je na {0}\_%."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 52041725676347463
-    m_Localized: "Razumem! Misija opravljena \U0001F389"
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347464
     m_Localized: "Odli\u010Dno"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347465
-    m_Localized: "\U0001F4AC Povej prijatelju {global.PET_NAME}"
+    m_Localized: Povej prijatelju {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690412
   - m_Id: 52041725676347466
-    m_Localized: "\U0001F37D\uFE0F Zabele\u017Ei v moj dnevnik obrokov"
+    m_Localized: "Zabele\u017Ei v moj dnevnik obrokov"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -4008,7 +3972,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347559
-    m_Localized: "\U0001F4AC Preveri pri {global.PET_NAME}"
+    m_Localized: Preveri pri {global.PET_NAME}
     m_Metadata:
       m_Items:
       - rid: 4008881209995690412
@@ -4350,9 +4314,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203627
-    m_Localized: "Vsak obrok za\u010Dni z manj\u0161o porcijo in dodaj ve\u010D le,
-      \u010De to potrebuje\u0161. Ozna\u010Di, ko je to prepre\u010Dilo, da bi hrana
-      postala zavr\u017Eena."
+    m_Localized: "Za\u010Dni z manj\u0161o porcijo in dodaj ve\u010D le, \u010De
+      to potrebuje\u0161."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203628
@@ -4414,12 +4377,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203641
     m_Localized: "Preden za\u010Dneva: koliko tvojih obrokov prej\u0161nji teden
-      je vsebovalo meso?"
+      je vsebovalo meso ali ribe?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203642
-    m_Localized: "\u010Cestitke! Prej\u0161nji teden nisi jedel/-la mesa. Tvoj cilj
-      zdaj je, da tako ostane naslednjih 7 dni."
+    m_Localized: "\u010Cestitke! Prej\u0161nji teden nisi jedel/-la mesa ali rib.
+      Tvoj cilj zdaj je, da tako ostane naslednjih 7 dni."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203643
@@ -5268,7 +5231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203900
-    m_Localized: Si jedel meso?
+    m_Localized: Si jedel/-la meso ali ribe?
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203901
@@ -5337,27 +5300,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203916
-    m_Localized: "{0}: opravljena! \U0001F389"
+    m_Localized: "Opravljena! \U0001F389"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203917
-    m_Localized: '{0}: tokrat ni uspelo.'
+    m_Localized: Tokrat ni uspelo.
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203918
-    m_Localized: '{0}: {1} od {2} zamenjav'
+    m_Localized: '{0} od {1} zamenjav'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203919
-    m_Localized: '{0}: {1} od {2} stopenj'
+    m_Localized: '{0} od {1} stopenj'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203920
-    m_Localized: '{0}: {1} od {2} dni'
+    m_Localized: '{0} od {1} dni'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203921
-    m_Localized: '{0}: {1} %'
+    m_Localized: '{0} %'
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203922
@@ -5682,6 +5645,77 @@ MonoBehaviour:
     m_Localized: "Ozna\u010Di vse, kar ustreza. \u0160teje za tvoje misije."
     m_Metadata:
       m_Items: []
+  - m_Id: 71273129698123783
+    m_Localized: Pri koliko obrokih se je to zgodilo?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123784
+    m_Localized: "Pri koliko obrokih je bilo na kro\u017Eniku meso ali riba?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123785
+    m_Localized: "Je tvoj zajtrk vseboval \u017Eivilo, bogato z vlakninami?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123786
+    m_Localized: "So vsi tvoji glavni obroki vsebovali \u017Eivilo, bogato z vlakninami?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123787
+    m_Localized: Nimam kaj dodati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123788
+    m_Localized: "Upo\u0161tevaj, ko ostanke shrani\u0161 za drug obrok in ko jih
+      poje\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123789
+    m_Localized: "{0:plural:Manjka \u0161e {} dan. Ga dopolniva?|Manjkata \u0161e
+      {} dneva. Ju dopolniva?|Manjkajo \u0161e {} dnevi. Jih dopolniva?|Manjka \u0161e
+      {} dni. Jih dopolniva?}"
+    m_Metadata:
+      m_Items:
+      - rid: 4008881209995690412
+  - m_Id: 71273129698123790
+    m_Localized: Dopolni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123791
+    m_Localized: "Dodaj \u0161e kaj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123792
+    m_Localized: "Eden od tvojih glavnih obrokov je zabele\u017Een brez \u017Eivila,
+      bogatega z vlakninami, zato ta dan ne \u0161teje za misijo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123793
+    m_Localized: 'Misija: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71273129698123794
+    m_Localized: 'Misije:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79629781459525632
+    m_Localized: Povej mi, ali je ta obrok vseboval meso ali ribe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80007381319147520
+    m_Localized: 'Do zdaj: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067690427834368
+    m_Localized: "Za ta dan \u017Ee ima\u0161 zabele\u017Eene obroke. Tvoj odgovor
+      velja za vse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80067692684369920
+    m_Localized: "Za ta dan \u017Ee ima\u0161 zabele\u017Eene obroke. S tem odgovorom
+      misije tokrat ni mogo\u010De dokon\u010Dati."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -5691,7 +5725,6 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 28538760755929088
-        - id: 52041725676347452
         - id: 27512489452232704
         - id: 20518970774773760
         - id: 25708140598124544
@@ -5722,3 +5755,4 @@ MonoBehaviour:
         - id: 56190243387203708
         - id: 56190243387203724
         - id: 56190243387203725
+        - id: 71273129698123789

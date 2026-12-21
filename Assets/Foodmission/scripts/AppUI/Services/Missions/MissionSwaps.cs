@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace eu.foodmission.platform
 {
@@ -7,16 +6,10 @@ namespace eu.foodmission.platform
     public static class MissionSwaps
     {
         public const string PromptKey = "MISSION_QDAY_SWAPS";
-        /// <summary>Most units of one repeatable swap told for one day.</summary>
-        public const int MaxPerDay = 5;
+        /// <summary>Most units of one swap told for one day: one per meal, like the meal counters.</summary>
+        public const int MaxPerDay = CheckInCounterRules.MaxPerDay;
 
         private const string MealPromptKey = "MISSION_Q_SWAPS";
-
-        // Done several times a day (drinks, snacks); the other swaps belong to one meal
-        private static readonly HashSet<string> s_Repeatable = new HashSet<string>(StringComparer.Ordinal)
-        {
-            ClientEventTypes.SwapSugaryDrinkToWater, ClientEventTypes.SwapSnackToFruitNuts
-        };
 
         // Order of the shared swap question: processing swaps, then protein swaps
         private static readonly string[] s_Order =
@@ -26,8 +19,6 @@ namespace eu.foodmission.platform
             ClientEventTypes.SwapBeefToPork, ClientEventTypes.SwapBeefToChicken, ClientEventTypes.SwapBeefToLegumes,
             ClientEventTypes.SwapPorkToChicken, ClientEventTypes.SwapPorkToLegumes, ClientEventTypes.SwapChickenToLegumes
         };
-
-        public static bool IsRepeatable(string swap) => swap != null && s_Repeatable.Contains(swap);
 
         /// <summary>Position in the shared swap question (unknown swaps last).</summary>
         public static int OrderOf(string swap)
