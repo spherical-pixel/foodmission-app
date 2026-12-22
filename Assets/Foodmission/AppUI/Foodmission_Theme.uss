@@ -175,6 +175,7 @@
     --fm-agenda-heading: #04705C;
     --fm-agenda-meta: #3F6B60;
     --fm-agenda-bar: #058A71;
+    --fm-agenda-done-bg: #058A71;
     --fm-checkin-card-bg: rgba(0, 25, 20, 0.45);
     --fm-checkin-band-bg: #2A6B59;
     --fm-checkin-border: rgba(214, 240, 234, 0.45);
@@ -334,6 +335,7 @@
     --fm-agenda-heading: #7FD1BF;
     --fm-agenda-meta: #A9C7BF;
     --fm-agenda-bar: #2FB398;
+    --fm-agenda-done-bg: #1F8A74;
     --fm-checkin-card-bg: rgba(10, 20, 18, 0.65);
     --fm-checkin-band-bg: #1B5245;
     --fm-checkin-border: rgba(168, 224, 211, 0.45);

@@ -78,9 +78,8 @@ namespace eu.foodmission.platform
                     continue;
                 }
 
-                bool hasLimit = MissionInteractionCatalog.Get(it.contentCode).Steps.Any(s => s.DayQuestion?.HasLimit == true);
                 int? day = it.startedAt.HasValue ? MissionDeadlines.ScheduleDay(it.startedAt.Value.ToLocalTime(), nowLocal) : (int?)null;
-                running.Add(new HomeQuestMission(it.contentCode, TitleOf(it), hasLimit ? (float?)null : Math.Clamp(it.progress / 100f, 0f, 1f), day, false));
+                running.Add(new HomeQuestMission(it.contentCode, TitleOf(it), FractionOf(it.contentCode, it.progress), day, false));
             }
 
             // A running mission has its own row, and with none running the card already lists the missions to choose from.
@@ -112,6 +111,13 @@ namespace eu.foodmission.platform
             CheckInMealDay today = plan.MealDays.FirstOrDefault(d => d.Day == plan.Today);
             bool done = today != null ? today.IsDecided : plan.FirstOpenStep < 0;
             return done ? HomeCheckInState.Done : HomeCheckInState.Pending;
+        }
+
+        /// <summary>A mission's bar, 0–1; null for missions with a limit, whose percentage only counts logged days.</summary>
+        public static float? FractionOf(string missionCode, float percent)
+        {
+            bool hasLimit = MissionInteractionCatalog.Get(missionCode).Steps.Any(s => s.DayQuestion?.HasLimit == true);
+            return hasLimit ? (float?)null : Math.Clamp(percent / 100f, 0f, 1f);
         }
 
         /// <summary>For a pending mission: started and not failed.</summary>

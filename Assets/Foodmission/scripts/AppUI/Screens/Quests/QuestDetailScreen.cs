@@ -18,6 +18,8 @@ namespace eu.foodmission.platform
     [Preserve]
     public class QuestDetailScreen : NavigationScreenBase<QuestDetailViewModel>
     {
+        private const long PopMs = 180;
+
         protected override bool ApplySafeAreaBottom => true;
         protected override bool ApplySafeAreaLeft => false;
         protected override bool ApplySafeAreaRight => false;
@@ -27,7 +29,13 @@ namespace eu.foodmission.platform
         private Unity.AppUI.UI.Heading _questTitle;
         private Image _imageDimensionBanner;
         private Unity.AppUI.UI.Text _questDescription;
+        private VisualElement _activeTag;
+        private VisualElement _progressBox;
+        private LinearProgress _progressBar;
+        private Unity.AppUI.UI.Text _progressText;
         private VisualElement _activitiesContainer;
+        private VisualElement _todoContainer;
+        private QuestProgressAnimator _progressAnimator;
         private FMButton _btnStartQuest;
 
         private IBannerService _bannerService;
@@ -52,7 +60,14 @@ namespace eu.foodmission.platform
             _questTitle = contentContainer.Q<Unity.AppUI.UI.Heading>("quest-title");
             _imageDimensionBanner = contentContainer.Q<Image>("image-dimension-banner");
             _questDescription = contentContainer.Q<Unity.AppUI.UI.Text>("quest-description");
+            _activeTag = contentContainer.Q<VisualElement>("quest-active-tag");
+            _progressBox = contentContainer.Q<VisualElement>("quest-progress");
+            _progressBar = contentContainer.Q<LinearProgress>("quest-progress-bar");
+            _progressText = contentContainer.Q<Unity.AppUI.UI.Text>("quest-progress-text");
             _activitiesContainer = contentContainer.Q<VisualElement>("activities-container");
+            _todoContainer = contentContainer.Q<VisualElement>("todo-container");
+            _progressAnimator = new QuestProgressAnimator(contentContainer,
+                () => _viewModel != null && !_viewModel.IsLoading && RewardCelebrationDialog.IsIdle);
             _btnStartQuest = contentContainer.Q<FMButton>("btn-start-quest");
 
             if (_btnStartQuest != null)
@@ -122,6 +137,7 @@ namespace eu.foodmission.platform
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+                _progressAnimator?.Stop();
             }
             base.OnViewModelUnbinding();
         }
@@ -192,145 +208,252 @@ namespace eu.foodmission.platform
             // 4. Update start quest button state
             UpdateStartQuestButton();
 
-            // 5. Rebuild activities vertical roadmap / timeline
+            // 5. Progress, to-do list and completed path
             RebuildActivities();
         }
 
         private void RebuildActivities()
         {
-            if (_activitiesContainer == null) return;
-            _activitiesContainer.Clear();
-
-            var activities = _viewModel?.Activities?
-                .OrderByDescending(act => act.IsCompleted)
-                .ThenBy(act => act.StepIndex)
-                .ToList();
-            if (activities == null || activities.Count == 0) return;
-
-            // Completed ones come first: the green fill joins them and reaches halfway to the next one
-            int completedCount = activities.Count(act => act != null && act.IsCompleted);
-
-            for (int i = 0; i < activities.Count; i++)
+            if (_activitiesContainer == null || _todoContainer == null)
             {
-                var act = activities[i];
-                if (act == null) continue;
+                return;
+            }
+            _progressAnimator.Stop();
+            _activitiesContainer.Clear();
+            _todoContainer.Clear();
 
-                var row = new VisualElement();
-                row.AddToClassList("fm-quest-timeline-row");
+            IReadOnlyList<QuestActivityDisplayItem> activities = _viewModel?.Activities;
+            int total = activities?.Count ?? 0;
+            List<QuestActivityDisplayItem> completed = activities?
+                .Where(act => act != null && act.IsCompleted)
+                .OrderBy(act => act.StepIndex)
+                .ToList() ?? new List<QuestActivityDisplayItem>();
 
-                // Track column (lines + circle node)
-                var trackCol = new VisualElement();
-                trackCol.AddToClassList("fm-quest-timeline-track");
+            // A quest that hasn't started only lists what it has
+            bool showProgress = total > 0 && (_viewModel.IsCurrentQuest || completed.Count > 0);
+            _progressBox?.EnableInClassList("hidden", !showProgress);
+            if (showProgress)
+            {
+                ShowProgress(completed.Count, total);
+            }
 
-                // Upper connector line (hidden on the first node)
-                if (i > 0)
-                {
-                    var lineTop = new VisualElement();
-                    lineTop.AddToClassList("fm-quest-timeline-line-top");
-                    trackCol.Add(lineTop);
-                }
+            if (completed.Count > 0)
+            {
+                _activitiesContainer.Add(FMQuestAgenda.Label(Localize("QUIZ_STATUS_COMPLETED"), "fm-quest-agenda__heading", TextSize.S));
+            }
+            for (int i = 0; i < completed.Count; i++)
+            {
+                _activitiesContainer.Add(CompletedRow(completed[i], i > 0 ? completed[i - 1] : null, i < completed.Count - 1 ? completed[i + 1] : null));
+            }
+            AnimateNew(completed, total);
 
-                // Lower connector line (hidden on the last node)
-                if (i < activities.Count - 1)
-                {
-                    var lineBottom = new VisualElement();
-                    lineBottom.AddToClassList("fm-quest-timeline-line-bottom");
-                    trackCol.Add(lineBottom);
-                }
-
-                // Node circle
-                var node = new VisualElement();
-                node.AddToClassList("fm-quest-timeline-node");
-                if (act.IsCompleted)
-                {
-                    node.AddToClassList("fm-quest-timeline-node--completed");
-                }
-                else if (act.IsFailed)
-                {
-                    node.AddToClassList("fm-quest-timeline-node--failed");
-                }
-                else
-                {
-                    node.AddToClassList("fm-quest-timeline-node--pending");
-                }
-                trackCol.Add(node);
-
-                // Progress fill, added after the node so it is drawn over the white ring
-                if (i > 0 && i < completedCount)
-                {
-                    var fillTop = new VisualElement { pickingMode = PickingMode.Ignore };
-                    fillTop.AddToClassList("fm-quest-timeline-fill-top");
-                    trackCol.Add(fillTop);
-                }
-                if (i < completedCount && i < activities.Count - 1)
-                {
-                    var fillBottom = new VisualElement { pickingMode = PickingMode.Ignore };
-                    fillBottom.AddToClassList("fm-quest-timeline-fill-bottom");
-                    // Last completed one: a rounded stub halfway to the next node
-                    fillBottom.EnableInClassList("fm-quest-timeline-fill-bottom--end", i == completedCount - 1);
-                    trackCol.Add(fillBottom);
-                }
-                row.Add(trackCol);
-
-                // Label text
-                var label = new Unity.AppUI.UI.Text();
-                label.text = act.TimelineDisplayLabel;
-                label.AddToClassList("fm-quest-timeline-label");
-                row.Add(label);
-
-                IconButton startButton = null;
-                if (act.CanStart)
-                {
-                    var capturedStart = act;
-                    startButton = new IconButton { icon = "play", quiet = true, size = Size.L };
-                    startButton.AddToClassList("fm-quest-timeline-start");
-                    startButton.tooltip = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_START_A11Y", new object[] { act.Title });
-                    startButton.clicked += () =>
-                    {
-                        _audioService?.PlaySfx(SfxType.PositiveButton);
-                        StartFromTimeline(capturedStart);
-                    };
-                    row.Add(startButton);
-                }
-
-                if (!string.IsNullOrEmpty(act.ProgressLabel))
-                {
-                    var percent = new Unity.AppUI.UI.Text();
-                    percent.text = act.ProgressLabel;
-                    percent.AddToClassList("fm-quest-timeline-percent");
-                    percent.EnableInClassList("fm-quest-timeline-percent--failed", act.IsFailed);
-                    row.Add(percent);
-                }
-
-                // Interactivity & Navigation
-                string cType = act.Item?.contentType ?? string.Empty;
-                bool isNavigable = string.Equals(cType, QuestContentType.Quiz, StringComparison.OrdinalIgnoreCase) ||
-                                   string.Equals(cType, QuestContentType.FoodFact, StringComparison.OrdinalIgnoreCase) ||
-                                   string.Equals(cType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase) ||
-                                   string.Equals(cType, "CHALLENGE", StringComparison.OrdinalIgnoreCase);
-
-                // Activities are only reachable from the active quest
-                if (isNavigable && _viewModel.IsCurrentQuest)
-                {
-                    row.AddToClassList("fm-quest-timeline-row--clickable");
-
-                    var capturedAct = act;
-                    row.RegisterCallback<ClickEvent>(evt =>
-                    {
-                        // The start button only starts the mission. Stopping its ClickEvent isn't enough: UI Toolkit sends
-                        // the row a second one of its own, and the detail opened behind the confirmation
-                        if (startButton != null && startButton.worldBound.Contains(evt.position))
-                        {
-                            return;
-                        }
-                        _audioService?.PlaySfx(SfxType.PositiveButton);
-                        _viewModel?.OpenActivity(capturedAct);
-                    });
-                }
-
-                _activitiesContainer.Add(row);
+            IReadOnlyList<QuestTodoRow> todo = QuestDetailTodo.For(activities);
+            if (todo.Count == 0)
+            {
+                return;
+            }
+            string heading = _viewModel.IsCurrentQuest ? Localize("HOME_QUEST_NEXT") : Localize("QUEST_ACTIVITIES_COUNT", total - completed.Count);
+            _todoContainer.Add(FMQuestAgenda.Label(heading, "fm-quest-agenda__heading", TextSize.S));
+            foreach (QuestTodoRow row in todo)
+            {
+                _todoContainer.Add(TodoRow(row));
             }
         }
+
+        private void ShowProgress(float completed, int total)
+        {
+            if (_progressBar != null)
+            {
+                _progressBar.value = completed / total;
+            }
+            if (_progressText != null)
+            {
+                _progressText.text = Localize("KNOWLEDGE_BAR_COMPLETED", Mathf.FloorToInt(completed), total);
+            }
+        }
+
+        /// <summary>Back from completing something: the bar grows, and the new circles fill up and join the path.</summary>
+        private void AnimateNew(List<QuestActivityDisplayItem> completed, int total)
+        {
+            List<QuestActivityDisplayItem> added = completed.Where(act => act.IsNew).ToList();
+            if (added.Count == 0)
+            {
+                return;
+            }
+
+            // The rows of the container, without its heading
+            List<VisualElement> rows = _activitiesContainer.Query(className: "fm-quest-timeline-row").ToList();
+            List<Action> reveals = added.Select<QuestActivityDisplayItem, Action>(act => () => Reveal(rows, completed.IndexOf(act))).ToList();
+            _progressAnimator.Play(completed.Count - added.Count, reveals, count => ShowProgress(count, total), () =>
+            {
+                foreach (QuestActivityDisplayItem act in added)
+                {
+                    act.IsNew = false;
+                }
+            });
+        }
+
+        private static void Reveal(List<VisualElement> rows, int index)
+        {
+            VisualElement row = rows[index];
+            row.RemoveFromClassList("fm-quest-timeline-row--new");
+            row.AddToClassList("fm-quest-timeline-row--pop");
+            row.schedule.Execute(() => row.RemoveFromClassList("fm-quest-timeline-row--pop")).StartingIn(PopMs);
+
+            // A line joins two circles: it shows once both are filled
+            JoinIfFilled(rows, index - 1);
+            JoinIfFilled(rows, index);
+        }
+
+        private static void JoinIfFilled(List<VisualElement> rows, int upper)
+        {
+            if (upper < 0 || upper + 1 >= rows.Count ||
+                rows[upper].ClassListContains("fm-quest-timeline-row--new") ||
+                rows[upper + 1].ClassListContains("fm-quest-timeline-row--new"))
+            {
+                return;
+            }
+            rows[upper].Q(className: "fm-quest-timeline-line-bottom")?.RemoveFromClassList("fm-quest-timeline-line--loose");
+            rows[upper + 1].Q(className: "fm-quest-timeline-line-top")?.RemoveFromClassList("fm-quest-timeline-line--loose");
+        }
+
+        /// <summary>A step of the path already walked, joined to its neighbours (null at the ends).</summary>
+        private VisualElement CompletedRow(QuestActivityDisplayItem act, QuestActivityDisplayItem previous, QuestActivityDisplayItem next)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("fm-quest-timeline-row");
+            row.EnableInClassList("fm-quest-timeline-row--new", act.IsNew);
+
+            var track = new VisualElement { pickingMode = PickingMode.Ignore };
+            track.AddToClassList("fm-quest-timeline-track");
+            if (previous != null)
+            {
+                VisualElement line = TrackPart("fm-quest-timeline-line-top");
+                line.EnableInClassList("fm-quest-timeline-line--loose", act.IsNew || previous.IsNew);
+                track.Add(line);
+            }
+            if (next != null)
+            {
+                VisualElement line = TrackPart("fm-quest-timeline-line-bottom");
+                line.EnableInClassList("fm-quest-timeline-line--loose", act.IsNew || next.IsNew);
+                track.Add(line);
+            }
+            track.Add(TrackPart("fm-quest-timeline-node"));
+            var icon = new Icon { iconName = FMQuestAgenda.IconOf(act.Item?.contentType ?? string.Empty), pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("fm-quest-timeline-icon");
+            track.Add(icon);
+            row.Add(track);
+
+            var label = new Unity.AppUI.UI.Text { text = act.DisplayTitle, pickingMode = PickingMode.Ignore };
+            label.AddToClassList("fm-quest-timeline-label");
+            row.Add(label);
+
+            MakePressable(row, act, null);
+            return row;
+        }
+
+        private static VisualElement TrackPart(string className)
+        {
+            var part = new VisualElement { pickingMode = PickingMode.Ignore };
+            part.AddToClassList(className);
+            return part;
+        }
+
+        /// <summary>A loose circle to fill, as big as the completed ones: an activity with its state, or a type with how many are left.</summary>
+        private VisualElement TodoRow(QuestTodoRow todo)
+        {
+            QuestActivityDisplayItem act = todo.Activity;
+            var row = new VisualElement();
+            row.AddToClassList("fm-quest-agenda__row");
+
+            VisualElement circle = TrackPart("fm-quest-detail-circle");
+            circle.EnableInClassList("fm-quest-detail-circle--failed", act.IsFailed);
+            var typeIcon = new Icon { iconName = FMQuestAgenda.IconOf(act.Item.contentType ?? string.Empty), pickingMode = PickingMode.Ignore };
+            typeIcon.AddToClassList("fm-quest-detail-circle__icon");
+            circle.Add(typeIcon);
+            row.Add(circle);
+
+            VisualElement texts = TrackPart("fm-quest-agenda__texts");
+            string title = todo.Count.HasValue ? Localize(GroupKeyOf(act.Item.contentType)) : act.DisplayTitle;
+            texts.Add(FMQuestAgenda.Label(title, "fm-quest-agenda__title", TextSize.M));
+            if (act.MissionFraction.HasValue)
+            {
+                var bar = new LinearProgress { variant = Progress.Variant.Determinate, value = act.MissionFraction.Value, pickingMode = PickingMode.Ignore };
+                bar.AddToClassList("appui-progress--rounded-corners");
+                bar.AddToClassList("fm-quest-agenda__bar");
+                texts.Add(bar);
+            }
+            if (act.ScheduleDay.HasValue)
+            {
+                Unity.AppUI.UI.Text day = FMQuestAgenda.Label(FMQuestAgenda.DayText(act.ScheduleDay.Value), "fm-quest-agenda__meta", TextSize.S);
+                day.EnableInClassList("fm-quest-agenda__meta--last", act.ScheduleDay == MissionDeadlines.WindowDays);
+                texts.Add(day);
+            }
+            if (act.IsFailed)
+            {
+                texts.Add(FMQuestAgenda.Label(Localize(_viewModel.IsCurrentQuest ? "HOME_QUEST_TRY_AGAIN" : "MISSION_STATUS_FAILED"), "fm-quest-agenda__meta", TextSize.S));
+            }
+            row.Add(texts);
+
+            if (todo.Count.HasValue)
+            {
+                row.Add(FMQuestAgenda.Label(todo.Count.Value.ToString(), "fm-quest-detail-count", TextSize.M));
+            }
+
+            IconButton startButton = null;
+            if (act.CanStart)
+            {
+                startButton = new IconButton { icon = "play", quiet = true, size = Size.L };
+                startButton.AddToClassList("fm-quest-timeline-start");
+                startButton.tooltip = Localize("MISSION_START_A11Y", act.DisplayTitle);
+                startButton.clicked += () =>
+                {
+                    _audioService?.PlaySfx(SfxType.PositiveButton);
+                    StartFromTimeline(act);
+                };
+                row.Add(startButton);
+            }
+
+            bool pressable = MakePressable(row, act, startButton);
+            row.EnableInClassList("fm-quest-detail-row--static", !pressable);
+            if (pressable && startButton == null)
+            {
+                row.Add(FMQuestAgenda.RowIcon("caret-right"));
+            }
+            return row;
+        }
+
+        private static string GroupKeyOf(string contentType) =>
+            string.Equals(contentType, QuestContentType.Quiz, StringComparison.OrdinalIgnoreCase) ? "NAV_QUIZZES" : "NAV_FOOD_FACTS";
+
+        /// <summary>Opens the activity on press; false when it can't be opened (only the active quest's ones can).</summary>
+        private bool MakePressable(VisualElement row, QuestActivityDisplayItem act, IconButton startButton)
+        {
+            string type = act.Item?.contentType ?? string.Empty;
+            bool hasScreen = string.Equals(type, QuestContentType.Quiz, StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(type, QuestContentType.FoodFact, StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(type, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(type, QuestContentType.Challenge, StringComparison.OrdinalIgnoreCase);
+            if (!hasScreen || !_viewModel.IsCurrentQuest)
+            {
+                return false;
+            }
+
+            row.RegisterCallback<ClickEvent>(evt =>
+            {
+                // The start button only starts the mission. Stopping its ClickEvent isn't enough: UI Toolkit sends
+                // the row a second one of its own, and the detail opened behind the confirmation
+                if (startButton != null && startButton.worldBound.Contains(evt.position))
+                {
+                    return;
+                }
+                _audioService?.PlaySfx(SfxType.PositiveButton);
+                _viewModel?.OpenActivity(act);
+            });
+            return true;
+        }
+
+        private static string Localize(string key, params object[] args) => LocalizationSettings.StringDatabase.GetLocalizedString("UI", key, args);
 
         private async void StartFromTimeline(QuestActivityDisplayItem activity)
         {
@@ -379,21 +502,11 @@ namespace eu.foodmission.platform
         {
             if (_btnStartQuest == null || _viewModel == null) return;
 
-            // A completed quest has nothing left to start
-            _btnStartQuest.EnableInClassList("hidden", _viewModel.IsCompleted && !_viewModel.IsCurrentQuest);
-
-            if (_viewModel.IsCurrentQuest)
-            {
-                _btnStartQuest.title = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "QUEST_ACTIVE");
-                _btnStartQuest.SetEnabled(false);
-                _btnStartQuest.variant = ButtonVariant.Default;
-            }
-            else
-            {
-                _btnStartQuest.title = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "START_QUEST");
-                _btnStartQuest.SetEnabled(!_viewModel.IsStartingQuest);
-                _btnStartQuest.variant = ButtonVariant.Accent;
-            }
+            _activeTag?.EnableInClassList("hidden", !_viewModel.IsCurrentQuest);
+            // Nothing to start in the active quest, in a completed one, nor while it loads
+            _btnStartQuest.EnableInClassList("hidden", !_viewModel.CanStartQuest);
+            _btnStartQuest.title = Localize("START_QUEST");
+            _btnStartQuest.SetEnabled(!_viewModel.IsStartingQuest);
         }
 
         private void ShowChangeQuestConfirmation()
