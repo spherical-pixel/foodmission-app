@@ -166,6 +166,17 @@ namespace eu.foodmission.platform
             return false;
         }
 
+        /// <summary>Share of the quest's items done (0-1); null for a quest without items.</summary>
+        public static float? CompletedFraction(CurrentQuest quest)
+        {
+            CurrentQuestItem[] items = SortedItems(quest);
+            if (items.Length == 0)
+            {
+                return null;
+            }
+            return quest.completed ? 1f : (float)items.Count(it => it.status == CurrentQuestItemStatus.Completed) / items.Length;
+        }
+
         /// <summary>Same rule as MissionProgressState.IsStarted, for a current-quest item.</summary>
         internal static bool IsNotStarted(CurrentQuestItem it)
         {

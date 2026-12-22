@@ -166,7 +166,7 @@ namespace eu.foodmission.platform.Tests
 
             var dim1 = _vm.DisplayGroups.FirstOrDefault(g => g.Dimension.code == "DIET_CHANGES");
             Assert.IsNotNull(dim1);
-            Assert.AreEqual(3, dim1.TotalCount);
+            Assert.AreEqual(1, dim1.TotalCount, "only the user's level");
             Assert.AreEqual(1, dim1.CompletedCount);
             Assert.AreEqual(3, dim1.Quests.Count);
             Assert.IsTrue(dim1.Quests[0].IsCompleted); // q-1
@@ -239,6 +239,22 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void ToggleDimensionExpanded_ClosesTheOthers()
+        {
+            _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
+
+            _vm.ToggleDimensionExpanded("DIET_CHANGES");
+            _vm.ToggleDimensionExpanded("FOOD_WASTE");
+            CollectionAssert.AreEqual(new[] { "FOOD_WASTE" }, _vm.DisplayGroups.Where(g => g.IsExpanded).Select(g => g.Dimension.code).ToArray());
+
+            _vm.SetStatusFilter(QuestFilterStatus.Pending);
+            CollectionAssert.AreEqual(new[] { "FOOD_WASTE" }, _vm.DisplayGroups.Where(g => g.IsExpanded).Select(g => g.Dimension.code).ToArray(), "also after a rebuild");
+
+            _vm.ToggleDimensionExpanded("FOOD_WASTE");
+            Assert.IsFalse(_vm.DisplayGroups.Any(g => g.IsExpanded));
+        }
+
+        [Test]
         public void OpenQuest_InvokesOnQuestSelectedEvent()
         {
             Quest selected = null;
@@ -294,67 +310,106 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(4, _vm.DisplayGroups[0].TotalCount);
         }
 
+        // ── Active quest marked in the list (2026-12-22) ─────────────────
+
+        private static CurrentQuest CurrentQuestQ2() => new CurrentQuest
+        {
+            questId = "q-2",
+            questCode = "QUEST.DIET.INTERMEDIATE.1",
+            items = new[]
+            {
+                new CurrentQuestItem { contentType = QuestContentType.FoodFact, contentCode = "F.1", status = CurrentQuestItemStatus.Completed },
+                new CurrentQuestItem { contentType = QuestContentType.Mission, contentCode = "M.2" },
+                new CurrentQuestItem { contentType = QuestContentType.Quiz, contentCode = "Q.2", status = CurrentQuestItemStatus.Failed },
+                new CurrentQuestItem { contentType = QuestContentType.Mission, contentCode = "M.3" }
+            }
+        };
+
         [Test]
-        public void UpdateActiveQuest_WhenCurrentQuestMatches_PopulatesActiveQuestProperties()
+        public void ActiveQuest_IsMarkedWithItsProgress()
+        {
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-2" });
+
+            _vm.SetRawDataForTesting(_mockQuests, _mockProgress, CurrentQuestQ2());
+
+            QuestDisplayItem active = _vm.DisplayGroups.SelectMany(g => g.Quests).Single(q => q.IsActive);
+            Assert.AreEqual("q-2", active.Quest.id);
+            Assert.AreEqual(0.25f, active.ActiveProgress);
+        }
+
+        [Test]
+        public void ActiveQuest_WithoutCurrentQuestData_IsMarkedWithoutProgress()
+        {
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-2" });
+
+            _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
+
+            Assert.IsNull(_vm.DisplayGroups.SelectMany(g => g.Quests).Single(q => q.IsActive).ActiveProgress);
+        }
+
+        [Test]
+        public void CompletedQuest_IsNotMarkedAsActive()
         {
             _storeService.SetAppState(new AppState { userCurrentQuestId = "q-1" });
 
             _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
 
-            Assert.IsTrue(_vm.HasActiveQuest);
-            Assert.AreEqual("q-1", _vm.ActiveQuestId);
-            Assert.AreEqual("QUEST.DIET.BEGINNER.1", _vm.ActiveQuestCode);
-            Assert.AreEqual("Learn to Log Your Food", _vm.ActiveQuestTitle);
+            Assert.IsFalse(_vm.DisplayGroups.SelectMany(g => g.Quests).Any(q => q.IsActive));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task LoadDataAsync_ExpandsTheActiveQuestDimension_OnlyWhenAsked(bool expand)
+        {
+            _storeService.SetAppState(new AppState { accessToken = "t", lang = "es", userCurrentQuestId = "q-2" });
+            _mockDimensionService.Setup(d => d.GetDimension("dim-1")).Returns(_mockDimensions[0]);
+            _mockQuestService.Setup(s => s.GetQuestsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+                .ReturnsAsync((_mockQuests, null));
+            _mockQuestService.Setup(s => s.GetUserProgressListAsync(It.IsAny<string>()))
+                .ReturnsAsync((_mockProgress, null));
+
+            await _vm.LoadDataAsync(expandActiveQuest: expand);
+
+            Assert.AreEqual(expand, _vm.DisplayGroups.First(g => g.Dimension.id == "dim-1").IsExpanded);
+            Assert.IsFalse(_vm.DisplayGroups.First(g => g.Dimension.id == "dim-2").IsExpanded);
         }
 
         [Test]
-        public void UpdateActiveQuest_WithSubProgress_AccuratelySetsActivityStates()
+        public void UpperLevels_AreFolded_UnlessOneOfTheirQuestsCanBeOpened()
         {
-            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-1" });
+            _mockDimensionService.Setup(d => d.GetDimension("dim-1")).Returns(_mockDimensions[0]);
+            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-3" });
 
-            var mockQuizProg = new[]
-            {
-                new QuizProgress { quizId = "Q.1", quizCode = "Q.1", completed = true, isCorrect = true }
-            };
-            var mockMissionProg = new[]
-            {
-                new MissionProgress { missionId = "M.1", completed = false, progress = 0f }
-            };
-
-            // Quest q-1 has items: item-1 (Mission M.1, sortOrder 0), item-2 (Quiz Q.1, sortOrder 0)
-            _vm.SetRawDataForTesting(_mockQuests, null, mockQuizProg, mockMissionProg, null);
-
-            Assert.IsTrue(_vm.HasActiveQuest);
-            Assert.IsNotNull(_vm.ActiveQuestActivityStates);
-            Assert.AreEqual(2, _vm.ActiveQuestActivityStates.Length);
-            // item-1 (M.1) is false, item-2 (Q.1) is true
-            Assert.IsFalse(_vm.ActiveQuestActivityStates[0]);
-            Assert.IsTrue(_vm.ActiveQuestActivityStates[1]);
-        }
-
-        [Test]
-        public void OpenActiveQuest_WhenActiveQuestPresent_RequestsNavigation()
-        {
-            _storeService.SetAppState(new AppState { userCurrentQuestId = "q-1" });
             _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
+            QuestDisplayGroup diet = _vm.DisplayGroups.First(g => g.Dimension.id == "dim-1");
+            CollectionAssert.AreEqual(new[] { QuestLevel.Intermediate }, diet.UpperLevels, "the advanced one is active");
+            Assert.IsEmpty(diet.OpenedUpperLevels);
 
-            string requestedAction = null;
-            _vm.NavigationRequested += (action, args) => requestedAction = action;
+            _vm.SetUpperLevelOpened("DIET_CHANGES", QuestLevel.Intermediate, true);
+            _vm.SetStatusFilter(QuestFilterStatus.Pending);
+            CollectionAssert.AreEqual(new[] { QuestLevel.Intermediate }, _vm.DisplayGroups.First(g => g.Dimension.id == "dim-1").OpenedUpperLevels);
 
-            _vm.OpenActiveQuest();
-
-            Assert.AreEqual(Actions.open_quest, requestedAction);
+            _vm.SetLevelFilter(QuestLevel.Intermediate);
+            Assert.IsEmpty(_vm.DisplayGroups.Single().UpperLevels, "a level chosen in the filter is shown as asked");
         }
 
         [Test]
-        public void NavigateToQuickMealLog_RequestsQuickMealLogNavigation()
+        public void Position_IsRestoredInANewViewModel()
         {
-            string requestedAction = null;
-            _vm.NavigationRequested += (action, args) => requestedAction = action;
+            _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
+            _vm.SetStatusFilter(QuestFilterStatus.Pending);
+            _vm.ToggleDimensionExpanded("FOOD_WASTE");
+            QuestsListPosition position = _vm.CapturePosition(420f);
 
-            _vm.NavigateToQuickMealLog();
+            using var other = new QuestsViewModel(_storeService, _mockQuestService.Object, _mockDimensionService.Object,
+                questProgressionService: new QuestProgressionService { UnlockAllQuests = false });
+            other.RestorePosition(position);
+            other.SetRawDataForTesting(_mockQuests, _mockProgress);
 
-            Assert.AreEqual(Actions.open_quick_meal_log, requestedAction);
+            Assert.AreEqual(420f, position.ScrollY);
+            Assert.AreEqual(QuestFilterStatus.Pending, other.SelectedStatus);
+            Assert.IsTrue(other.DisplayGroups.First(g => g.Dimension.code == "FOOD_WASTE").IsExpanded);
+            Assert.IsFalse(other.DisplayGroups.First(g => g.Dimension.code == "DIET_CHANGES").IsExpanded);
         }
 
         private static Quest[] SameDifficultyChain() => new[]
@@ -524,7 +579,7 @@ namespace eu.foodmission.platform.Tests
             QuestDisplayGroup diet = _vm.DisplayGroups.Single();
             CollectionAssert.AreEquivalent(new[] { "b2", "a1" }, diet.Quests.Select(q => q.Quest.id).ToArray(), "the active quest stays");
             Assert.AreEqual(1, diet.PreviousLevelsCount);
-            Assert.AreEqual(3, diet.TotalCount);
+            Assert.AreEqual(1, diet.TotalCount, "only the user's level");
 
             _vm.TogglePreviousLevels(DimensionCode.DietChanges);
             Assert.AreEqual(3, _vm.DisplayGroups.Single().Quests.Count);

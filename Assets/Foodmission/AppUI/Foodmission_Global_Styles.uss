@@ -1436,6 +1436,7 @@
 .fm-groups-item .fm-full-button,
 .fm-group-member-item .fm-full-button,
 .fm-quiz-item-content .fm-full-button,
+.fm-quest-item .fm-full-button,
 .fm-active-quest-card .fm-full-button {
     position: absolute;
     width: 100%;

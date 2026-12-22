@@ -40,6 +40,21 @@ namespace eu.foodmission.platform
         public LevelLock LevelLock { get; set; }
         public string PreviousQuestTitle { get; set; }
         public float Progress { get; set; }
+        /// <summary>The user's current quest, not completed yet.</summary>
+        public bool IsActive { get; set; }
+        /// <summary>Active quest only: share of its items done (0-1), null when unknown.</summary>
+        public float? ActiveProgress { get; set; }
+    }
+
+    /// <summary>What the list looked like when a quest was opened, to find it the same on the way back.</summary>
+    public class QuestsListPosition
+    {
+        public string Level { get; set; }
+        public string Status { get; set; }
+        public string[] ExpandedDimensions { get; set; } = Array.Empty<string>();
+        public string[] PreviousLevelsDimensions { get; set; } = Array.Empty<string>();
+        public string[] OpenedUpperLevels { get; set; } = Array.Empty<string>();
+        public float ScrollY { get; set; }
     }
 
     public class QuestDisplayGroup
@@ -47,12 +62,16 @@ namespace eu.foodmission.platform
         public Dimension Dimension { get; set; }
         /// <summary>The user's level in this dimension (null for the fallback group without a dimension).</summary>
         public string UserLevel { get; set; }
+        /// <summary>Counts only the user's level in the dimension, or the level chosen in the filter.</summary>
         public int TotalCount { get; set; }
         public int CompletedCount { get; set; }
         public bool IsExpanded { get; set; } = false;
         /// <summary>Items below the user's level in this dimension (hidden unless ShowsPreviousLevels); 0 = no row.</summary>
         public int PreviousLevelsCount { get; set; }
         public bool ShowsPreviousLevels { get; set; }
+        /// <summary>Levels whose quests are all above the user's level: folded into one row unless opened.</summary>
+        public IReadOnlyList<string> UpperLevels { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> OpenedUpperLevels { get; set; } = Array.Empty<string>();
         public List<QuestDisplayItem> Quests { get; set; } = new List<QuestDisplayItem>();
     }
 
@@ -86,35 +105,19 @@ namespace eu.foodmission.platform
         [ObservableProperty]
         private bool _hasGoalHiddenContent;
 
-        [ObservableProperty]
-        private bool _hasActiveQuest;
-
-        [ObservableProperty]
-        private string _activeQuestTitle = "";
-
-        [ObservableProperty]
-        private string _activeQuestCode = "";
-
-        [ObservableProperty]
-        private string _activeQuestId = "";
-
-        [ObservableProperty]
-        private bool[] _activeQuestActivityStates = Array.Empty<bool>();
-
         private readonly IQuestService _questService;
         private readonly IDimensionService _dimensionService;
-        private readonly IQuizService _quizService;
-        private readonly IMissionService _missionService;
-        private readonly IChallengeService _challengeService;
+        private readonly IGamificationService _gamificationService;
         private readonly IQuestProgressionService _questProgressionService;
         private readonly HashSet<string> _expandedDimensionCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _shownPreviousLevelDimensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Keys from UpperLevelKey.</summary>
+        private readonly HashSet<string> _openedUpperLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         private Quest[] _rawQuests = Array.Empty<Quest>();
         private QuestProgress[] _rawProgress = Array.Empty<QuestProgress>();
-        private QuizProgress[] _rawQuizProgress = Array.Empty<QuizProgress>();
-        private MissionProgress[] _rawMissionProgress = Array.Empty<MissionProgress>();
-        private ChallengeProgress[] _rawChallengeProgress = Array.Empty<ChallengeProgress>();
+        private CurrentQuest _currentQuest;
         private string _lastLoadedLang;
 
         public event Action<Quest> OnQuestSelected;
@@ -123,16 +126,12 @@ namespace eu.foodmission.platform
             IStoreService storeService,
             IQuestService questService,
             IDimensionService dimensionService,
-            IQuizService quizService = null,
-            IMissionService missionService = null,
-            IChallengeService challengeService = null,
+            IGamificationService gamificationService = null,
             IQuestProgressionService questProgressionService = null) : base(storeService)
         {
             _questService = questService;
             _dimensionService = dimensionService;
-            _quizService = quizService ?? App.current?.services?.GetService<IQuizService>();
-            _missionService = missionService ?? App.current?.services?.GetService<IMissionService>();
-            _challengeService = challengeService ?? App.current?.services?.GetService<IChallengeService>();
+            _gamificationService = gamificationService ?? App.current?.services?.GetService<IGamificationService>();
             _questProgressionService = questProgressionService ?? App.current?.services?.GetService<IQuestProgressionService>() ?? new QuestProgressionService();
 
             if (_store != null)
@@ -143,7 +142,10 @@ namespace eu.foodmission.platform
                     tuple =>
                     {
                         OnLanguageChanged(tuple.lang);
-                        UpdateActiveQuest(tuple.userCurrentQuestId);
+                        if (_rawQuests.Length > 0)
+                        {
+                            RebuildDisplayGroups();
+                        }
                     }
                 );
             }
@@ -158,7 +160,8 @@ namespace eu.foodmission.platform
             }
         }
 
-        public async Task LoadDataAsync(bool forceRefresh = false)
+        /// <param name="expandActiveQuest">Opens the dimension of the active quest once loaded.</param>
+        public async Task LoadDataAsync(bool forceRefresh = false, bool expandActiveQuest = false)
         {
             if (_isLoading) return;
 
@@ -184,28 +187,17 @@ namespace eu.foodmission.platform
                         ? _questService.GetUserProgressListAsync()
                         : Task.FromResult<(QuestProgress[], ApiErrorResponse)>((null, null));
 
-                Task<(QuizProgress[] Result, ApiErrorResponse Error)> quizProgressTask =
-                    _quizService != null
-                        ? _quizService.GetUserProgressListAsync()
-                        : Task.FromResult<(QuizProgress[], ApiErrorResponse)>((null, null));
+                Task<(CurrentQuest Result, ApiErrorResponse Error)> currentQuestTask =
+                    _gamificationService != null && !string.IsNullOrEmpty(_storeService?.GetAppState()?.userCurrentQuestId)
+                        ? _gamificationService.GetCurrentQuestAsync()
+                        : Task.FromResult<(CurrentQuest, ApiErrorResponse)>((null, null));
 
-                Task<(MissionProgress[] Result, ApiErrorResponse Error)> missionProgressTask =
-                    _missionService != null
-                        ? _missionService.GetUserProgressListAsync()
-                        : Task.FromResult<(MissionProgress[], ApiErrorResponse)>((null, null));
-
-                Task<(ChallengeProgress[] Result, ApiErrorResponse Error)> challengeProgressTask =
-                    _challengeService != null
-                        ? _challengeService.GetUserProgressListAsync()
-                        : Task.FromResult<(ChallengeProgress[], ApiErrorResponse)>((null, null));
-
-                await Task.WhenAll(questsTask, progressTask, quizProgressTask, missionProgressTask, challengeProgressTask);
+                await Task.WhenAll(questsTask, progressTask, currentQuestTask);
 
                 var questsResponse = await questsTask;
                 var progressResponse = await progressTask;
-                var quizResponse = await quizProgressTask;
-                var missionResponse = await missionProgressTask;
-                var challengeResponse = await challengeProgressTask;
+                // Only the active quest's progress depends on it: without it, the quest is marked all the same
+                var currentQuestResponse = await currentQuestTask;
 
                 if (questsResponse.Error != null)
                 {
@@ -217,11 +209,12 @@ namespace eu.foodmission.platform
 
                 _rawQuests = questsResponse.Result ?? Array.Empty<Quest>();
                 _rawProgress = progressResponse.Result ?? Array.Empty<QuestProgress>();
-                _rawQuizProgress = quizResponse.Result ?? Array.Empty<QuizProgress>();
-                _rawMissionProgress = missionResponse.Result ?? Array.Empty<MissionProgress>();
-                _rawChallengeProgress = challengeResponse.Result ?? Array.Empty<ChallengeProgress>();
+                _currentQuest = currentQuestResponse.Result;
 
-                UpdateActiveQuest();
+                if (expandActiveQuest)
+                {
+                    ExpandActiveQuestDimension();
+                }
                 RebuildDisplayGroups();
             }
             catch (Exception ex)
@@ -266,16 +259,28 @@ namespace eu.foodmission.platform
             RebuildDisplayGroups();
         }
 
+        /// <summary>Remembers it for the next rebuild; the screen shows or hides the rows itself.</summary>
+        public void SetUpperLevelOpened(string dimensionCodeOrId, string level, bool opened)
+        {
+            string key = UpperLevelKey(dimensionCodeOrId, level);
+            if (opened)
+            {
+                _openedUpperLevels.Add(key);
+            }
+            else
+            {
+                _openedUpperLevels.Remove(key);
+            }
+        }
+
+        /// <summary>One dimension open at a time: opening one closes the others.</summary>
         public void ToggleDimensionExpanded(string dimensionCodeOrId)
         {
             if (string.IsNullOrEmpty(dimensionCodeOrId)) return;
 
             bool wasExpanded = _expandedDimensionCodes.Contains(dimensionCodeOrId);
-            if (wasExpanded)
-            {
-                _expandedDimensionCodes.Remove(dimensionCodeOrId);
-            }
-            else
+            _expandedDimensionCodes.Clear();
+            if (!wasExpanded)
             {
                 _expandedDimensionCodes.Add(dimensionCodeOrId);
             }
@@ -285,11 +290,7 @@ namespace eu.foodmission.platform
                 foreach (var g in _displayGroups)
                 {
                     string code = g.Dimension?.code ?? g.Dimension?.id;
-                    if (string.Equals(code, dimensionCodeOrId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        g.IsExpanded = !wasExpanded;
-                        break;
-                    }
+                    g.IsExpanded = !wasExpanded && string.Equals(code, dimensionCodeOrId, StringComparison.OrdinalIgnoreCase);
                 }
             }
         }
@@ -322,17 +323,68 @@ namespace eu.foodmission.platform
         public void SetRawDataForTesting(
             Quest[] quests,
             QuestProgress[] progress,
-            QuizProgress[] quizProgress = null,
-            MissionProgress[] missionProgress = null,
-            ChallengeProgress[] challengeProgress = null)
+            CurrentQuest currentQuest = null)
         {
             _rawQuests = quests ?? Array.Empty<Quest>();
             _rawProgress = progress ?? Array.Empty<QuestProgress>();
-            _rawQuizProgress = quizProgress ?? Array.Empty<QuizProgress>();
-            _rawMissionProgress = missionProgress ?? Array.Empty<MissionProgress>();
-            _rawChallengeProgress = challengeProgress ?? Array.Empty<ChallengeProgress>();
-            UpdateActiveQuest();
+            _currentQuest = currentQuest;
             RebuildDisplayGroups();
+        }
+
+        public QuestsListPosition CapturePosition(float scrollY)
+        {
+            return new QuestsListPosition
+            {
+                Level = _selectedLevel,
+                Status = _selectedStatus,
+                ExpandedDimensions = _expandedDimensionCodes.ToArray(),
+                PreviousLevelsDimensions = _shownPreviousLevelDimensions.ToArray(),
+                OpenedUpperLevels = _openedUpperLevels.ToArray(),
+                ScrollY = scrollY
+            };
+        }
+
+        /// <summary>Before loading the data.</summary>
+        public void RestorePosition(QuestsListPosition position)
+        {
+            if (position == null)
+            {
+                return;
+            }
+            SelectedLevel = position.Level;
+            SelectedStatus = position.Status;
+            _expandedDimensionCodes.Clear();
+            _expandedDimensionCodes.UnionWith(position.ExpandedDimensions);
+            _shownPreviousLevelDimensions.Clear();
+            _shownPreviousLevelDimensions.UnionWith(position.PreviousLevelsDimensions);
+            _openedUpperLevels.Clear();
+            _openedUpperLevels.UnionWith(position.OpenedUpperLevels);
+        }
+
+        private static bool IsQuest(Quest quest, string idOrCode)
+        {
+            return quest != null && !string.IsNullOrEmpty(idOrCode) &&
+                   (string.Equals(idOrCode, quest.id, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(idOrCode, quest.code, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void ExpandActiveQuestDimension()
+        {
+            string currentQuestId = _storeService?.GetAppState()?.userCurrentQuestId;
+            Quest active = _rawQuests.FirstOrDefault(q => IsQuest(q, currentQuestId));
+            if (active == null || string.IsNullOrEmpty(active.dimensionId))
+            {
+                return;
+            }
+            Dimension dimension = _dimensionService?.GetDimension(active.dimensionId);
+            _expandedDimensionCodes.Add(dimension?.code ?? active.dimensionId);
+        }
+
+        private float? ActiveProgressOf(Quest quest)
+        {
+            return IsQuest(quest, _currentQuest?.questId) || IsQuest(quest, _currentQuest?.questCode)
+                ? CurrentQuestView.CompletedFraction(_currentQuest)
+                : null;
         }
 
         private void RebuildDisplayGroups()
@@ -391,9 +443,7 @@ namespace eu.foodmission.platform
                 float progressVal = progState?.ProgressPercent ?? 0f;
                 string prevTitle = progState?.PreviousQuest?.GetDisplayName();
 
-                bool isActive = !string.IsNullOrEmpty(currentQuestId) &&
-                                (string.Equals(currentQuestId, q.id, StringComparison.OrdinalIgnoreCase) ||
-                                 string.Equals(currentQuestId, q.code, StringComparison.OrdinalIgnoreCase));
+                bool isActive = IsQuest(q, currentQuestId);
 
                 ContentLockReason lockReason = progState?.LockReason ?? ContentLockReason.None;
                 if (isActive)
@@ -435,7 +485,9 @@ namespace eu.foodmission.platform
                     LevelLock = levelLock,
                     IsPreviousLevel = hidePreviousLevels && gate.IsPreviousLevel(gate.DimensionById(q.dimensionId), q.level, !isCompleted && (isActive || progressVal > 0f)),
                     PreviousQuestTitle = prevTitle,
-                    Progress = progressVal
+                    Progress = progressVal,
+                    IsActive = isActive && !isCompleted,
+                    ActiveProgress = isActive && !isCompleted ? ActiveProgressOf(q) : null
                 });
             }
 
@@ -482,23 +534,27 @@ namespace eu.foodmission.platform
 
                     dimItems.Sort(CompareQuestDisplayItems);
 
-                    int dimTotal = dimItems.Count;
-                    int dimCompleted = dimItems.Count(it => it.IsCompleted);
+                    string userLevel = gate.UserLevel(dim);
+                    List<QuestDisplayItem> counted = hidePreviousLevels ? OfLevel(dimItems, userLevel) : dimItems;
 
                     bool isExpanded = _expandedDimensionCodes.Contains(dim.code) ||
                                       (!string.IsNullOrEmpty(dim.id) && _expandedDimensionCodes.Contains(dim.id));
                     bool showsPreviousLevels = PreviousLevels.IsShown(_shownPreviousLevelDimensions, dim);
+                    // Like the previous levels, only folded with the "All" level filter
+                    List<string> upperLevels = hidePreviousLevels ? UpperLevelsOf(dimItems) : new List<string>();
                     int previousLevelsCount = dimItems.Count(it => it.IsPreviousLevel);
 
                     groups.Add(new QuestDisplayGroup
                     {
                         Dimension = dim,
-                        UserLevel = gate.UserLevel(dim),
-                        TotalCount = dimTotal,
-                        CompletedCount = dimCompleted,
+                        UserLevel = userLevel,
+                        TotalCount = counted.Count,
+                        CompletedCount = counted.Count(it => it.IsCompleted),
                         IsExpanded = isExpanded,
                         PreviousLevelsCount = previousLevelsCount,
                         ShowsPreviousLevels = showsPreviousLevels,
+                        UpperLevels = upperLevels,
+                        OpenedUpperLevels = upperLevels.Where(level => _openedUpperLevels.Contains(UpperLevelKey(dim.code ?? dim.id, level))).ToList(),
                         Quests = PreviousLevels.Visible(dimItems, it => it.IsPreviousLevel, showsPreviousLevels, out _)
                     });
                 }
@@ -520,6 +576,26 @@ namespace eu.foodmission.platform
             }
 
             DisplayGroups = groups;
+        }
+
+        /// <summary>A level with something the user can open (e.g. the active quest) is listed as usual.</summary>
+        private static List<string> UpperLevelsOf(List<QuestDisplayItem> items)
+        {
+            return items
+                .Where(it => ContentLevel.Normalize(it.Quest?.level) != null)
+                .GroupBy(it => ContentLevel.Normalize(it.Quest.level))
+                .Where(level => level.All(it => it.LockReason == ContentLockReason.Level))
+                .Select(level => level.Key)
+                .ToList();
+        }
+
+        private static string UpperLevelKey(string dimensionCodeOrId, string level) => $"{dimensionCodeOrId}|{level}";
+
+        /// <summary>The quests of the level, or all of them when there is none (never "0/0").</summary>
+        private static List<QuestDisplayItem> OfLevel(List<QuestDisplayItem> items, string level)
+        {
+            List<QuestDisplayItem> ofLevel = items.Where(it => string.Equals(it.Quest?.level, level, StringComparison.OrdinalIgnoreCase)).ToList();
+            return ofLevel.Count > 0 ? ofLevel : items;
         }
 
         private static int GetLevelOrder(string level)
@@ -552,14 +628,7 @@ namespace eu.foodmission.platform
             if (a == null) return 1;
             if (b == null) return -1;
 
-            // Quests above the user's level go last; sequence-locked ones keep their place in the chain
-            int lockA = a.LockReason == ContentLockReason.Level ? 1 : 0;
-            int lockB = b.LockReason == ContentLockReason.Level ? 1 : 0;
-            if (lockA != lockB)
-            {
-                return lockA.CompareTo(lockB);
-            }
-
+            // By level first, as the list has a heading per level (the locked ones are above the user's, so they go last)
             int levelA = GetLevelOrder(a.Quest?.level);
             int levelB = GetLevelOrder(b.Quest?.level);
             if (levelA != levelB)
@@ -571,176 +640,6 @@ namespace eu.foodmission.platform
                 return seqA.CompareTo(seqB);
 
             return string.Compare(a.Quest?.code, b.Quest?.code, StringComparison.OrdinalIgnoreCase);
-        }
-
-        public void UpdateActiveQuest(string activeQuestId = null)
-        {
-            activeQuestId ??= _storeService?.GetAppState()?.userCurrentQuestId;
-            if (string.IsNullOrEmpty(activeQuestId) || _rawQuests == null || _rawQuests.Length == 0)
-            {
-                HasActiveQuest = false;
-                ActiveQuestTitle = "";
-                ActiveQuestCode = "";
-                ActiveQuestId = "";
-                ActiveQuestActivityStates = Array.Empty<bool>();
-                return;
-            }
-
-            var activeQuest = _rawQuests.FirstOrDefault(q =>
-                string.Equals(q.id, activeQuestId, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(q.code, activeQuestId, StringComparison.OrdinalIgnoreCase));
-
-            if (activeQuest == null)
-            {
-                HasActiveQuest = false;
-                return;
-            }
-
-            ActiveQuestTitle = activeQuest.GetDisplayName();
-            ActiveQuestCode = activeQuest.code ?? "";
-            ActiveQuestId = activeQuest.id ?? activeQuestId;
-
-            int totalItems = activeQuest.items != null ? activeQuest.items.Length : 0;
-            if (totalItems > 0)
-            {
-                var progress = _rawProgress?.FirstOrDefault(p =>
-                    string.Equals(p.questId, activeQuest.id, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(p.questCode, activeQuest.code, StringComparison.OrdinalIgnoreCase));
-
-                float progressPct = progress != null ? progress.progress : 0f;
-                bool isCompleted = progress != null && (progress.completed || progressPct >= 100f);
-
-                var items = activeQuest.items.OrderBy(it => it.sortOrder).ToArray();
-
-                var completedQuizCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (_rawQuizProgress != null)
-                {
-                    foreach (var qp in _rawQuizProgress)
-                    {
-                        if (qp == null) continue;
-                        if (qp.completed && (qp.isCorrect == null || qp.isCorrect == true))
-                        {
-                            if (!string.IsNullOrEmpty(qp.quizId)) completedQuizCodes.Add(qp.quizId);
-                            if (!string.IsNullOrEmpty(qp.quizCode)) completedQuizCodes.Add(qp.quizCode);
-                        }
-                    }
-                }
-
-                var completedMissionCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (_rawMissionProgress != null)
-                {
-                    foreach (var mp in _rawMissionProgress)
-                    {
-                        if (mp == null) continue;
-                        if (MissionProgressState.IsCompleted(mp))
-                        {
-                            if (!string.IsNullOrEmpty(mp.missionId))
-                            {
-                                completedMissionCodes.Add(mp.missionId);
-                                string code = _missionService?.GetCachedCode(mp.missionId);
-                                if (!string.IsNullOrEmpty(code)) completedMissionCodes.Add(code);
-                            }
-                            if (!string.IsNullOrEmpty(mp.missionCode)) completedMissionCodes.Add(mp.missionCode);
-                            if (!string.IsNullOrEmpty(mp.missionTitle)) completedMissionCodes.Add(mp.missionTitle);
-                        }
-                    }
-                }
-
-                var completedChallengeCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (_rawChallengeProgress != null)
-                {
-                    foreach (var cp in _rawChallengeProgress)
-                    {
-                        if (cp == null) continue;
-                        if (cp.completed || cp.progress >= 100f)
-                        {
-                            if (!string.IsNullOrEmpty(cp.challengeId))
-                            {
-                                completedChallengeCodes.Add(cp.challengeId);
-                                string code = _challengeService?.GetCachedCode(cp.challengeId);
-                                if (!string.IsNullOrEmpty(code)) completedChallengeCodes.Add(code);
-                            }
-                            if (!string.IsNullOrEmpty(cp.challengeCode)) completedChallengeCodes.Add(cp.challengeCode);
-                            if (!string.IsNullOrEmpty(cp.challengeTitle)) completedChallengeCodes.Add(cp.challengeTitle);
-                        }
-                    }
-                }
-
-                bool hasAnySubProgress = completedQuizCodes.Count > 0 || completedMissionCodes.Count > 0 || completedChallengeCodes.Count > 0;
-                var states = new bool[totalItems];
-
-                if (isCompleted)
-                {
-                    for (int i = 0; i < totalItems; i++) states[i] = true;
-                }
-                else if (hasAnySubProgress)
-                {
-                    for (int i = 0; i < totalItems; i++)
-                    {
-                        var it = items[i];
-                        if (it == null) continue;
-
-                        bool isItemCompleted = false;
-                        string cType = it.contentType ?? string.Empty;
-                        string code = it.contentCode ?? string.Empty;
-
-                        if (string.Equals(cType, QuestContentType.Quiz, StringComparison.OrdinalIgnoreCase))
-                        {
-                            isItemCompleted = completedQuizCodes.Contains(code);
-                        }
-                        else if (string.Equals(cType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase))
-                        {
-                            isItemCompleted = completedMissionCodes.Contains(code) ||
-                                              (!string.IsNullOrEmpty(it.label) && completedMissionCodes.Contains(it.label));
-                        }
-                        else if (string.Equals(cType, "CHALLENGE", StringComparison.OrdinalIgnoreCase) ||
-                                 string.Equals(cType, QuestContentType.Challenge, StringComparison.OrdinalIgnoreCase))
-                        {
-                            isItemCompleted = completedChallengeCodes.Contains(code) ||
-                                              (!string.IsNullOrEmpty(it.label) && completedChallengeCodes.Contains(it.label));
-                        }
-
-                        states[i] = isItemCompleted;
-                    }
-                }
-                else
-                {
-                    int completedCount = Mathf.Clamp(Mathf.RoundToInt((progressPct / 100f) * totalItems), 0, totalItems);
-                    for (int i = 0; i < completedCount; i++) states[i] = true;
-                }
-                ActiveQuestActivityStates = states;
-            }
-            else
-            {
-                ActiveQuestActivityStates = Array.Empty<bool>();
-            }
-
-            HasActiveQuest = true;
-        }
-
-        public void OpenActiveQuest()
-        {
-            if (!HasActiveQuest) return;
-            var quest = _rawQuests?.FirstOrDefault(q =>
-                string.Equals(q.id, ActiveQuestId, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(q.code, ActiveQuestCode, StringComparison.OrdinalIgnoreCase));
-
-            if (quest != null)
-            {
-                OpenQuest(quest);
-            }
-            else
-            {
-                var args = new List<Argument>();
-                if (!string.IsNullOrEmpty(ActiveQuestCode)) args.Add(new Argument("code", ActiveQuestCode));
-                if (!string.IsNullOrEmpty(ActiveQuestId)) args.Add(new Argument("id", ActiveQuestId));
-                RaiseNavigationRequested(Actions.open_quest, args.ToArray());
-            }
-        }
-
-        public void NavigateToQuickMealLog()
-        {
-            RaiseNavigationRequested(Actions.open_quick_meal_log);
         }
     }
 }

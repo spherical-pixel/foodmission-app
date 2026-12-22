@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using eu.foodmission.platform.Components;
 using Unity.AppUI.MVVM;
 using Unity.AppUI.Navigation;
+using Unity.AppUI.Navigation.Generated;
 using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -39,7 +41,25 @@ namespace eu.foodmission.platform
         private Unity.AppUI.UI.Text _emptyStateText;
         private VisualElement _groupsContainer;
         private FMGoalsFilterHint _goalsHint;
-        private FMActiveQuestCard _activeQuestBanner;
+        private VisualElement _bottomPadding;
+
+        /// <summary>Set when a quest is opened from the list; used only when coming back from it.</summary>
+        private static QuestsListPosition s_openedFrom;
+
+        private const float ScrollMargin = 24f;
+        // The banners load after the list and push it down: the position is kept for a while
+        private const long HoldScrollMs = 1500;
+        private const int ScrollAnimationMs = 350;
+
+        /// <summary>One per dimension: shows it open or closed, as its group says.</summary>
+        private readonly List<Action> _expansionViews = new List<Action>();
+        private bool _positionPending;
+        private float? _restoreScrollY;
+        private VisualElement _activeRow;
+        private VisualElement _activeGroup;
+        private Func<float> _heldScroll;
+        private IVisualElementScheduledItem _holdTimeout;
+        private UnityEngine.UIElements.Experimental.ValueAnimation<float> _scrollAnimation;
 
         public QuestsScreen()
         {
@@ -52,17 +72,14 @@ namespace eu.foodmission.platform
 
             CacheUIElements();
             RegisterManualEvents();
+            // The user's own scroll always wins
+            scrollView.RegisterCallback<PointerDownEvent>(_ => StopScrolling(), TrickleDown.TrickleDown);
+            scrollView.RegisterCallback<WheelEvent>(_ => StopScrolling(), TrickleDown.TrickleDown);
         }
 
         private void CacheUIElements()
         {
-            _activeQuestBanner = contentContainer.Q<FMActiveQuestCard>("active-quest-banner");
-            if (_activeQuestBanner != null)
-            {
-                _activeQuestBanner.Clicked += () => _viewModel?.OpenActiveQuest();
-                _activeQuestBanner.QuickMealClicked += () => _viewModel?.NavigateToQuickMealLog();
-            }
-
+            _bottomPadding = contentContainer.Q(className: "fm-bottom-nav-padding");
             _groupLevelFilters = contentContainer.Q<ActionGroup>("group-level-filters");
             _groupStatusFilters = contentContainer.Q<ActionGroup>("group-status-filters");
 
@@ -102,17 +119,24 @@ namespace eu.foodmission.platform
             base.OnEnter(controller, destination, args);
             UpdateFilterStates();
             schedule.Execute(UpdateFilterStates);
-            _ = _viewModel?.LoadDataAsync();
+
+            // currentDestination is still the screen being left
+            bool isBack = s_openedFrom != null && controller?.currentDestination != null &&
+                          controller.currentDestination.name == Destinations.quest_detail;
+            if (isBack)
+            {
+                _viewModel?.RestorePosition(s_openedFrom);
+                _restoreScrollY = s_openedFrom.ScrollY;
+            }
+            s_openedFrom = null;
+            _positionPending = true;
+            _ = _viewModel?.LoadDataAsync(expandActiveQuest: !isBack);
         }
 
         protected override void OnViewModelBound()
         {
             base.OnViewModelBound();
             TrackLoadingOverlay(() => _viewModel.IsLoading, nameof(QuestsViewModel.IsLoading));
-            if (_activeQuestBanner == null)
-            {
-                CacheUIElements();
-            }
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -124,7 +148,6 @@ namespace eu.foodmission.platform
             }
             UpdateFilterStates();
             RebuildHierarchy();
-            UpdateActiveQuestBanner();
         }
 
         protected override void OnViewModelUnbinding()
@@ -137,7 +160,7 @@ namespace eu.foodmission.platform
                     _goalsHint.clicked -= OnGoalsHintClicked;
                 }
             }
-            _activeQuestBanner = null;
+            StopScrolling();
             base.OnViewModelUnbinding();
         }
 
@@ -150,12 +173,6 @@ namespace eu.foodmission.platform
             else if (e.PropertyName == nameof(_viewModel.SelectedLevel) || e.PropertyName == nameof(_viewModel.SelectedStatus))
             {
                 UpdateFilterStates();
-            }
-            else if (e.PropertyName == nameof(_viewModel.HasActiveQuest) ||
-                     e.PropertyName == nameof(_viewModel.ActiveQuestTitle) ||
-                     e.PropertyName == nameof(_viewModel.ActiveQuestActivityStates))
-            {
-                UpdateActiveQuestBanner();
             }
             else if (e.PropertyName == nameof(_viewModel.ErrorDetail))
             {
@@ -194,7 +211,12 @@ namespace eu.foodmission.platform
         {
             _goalsHint?.SetVisible(_viewModel?.HasGoalHiddenContent == true);
             if (_groupsContainer == null) return;
+            // What it was scrolling to is about to go
+            StopScrolling();
             _groupsContainer.Clear();
+            _expansionViews.Clear();
+            _activeRow = null;
+            _activeGroup = null;
 
             var groups = _viewModel?.DisplayGroups;
             if (groups == null || groups.Count == 0)
@@ -246,35 +268,33 @@ namespace eu.foodmission.platform
                 var chevron = new Icon();
                 chevron.AddToClassList("fm-quizzes-dim-chevron");
                 chevron.iconName = "caret-down";
-                if (!group.IsExpanded)
-                {
-                    chevron.AddToClassList("fm-quizzes-dim-chevron--collapsed");
-                }
                 row.Add(chevron);
 
                 // Dimension Content Container
                 var dimContent = new VisualElement();
                 dimContent.AddToClassList("fm-quizzes-dim-content");
-                if (!group.IsExpanded)
+                void ShowExpansion()
                 {
-                    dimContent.AddToClassList("fm-quizzes-dim-content--hidden");
+                    chevron.EnableInClassList("fm-quizzes-dim-chevron--collapsed", !group.IsExpanded);
+                    dimContent.EnableInClassList("fm-quizzes-dim-content--hidden", !group.IsExpanded);
                 }
+                ShowExpansion();
+                _expansionViews.Add(ShowExpansion);
 
                 string dimCode = group.Dimension?.code ?? group.Dimension?.id;
                 dimHeader.RegisterCallback<ClickEvent>(_ =>
                 {
-                    group.IsExpanded = !group.IsExpanded;
+                    float headerY = ScreenY(dimBox);
+                    // Opening it closes the others
+                    _viewModel?.ToggleDimensionExpanded(dimCode);
+                    foreach (Action showExpansion in _expansionViews)
+                    {
+                        showExpansion();
+                    }
                     if (group.IsExpanded)
                     {
-                        chevron.RemoveFromClassList("fm-quizzes-dim-chevron--collapsed");
-                        dimContent.RemoveFromClassList("fm-quizzes-dim-content--hidden");
+                        ScrollToOpenedGroup(dimBox, dimContent, headerY);
                     }
-                    else
-                    {
-                        chevron.AddToClassList("fm-quizzes-dim-chevron--collapsed");
-                        dimContent.AddToClassList("fm-quizzes-dim-content--hidden");
-                    }
-                    _viewModel?.ToggleDimensionExpanded(dimCode);
                 });
 
                 dimBox.Add(dimHeader);
@@ -291,25 +311,32 @@ namespace eu.foodmission.platform
 
                 if (group.Quests != null)
                 {
+                    // With a level chosen in the filter, all the quests are of that level
+                    bool hasLevelHeadings = _viewModel?.SelectedLevel == QuestFilterLevel.All;
+                    string headingLevel = null;
+                    VisualElement levelContainer = cardsContainer;
                     foreach (var qItem in group.Quests)
                     {
                         if (qItem?.Quest == null) continue;
 
+                        string level = ContentLevel.Normalize(qItem.Quest.level);
+                        if (hasLevelHeadings && level != null && level != headingLevel)
+                        {
+                            headingLevel = level;
+                            levelContainer = AddLevel(cardsContainer, group, dimCode, level);
+                        }
+
                         var questCard = new FMItemQuest();
                         questCard.Text = qItem.Quest.GetDisplayName();
 
-                        if (qItem.Quest.items != null && qItem.Quest.items.Length > 0)
-                        {
-                            questCard.SetSubtitle(LocalizationSettings.StringDatabase.GetLocalizedString("UI", "QUEST_ACTIVITIES_COUNT", new object[] { qItem.Quest.items.Length }));
-                        }
-                        else if (!string.IsNullOrEmpty(qItem.Quest.description))
-                        {
-                            questCard.SetSubtitle(qItem.Quest.description);
-                        }
-
-                        questCard.SetLevel(qItem.Quest.level);
                         questCard.SetCompleted(qItem.IsCompleted);
                         questCard.SetLocked(qItem.IsLocked);
+                        questCard.SetActive(qItem.IsActive, qItem.ActiveProgress);
+                        if (qItem.IsActive)
+                        {
+                            _activeRow = questCard;
+                            _activeGroup = dimBox;
+                        }
 
                         var questRef = qItem.Quest;
                         bool isLocked = qItem.IsLocked;
@@ -334,11 +361,12 @@ namespace eu.foodmission.platform
                             }
                             else
                             {
+                                s_openedFrom = _viewModel?.CapturePosition(scrollView.scrollOffset.y);
                                 _viewModel?.OpenQuest(questRef);
                             }
                         };
 
-                        cardsContainer.Add(questCard);
+                        levelContainer.Add(questCard);
                     }
                 }
 
@@ -346,6 +374,173 @@ namespace eu.foodmission.platform
                 dimBox.Add(dimContent);
                 _groupsContainer.Add(dimBox);
             }
+
+            if (_positionPending)
+            {
+                _positionPending = false;
+                ScrollToStart();
+            }
+        }
+
+        /// <summary>Adds the level's heading, or its row to unfold when it is above the user's. Returns where its quests go.</summary>
+        private VisualElement AddLevel(VisualElement cards, QuestDisplayGroup group, string dimCode, string level)
+        {
+            if (!group.UpperLevels.Contains(level))
+            {
+                cards.Add(LevelHeading(level));
+                return cards;
+            }
+
+            bool isOpened = group.OpenedUpperLevels.Contains(level);
+            int count = group.Quests.Count(q => ContentLevel.Normalize(q?.Quest?.level) == level);
+            var quests = new VisualElement();
+            var row = new Unity.AppUI.UI.Button
+            {
+                title = $"{LevelName(level)} ({count})",
+                leadingIcon = "lock",
+                quiet = true,
+                size = Size.M
+            };
+            row.AddToClassList(PreviousLevelsRow.RowClass);
+
+            void Show()
+            {
+                quests.EnableInClassList("fm-quests-upper-level--folded", !isOpened);
+                row.trailingIcon = isOpened ? "caret-down" : "caret-right";
+            }
+
+            row.clicked += () =>
+            {
+                float rowY = ScreenY(row);
+                isOpened = !isOpened;
+                Show();
+                _viewModel?.SetUpperLevelOpened(dimCode, level, isOpened);
+                if (isOpened)
+                {
+                    ScrollToOpenedGroup(row, quests, rowY);
+                }
+            };
+            Show();
+            cards.Add(row);
+            cards.Add(quests);
+            return quests;
+        }
+
+        private static string LevelName(string level) => LocalizationSettings.StringDatabase.GetLocalizedString("UI", "SEGMENT_" + level);
+
+        private static VisualElement LevelHeading(string level)
+        {
+            var heading = new Unity.AppUI.UI.Text
+            {
+                size = TextSize.S,
+                text = LevelName(level)
+            };
+            heading.AddToClassList("fm-quests-level-heading");
+            return heading;
+        }
+
+        /// <summary>Entering: to the active quest. Back from a quest: where the list was.</summary>
+        private void ScrollToStart()
+        {
+            if (_restoreScrollY.HasValue)
+            {
+                float scrollY = _restoreScrollY.Value;
+                HoldScroll(() => scrollY);
+            }
+            else if (_activeRow != null)
+            {
+                HoldScroll(() =>
+                {
+                    Rect row = InContent(_activeRow);
+                    return ListScroll.ToRow(row.yMin, row.yMax + ScrollMargin, InContent(_activeGroup).yMin, VisibleHeight);
+                });
+            }
+        }
+
+        /// <summary>The height the bottom bar doesn't cover.</summary>
+        private float VisibleHeight => scrollView.contentViewport.layout.height - (_bottomPadding?.layout.height ?? 0f);
+
+        private Rect InContent(VisualElement element)
+        {
+            return element.ChangeCoordinatesTo(scrollView.contentContainer, new Rect(Vector2.zero, element.layout.size));
+        }
+
+        private void HoldScroll(Func<float> position)
+        {
+            StopScrolling();
+            _heldScroll = position;
+            scrollView.contentContainer.RegisterCallback<GeometryChangedEvent>(OnContentGeometryChanged);
+            schedule.Execute(ApplyHeldScroll);
+            _holdTimeout = schedule.Execute(StopScrolling).StartingIn(HoldScrollMs);
+        }
+
+        private void OnContentGeometryChanged(GeometryChangedEvent evt)
+        {
+            // The scroll range is updated in the same layout pass: move once it has
+            schedule.Execute(ApplyHeldScroll);
+        }
+
+        private void ApplyHeldScroll()
+        {
+            if (_heldScroll == null || panel == null || float.IsNaN(scrollView.contentViewport.layout.height))
+            {
+                return;
+            }
+            float target = _heldScroll();
+            if (!float.IsNaN(target))
+            {
+                SetScroll(target);
+            }
+        }
+
+        /// <summary>Distance from the top of the visible area.</summary>
+        private float ScreenY(VisualElement element) => InContent(element).yMin - scrollView.scrollOffset.y;
+
+        /// <param name="headerY">Where the pressed header was on screen: it stays there while what was open above it closes.</param>
+        private void ScrollToOpenedGroup(VisualElement header, VisualElement content, float headerY)
+        {
+            StopScrolling();
+            // Its height is known after the next layout
+            content.RegisterCallbackOnce<GeometryChangedEvent>(_ =>
+            {
+                // Before this frame is drawn, so the list doesn't jump
+                SetScroll(Mathf.Max(0f, InContent(header).yMin - headerY));
+                schedule.Execute(() =>
+                {
+                    if (panel == null || content.resolvedStyle.display == DisplayStyle.None)
+                    {
+                        return;
+                    }
+                    StopScrolling();
+                    float top = InContent(header).yMin;
+                    float from = Mathf.Max(0f, top - headerY);
+                    SetScroll(from);
+                    float to = ListScroll.ToOpenedGroup(from, top, InContent(content).yMax + ScrollMargin, VisibleHeight);
+                    if (to - from < 1f)
+                    {
+                        return;
+                    }
+                    _scrollAnimation = scrollView.experimental.animation
+                        .Start(from, to, ScrollAnimationMs, (_, y) => SetScroll(y))
+                        .Ease(UnityEngine.UIElements.Experimental.Easing.OutCubic)
+                        .KeepAlive();
+                });
+            });
+        }
+
+        private void SetScroll(float y)
+        {
+            scrollView.scrollOffset = new Vector2(scrollView.scrollOffset.x, y);
+        }
+
+        private void StopScrolling()
+        {
+            _heldScroll = null;
+            scrollView.contentContainer.UnregisterCallback<GeometryChangedEvent>(OnContentGeometryChanged);
+            _holdTimeout?.Pause();
+            _holdTimeout = null;
+            _scrollAnimation?.Stop();
+            _scrollAnimation = null;
         }
 
         private void UpdateApiErrorState()
@@ -359,21 +554,6 @@ namespace eu.foodmission.platform
                     onOk: () => { }
                 );
                 _viewModel.ErrorDetail = null;
-            }
-        }
-
-        private void UpdateActiveQuestBanner()
-        {
-            if (_activeQuestBanner == null || _viewModel == null) return;
-
-            if (_viewModel.HasActiveQuest)
-            {
-                _activeQuestBanner.style.display = DisplayStyle.Flex;
-                _activeQuestBanner.Setup(_viewModel.ActiveQuestTitle, _viewModel.ActiveQuestActivityStates);
-            }
-            else
-            {
-                _activeQuestBanner.style.display = DisplayStyle.None;
             }
         }
     }
