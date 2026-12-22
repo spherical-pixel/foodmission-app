@@ -148,6 +148,42 @@
     --unity-image-tint-color: #FFFFFF;
 }
 
+/* Just completed: an empty circle, loose as in the to-do list, until the animation fills it and joins it */
+.fm-quest-timeline-node {
+    transition-property: background-color, scale;
+    transition-duration: 0.18s;
+}
+
+.fm-quest-timeline-icon {
+    transition-property: scale;
+    transition-duration: 0.18s;
+}
+
+.fm-quest-timeline-line-top,
+.fm-quest-timeline-line-bottom {
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.fm-quest-timeline-line--loose {
+    opacity: 0;
+}
+
+.fm-quest-timeline-row--new .fm-quest-timeline-node {
+    background-color: rgba(31, 138, 116, 0);
+    border-width: 5px;
+    border-color: var(--fm-agenda-heading);
+}
+
+.fm-quest-timeline-row--new .fm-quest-timeline-track .fm-quest-timeline-icon {
+    --unity-image-tint-color: var(--fm-agenda-heading);
+}
+
+.fm-quest-timeline-row--pop .fm-quest-timeline-node,
+.fm-quest-timeline-row--pop .fm-quest-timeline-icon {
+    scale: 1.2 1.2;
+}
+
 .fm-quest-timeline-label {
     -unity-font-style: bold;
     white-space: normal;
@@ -195,6 +231,13 @@
     -unity-text-align: middle-center;
     -unity-font-style: bold;
     color: var(--fm-agenda-badge-fg);
+}
+
+/* Before the list: always in sight without scrolling */
+.fm-quest-start-btn {
+    margin-top: 0;
+    margin-bottom: 12px;
+    flex-shrink: 0;
 }
 
 .fm-quest-detail-progress {

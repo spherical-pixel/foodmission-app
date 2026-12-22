@@ -797,6 +797,36 @@ namespace eu.foodmission.platform.Tests
             _mockGamification.Verify(g => g.GetCurrentQuestAsync(), Times.Exactly(2));
         }
 
+        [Test]
+        public async Task CurrentQuest_CompletedSinceLastShown_IsNewOnce()
+        {
+            CurrentQuestItem Quiz(string code, bool done) => new CurrentQuestItem
+            {
+                contentType = QuestContentType.Quiz, contentCode = code,
+                status = done ? CurrentQuestItemStatus.Completed : CurrentQuestItemStatus.NotStarted
+            };
+            async Task<string[]> NewOnes(params CurrentQuestItem[] items)
+            {
+                _mockGamification.Setup(g => g.GetCurrentQuestAsync()).ReturnsAsync((new CurrentQuest { questId = "q-100", items = items }, (ApiErrorResponse)null));
+                await _vm.LoadQuestAsync("q-100");
+                return _vm.Activities.Where(a => a.IsNew).Select(a => a.Item.contentCode).ToArray();
+            }
+            AppState state = _storeService.GetAppState();
+            state.userCurrentQuestId = "q-100";
+            state.userId = Guid.NewGuid().ToString();
+            _storeService.SetAppState(state);
+
+            CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", false)), "first time shown");
+            CollectionAssert.AreEqual(new[] { "Q2" }, await NewOnes(Quiz("Q1", true), Quiz("Q2", true)));
+            CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", true)), "already shown");
+
+            // Another user on the same phone
+            state = _storeService.GetAppState();
+            state.userId = Guid.NewGuid().ToString();
+            _storeService.SetAppState(state);
+            CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", true)));
+        }
+
         private void SetCurrentQuest(bool completed, float progress)
         {
             AppState state = _storeService.GetAppState();

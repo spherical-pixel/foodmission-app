@@ -18,6 +18,8 @@ namespace eu.foodmission.platform
     [Preserve]
     public class QuestDetailScreen : NavigationScreenBase<QuestDetailViewModel>
     {
+        private const long PopMs = 180;
+
         protected override bool ApplySafeAreaBottom => true;
         protected override bool ApplySafeAreaLeft => false;
         protected override bool ApplySafeAreaRight => false;
@@ -33,6 +35,7 @@ namespace eu.foodmission.platform
         private Unity.AppUI.UI.Text _progressText;
         private VisualElement _activitiesContainer;
         private VisualElement _todoContainer;
+        private QuestProgressAnimator _progressAnimator;
         private FMButton _btnStartQuest;
 
         private IBannerService _bannerService;
@@ -63,6 +66,8 @@ namespace eu.foodmission.platform
             _progressText = contentContainer.Q<Unity.AppUI.UI.Text>("quest-progress-text");
             _activitiesContainer = contentContainer.Q<VisualElement>("activities-container");
             _todoContainer = contentContainer.Q<VisualElement>("todo-container");
+            _progressAnimator = new QuestProgressAnimator(contentContainer,
+                () => _viewModel != null && !_viewModel.IsLoading && RewardCelebrationDialog.IsIdle);
             _btnStartQuest = contentContainer.Q<FMButton>("btn-start-quest");
 
             if (_btnStartQuest != null)
@@ -132,6 +137,7 @@ namespace eu.foodmission.platform
             if (_viewModel != null)
             {
                 _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+                _progressAnimator?.Stop();
             }
             base.OnViewModelUnbinding();
         }
@@ -212,6 +218,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
+            _progressAnimator.Stop();
             _activitiesContainer.Clear();
             _todoContainer.Clear();
 
@@ -225,10 +232,9 @@ namespace eu.foodmission.platform
             // A quest that hasn't started only lists what it has
             bool showProgress = total > 0 && (_viewModel.IsCurrentQuest || completed.Count > 0);
             _progressBox?.EnableInClassList("hidden", !showProgress);
-            if (showProgress && _progressBar != null && _progressText != null)
+            if (showProgress)
             {
-                _progressBar.value = (float)completed.Count / total;
-                _progressText.text = Localize("KNOWLEDGE_BAR_COMPLETED", completed.Count, total);
+                ShowProgress(completed.Count, total);
             }
 
             if (completed.Count > 0)
@@ -237,8 +243,9 @@ namespace eu.foodmission.platform
             }
             for (int i = 0; i < completed.Count; i++)
             {
-                _activitiesContainer.Add(CompletedRow(completed[i], i > 0, i < completed.Count - 1));
+                _activitiesContainer.Add(CompletedRow(completed[i], i > 0 ? completed[i - 1] : null, i < completed.Count - 1 ? completed[i + 1] : null));
             }
+            AnimateNew(completed, total);
 
             IReadOnlyList<QuestTodoRow> todo = QuestDetailTodo.For(activities);
             if (todo.Count == 0)
@@ -253,21 +260,83 @@ namespace eu.foodmission.platform
             }
         }
 
-        /// <summary>A step of the path already walked, joined to its neighbours.</summary>
-        private VisualElement CompletedRow(QuestActivityDisplayItem act, bool joinsPrevious, bool joinsNext)
+        private void ShowProgress(float completed, int total)
+        {
+            if (_progressBar != null)
+            {
+                _progressBar.value = completed / total;
+            }
+            if (_progressText != null)
+            {
+                _progressText.text = Localize("KNOWLEDGE_BAR_COMPLETED", Mathf.FloorToInt(completed), total);
+            }
+        }
+
+        /// <summary>Back from completing something: the bar grows, and the new circles fill up and join the path.</summary>
+        private void AnimateNew(List<QuestActivityDisplayItem> completed, int total)
+        {
+            List<QuestActivityDisplayItem> added = completed.Where(act => act.IsNew).ToList();
+            if (added.Count == 0)
+            {
+                return;
+            }
+
+            // The rows of the container, without its heading
+            List<VisualElement> rows = _activitiesContainer.Query(className: "fm-quest-timeline-row").ToList();
+            List<Action> reveals = added.Select<QuestActivityDisplayItem, Action>(act => () => Reveal(rows, completed.IndexOf(act))).ToList();
+            _progressAnimator.Play(completed.Count - added.Count, reveals, count => ShowProgress(count, total), () =>
+            {
+                foreach (QuestActivityDisplayItem act in added)
+                {
+                    act.IsNew = false;
+                }
+            });
+        }
+
+        private static void Reveal(List<VisualElement> rows, int index)
+        {
+            VisualElement row = rows[index];
+            row.RemoveFromClassList("fm-quest-timeline-row--new");
+            row.AddToClassList("fm-quest-timeline-row--pop");
+            row.schedule.Execute(() => row.RemoveFromClassList("fm-quest-timeline-row--pop")).StartingIn(PopMs);
+
+            // A line joins two circles: it shows once both are filled
+            JoinIfFilled(rows, index - 1);
+            JoinIfFilled(rows, index);
+        }
+
+        private static void JoinIfFilled(List<VisualElement> rows, int upper)
+        {
+            if (upper < 0 || upper + 1 >= rows.Count ||
+                rows[upper].ClassListContains("fm-quest-timeline-row--new") ||
+                rows[upper + 1].ClassListContains("fm-quest-timeline-row--new"))
+            {
+                return;
+            }
+            rows[upper].Q(className: "fm-quest-timeline-line-bottom")?.RemoveFromClassList("fm-quest-timeline-line--loose");
+            rows[upper + 1].Q(className: "fm-quest-timeline-line-top")?.RemoveFromClassList("fm-quest-timeline-line--loose");
+        }
+
+        /// <summary>A step of the path already walked, joined to its neighbours (null at the ends).</summary>
+        private VisualElement CompletedRow(QuestActivityDisplayItem act, QuestActivityDisplayItem previous, QuestActivityDisplayItem next)
         {
             var row = new VisualElement();
             row.AddToClassList("fm-quest-timeline-row");
+            row.EnableInClassList("fm-quest-timeline-row--new", act.IsNew);
 
             var track = new VisualElement { pickingMode = PickingMode.Ignore };
             track.AddToClassList("fm-quest-timeline-track");
-            if (joinsPrevious)
+            if (previous != null)
             {
-                track.Add(TrackPart("fm-quest-timeline-line-top"));
+                VisualElement line = TrackPart("fm-quest-timeline-line-top");
+                line.EnableInClassList("fm-quest-timeline-line--loose", act.IsNew || previous.IsNew);
+                track.Add(line);
             }
-            if (joinsNext)
+            if (next != null)
             {
-                track.Add(TrackPart("fm-quest-timeline-line-bottom"));
+                VisualElement line = TrackPart("fm-quest-timeline-line-bottom");
+                line.EnableInClassList("fm-quest-timeline-line--loose", act.IsNew || next.IsNew);
+                track.Add(line);
             }
             track.Add(TrackPart("fm-quest-timeline-node"));
             var icon = new Icon { iconName = FMQuestAgenda.IconOf(act.Item?.contentType ?? string.Empty), pickingMode = PickingMode.Ignore };
@@ -434,8 +503,8 @@ namespace eu.foodmission.platform
             if (_btnStartQuest == null || _viewModel == null) return;
 
             _activeTag?.EnableInClassList("hidden", !_viewModel.IsCurrentQuest);
-            // Nothing to start in the active quest nor in a completed one
-            _btnStartQuest.EnableInClassList("hidden", _viewModel.IsCurrentQuest || _viewModel.IsCompleted);
+            // Nothing to start in the active quest, in a completed one, nor while it loads
+            _btnStartQuest.EnableInClassList("hidden", !_viewModel.CanStartQuest);
             _btnStartQuest.title = Localize("START_QUEST");
             _btnStartQuest.SetEnabled(!_viewModel.IsStartingQuest);
         }

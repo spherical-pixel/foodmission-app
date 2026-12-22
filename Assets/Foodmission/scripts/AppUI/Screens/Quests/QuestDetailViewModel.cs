@@ -27,6 +27,8 @@ namespace eu.foodmission.platform
         public int? ScheduleDay { get; set; }
         /// <summary>Tried without success (e.g. a quiz answered wrong): the others of its type go first.</summary>
         public bool Retry { get; set; }
+        /// <summary>Completed since this screen last showed the active quest: its circle fills up. The screen clears it once shown.</summary>
+        public bool IsNew { get; set; }
         /// <summary>A mission of the current quest that the user hasn't started: the row shows a play button.</summary>
         public bool CanStart { get; set; }
         public string MissionCode => Item?.contentCode;
@@ -117,6 +119,9 @@ namespace eu.foodmission.platform
         private QuestProgress _questProgress;
         private string _lastLoadedCodeOrId;
         private string _lastLoadedLang;
+
+        // Static: the view model is transient, and the screen is created again when coming back from an activity
+        private static (string key, HashSet<string> completed) s_lastSeen;
 
         private readonly IQuestService _questService;
         private readonly IDimensionService _dimensionService;
@@ -564,7 +569,30 @@ namespace eu.foodmission.platform
 
             ProgressPercent = overallProgress;
             IsCompleted = questIsCompleted || (items.Length > 0 && completedCount == items.Length);
+            MarkNewlyCompleted(activityItems);
             Activities = activityItems;
+        }
+
+        /// <summary>
+        /// Compares with what this screen last showed of the active quest and remembers it. A quest not shown yet in this
+        /// session has nothing new.
+        /// </summary>
+        private void MarkNewlyCompleted(List<QuestActivityDisplayItem> activities)
+        {
+            if (!IsCurrentQuest)
+            {
+                return;
+            }
+
+            string key = $"{_storeService?.GetAppState()?.userId}|{_quest.id}";
+            var completed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (QuestActivityDisplayItem activity in activities.Where(a => a.IsCompleted))
+            {
+                string code = $"{activity.Item.contentType}|{activity.Item.contentCode}";
+                completed.Add(code);
+                activity.IsNew = s_lastSeen.key == key && !s_lastSeen.completed.Contains(code);
+            }
+            s_lastSeen = (key, completed);
         }
 
         // private static (string Label, string Icon) GetTypeMetadata(string contentType)
