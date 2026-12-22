@@ -240,6 +240,23 @@
     flex-shrink: 0;
 }
 
+/* The accent button is white in light mode, like the card it is on */
+.appui-button.appui-button--accent.fm-quest-start-btn {
+    background-color: var(--fm-agenda-main-bg);
+}
+
+.appui-button.appui-button--accent.fm-quest-start-btn .appui-button__title {
+    color: #FFFFFF;
+}
+
+.appui-button.appui-button--accent.fm-quest-start-btn.is-active {
+    opacity: 0.8;
+}
+
+.appui-button.appui-button--accent.fm-quest-start-btn:disabled {
+    opacity: 0.5;
+}
+
 .fm-quest-detail-progress {
     margin-bottom: 24px;
     flex-shrink: 0;
