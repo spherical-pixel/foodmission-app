@@ -84,16 +84,6 @@ namespace eu.foodmission.platform.Editor
                 shifted.Add("answered check-in days");
             }
 
-            // The celebration cursor is a raw PlayerPrefs key (no FM_ prefix)
-            string cursorKey = CelebrationHistory.LegacyCursorKey(userId);
-            string cursor = PlayerPrefs.GetString(cursorKey, "");
-            string movedCursor = HomeScreenViewModel.ShiftCelebrationCursor(cursor, days);
-            if (movedCursor != cursor)
-            {
-                PlayerPrefs.SetString(cursorKey, movedCursor);
-                shifted.Add("celebration cursor");
-            }
-
             PlayerPrefs.Save();
             return shifted;
         }

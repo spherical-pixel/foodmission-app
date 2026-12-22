@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -62,7 +61,7 @@ namespace eu.foodmission.platform.Tests
             var store = new TestStoreService();
             store.SetAppState(new AppState { userId = "u1", userCurrentQuestId = "q1" });
             var storage = new TestLocalStorageService();
-            var service = new MissionFailureService(store, null, null, storage);
+            var service = new MissionFailureService(store, null, null, storage, null);
             service.Acknowledge(new MissionProgress { missionCode = "M.B1.3", startedAt = Seen, status = ProgressStatus.Failed });
 
             string key = MissionFailureService.StorageKey("u1");
@@ -164,26 +163,6 @@ namespace eu.foodmission.platform.Tests
                 "broken"
             }, shifted);
             CollectionAssert.IsEmpty(CheckInDayEntries.ShiftStoredDates(null, 3));
-        }
-
-        // ── Celebration cursor (Home) ────────────────────────
-
-        [Test]
-        public void CelebrationCursor_ShiftsIsoTimestamp()
-        {
-            string ts = Seen.ToString("o", CultureInfo.InvariantCulture);
-
-            string shifted = HomeScreenViewModel.ShiftCelebrationCursor(ts, 4);
-
-            Assert.AreEqual(Seen.AddDays(-4), DateTime.Parse(shifted, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToUniversalTime());
-        }
-
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("yesterday")]
-        public void CelebrationCursor_EmptyOrInvalid_IsReturnedUnchanged(string ts)
-        {
-            Assert.AreEqual(ts, HomeScreenViewModel.ShiftCelebrationCursor(ts, 4));
         }
     }
 }

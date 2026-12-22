@@ -25,6 +25,7 @@ namespace eu.foodmission.platform
         // Written only by the versions before the notifications
         public static string LegacyCursorKey(string userId) => $"last_seen_gamif_ts_{userId}";
         public static string LegacyEventsKey(string userId) => $"celebrated_gamif_ids_{userId}";
+        public static string LegacyBadgesKey(string userId) => $"celebrated_badges_{userId}";
 
         public static bool IsQuestCelebrated(string userId, string questId, string questCode)
         {
@@ -61,7 +62,7 @@ namespace eu.foodmission.platform
             bool isOld = nowUtc - notification.createdAt.ToUniversalTime() > RecentWindow;
             if (notification.type == InAppNotificationTypes.BadgeEarned)
             {
-                string badgesKey = BadgeCelebrationTracker.StorageKey(userId);
+                string badgesKey = LegacyBadgesKey(userId);
                 return PlayerPrefs.HasKey(badgesKey) ? Load(badgesKey).Contains(notification.Get("badgeCode") ?? "") : isOld;
             }
 

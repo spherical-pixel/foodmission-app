@@ -1196,15 +1196,16 @@ namespace eu.foodmission.platform
 
         /// <summary>
         /// Once per account: the backend was creating notifications while earlier versions, which never marked them, told the
-        /// user the same things. Marks everything as read except the celebrations those versions had not shown yet.
+        /// user the same things. Marks everything as read except the failures and the celebrations those versions had not shown yet.
         /// </summary>
         private async System.Threading.Tasks.Task<System.Collections.Generic.List<InAppNotification>> CleanUpEarlierNotificationsAsync(string userId, InAppNotification[] unread, UserEvent[] recentEvents)
         {
             System.DateTime now = System.DateTime.UtcNow;
-            var pending = unread.Where(n =>
-                (n.type == InAppNotificationTypes.BadgeEarned || CelebrationEventTypes.Contains(n.type)) &&
+            // Failures stay unread: MissionFailureService knows which ones were told
+            var pending = unread.Where(n => n.type == InAppNotificationTypes.MissionFailed ||
+                ((n.type == InAppNotificationTypes.BadgeEarned || CelebrationEventTypes.Contains(n.type)) &&
                 !(n.type == InAppNotificationTypes.QuestCompleted && CelebrationHistory.IsQuestCelebrated(userId, n.Get("questId"), n.Get("questCode"))) &&
-                !CelebrationHistory.WasTold(userId, n, recentEvents, now)).ToList();
+                !CelebrationHistory.WasTold(userId, n, recentEvents, now))).ToList();
             if (unread.Length == 0)
             {
                 RememberMigrated();
@@ -1351,17 +1352,6 @@ namespace eu.foodmission.platform
                 });
             }
             return results;
-        }
-
-        /// <summary>Dev time travel: moves the celebration cursor <paramref name="days"/> days back. Empty or unparsable values are returned unchanged.</summary>
-        public static string ShiftCelebrationCursor(string timestamp, int days)
-        {
-            if (string.IsNullOrEmpty(timestamp)
-                || !DateTime.TryParse(timestamp, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
-            {
-                return timestamp;
-            }
-            return parsed.AddDays(-days).ToString("o", System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 
