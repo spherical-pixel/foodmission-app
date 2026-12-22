@@ -3619,10 +3619,6 @@ MonoBehaviour:
     m_Localized: Vastleggen in mijn eetdagboek
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: Als je dit vastlegt in de app gaat de missie vanzelf verder.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: Deze missie is binnenkort beschikbaar.
     m_Metadata:
@@ -4091,7 +4087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Gestart op {0} \xB7 Eindigt op {1}"
+    m_Localized: "{0} \xB7 Eindigt op {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

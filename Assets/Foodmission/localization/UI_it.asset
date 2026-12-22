@@ -3603,10 +3603,6 @@ MonoBehaviour:
     m_Localized: Registralo nel mio diario dei pasti
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: Se lo registri nell'app, la missione avanza da sola.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: "Questa missione sar\xE0 presto disponibile."
     m_Metadata:
@@ -4073,7 +4069,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Iniziata {0} \xB7 Termina {1}"
+    m_Localized: "{0} \xB7 Termina {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

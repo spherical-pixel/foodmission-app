@@ -3455,10 +3455,6 @@ MonoBehaviour:
     m_Key: MISSION_BTN_QUICK_MEAL_LOG
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Key: MISSION_HINT_AUTO
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Key: MISSION_NOT_AVAILABLE
     m_Metadata:

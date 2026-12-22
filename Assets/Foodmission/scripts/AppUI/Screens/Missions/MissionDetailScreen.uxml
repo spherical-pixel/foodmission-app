@@ -4,23 +4,12 @@
     <ui:VisualElement name="root" class="fm-root fm-mission-root">
         <fm:FMNutriView name="nutri-view" class="fm-home-nutri-image fm-mission-nutri"/>
         <appui:ExVisualElement name="mission-card" class="box-background fm-shadow-wrapper fm-mission-card">
-            <appui:Heading name="mission-kind" text="@UI:ACTIVITY_MISSION" size="L" class="fm-mission-kind"/>
-            <appui:Text name="mission-level-badge" text="" size="S" class="fm-mission-badge"/>
-            <appui:Heading name="mission-title" text="" size="M" class="fm-mission-title"/>
+            <appui:Heading name="mission-title" text="" size="L" class="fm-mission-title"/>
             <appui:Text name="mission-goal" text="" size="M" class="fm-mission-goal"/>
-            <ui:VisualElement name="mission-schedule" class="fm-mission-schedule">
-                <appui:Text name="mission-schedule-dates" text="" size="S" class="fm-mission-schedule-dates"/>
-                <appui:Text name="mission-schedule-day" text="" size="M" class="fm-mission-schedule-day"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="mission-progress" class="fm-mission-progress-row">
-                <ui:VisualElement class="fm-mission-progress-track">
-                    <ui:VisualElement name="mission-progress-fill" class="fm-mission-progress-fill"/>
-                </ui:VisualElement>
-                <appui:Text name="mission-progress-label" text="" size="S" class="fm-mission-progress-label"/>
-            </ui:VisualElement>
-            <ui:VisualElement class="fm-mission-why-box">
-                <appui:Text text="@UI:CHALLENGE_WHY_TITLE" size="M" class="fm-mission-why-title"/>
-                <appui:Text name="mission-why-it-matters" text="" size="M" class="fm-mission-why-text"/>
+            <ui:VisualElement name="mission-progress" class="fm-mission-progress">
+                <appui:Text name="mission-progress-label" text="" size="M" class="fm-mission-progress-label"/>
+                <appui:LinearProgress name="mission-progress-bar" variant="Determinate" class="appui-progress--rounded-corners fm-mission-progress-bar"/>
+                <appui:Text name="mission-schedule" text="" size="S" class="fm-mission-schedule"/>
             </ui:VisualElement>
             <appui:Text name="mission-status" text="" size="M" class="fm-mission-status"/>
             <fm:FMButton name="btn-go-to-quest" title="@UI:BTN_GO_TO_QUEST" variant="Accent" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left hidden"/>
@@ -29,11 +18,8 @@
                 <fm:FMButton name="btn-start-mission" title="@UI:MISSION_START" variant="Accent" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left"/>
             </ui:VisualElement>
             <ui:VisualElement name="mission-actions" class="fm-mission-actions">
-                <appui:Text name="mission-auto-hint" text="@UI:MISSION_HINT_AUTO" size="S" class="fm-mission-hint"/>
-                <ui:VisualElement name="mission-auto-modules" class="fm-mission-module-list"/>
                 <fm:FMButton name="btn-tell-nutri" title="@UI:MISSION_BTN_TELL_NUTRI" variant="Accent" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left"/>
-                <fm:FMButton name="btn-later" title="@UI:CHALLENGE_BTN_LATER" variant="Secondary" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left"/>
-                <fm:FMButton name="btn-restart-active" title="@UI:MISSION_BTN_RESTART" variant="Secondary" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left"/>
+                <ui:VisualElement name="mission-modules" class="fm-mission-module-list"/>
             </ui:VisualElement>
             <ui:VisualElement name="mission-completed-box" class="fm-mission-completed">
                 <appui:Text text="@UI:MISSION_COMPLETED_BADGE" size="M" class="fm-mission-completed-badge"/>
@@ -43,7 +29,11 @@
                 <appui:Text name="mission-failed-text" text="@UI:MISSION_FAILED_MESSAGE" size="M" class="fm-mission-failed-text"/>
                 <fm:FMButton name="btn-restart-failed" title="@UI:MISSION_BTN_RESTART" variant="Accent" size="L" trailing-icon="fm-arrow-right" class="fm-mission-btn fm-button fm-button-align-left"/>
             </ui:VisualElement>
+            <ui:VisualElement class="fm-mission-why-box">
+                <appui:Text text="@UI:CHALLENGE_WHY_TITLE" size="M" class="fm-mission-why-title"/>
+                <appui:Text name="mission-why-it-matters" text="" size="M" class="fm-mission-why-text"/>
+            </ui:VisualElement>
+            <appui:Button name="btn-restart-active" title="@UI:MISSION_BTN_RESTART" quiet="true" size="M" class="fm-mission-restart"/>
         </appui:ExVisualElement>
-        <ui:VisualElement class="fm-bottom-nav-padding"/>
     </ui:VisualElement>
 </ui:UXML>

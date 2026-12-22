@@ -3597,10 +3597,6 @@ MonoBehaviour:
     m_Localized: Log it in my meal diary
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: If you log it in the app, the mission advances by itself.
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: This mission will be available soon.
     m_Metadata:
@@ -4064,7 +4060,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Started {0} \xB7 Ends {1}"
+    m_Localized: "{0} \xB7 Ends {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

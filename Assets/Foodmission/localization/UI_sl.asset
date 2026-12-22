@@ -3605,11 +3605,6 @@ MonoBehaviour:
     m_Localized: "Zabele\u017Ei v moj dnevnik obrokov"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: "\u010Ce to zabele\u017Ei\u0161 v aplikaciji, bo misija napredovala
-      sama od sebe."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: Ta misija bo kmalu na voljo.
     m_Metadata:
@@ -4076,7 +4071,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Za\u010Deta {0} Kon\u010Da se {1}"
+    m_Localized: "{0} \xB7 Kon\u010Da se {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372
