@@ -3593,11 +3593,6 @@ MonoBehaviour:
     m_Localized: "In mein Ern\xE4hrungstagebuch eintragen"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: "Wenn du es in der App eintr\xE4gst, kommt die Mission von selbst
-      voran."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: "Diese Mission ist bald verf\xFCgbar."
     m_Metadata:
@@ -4065,7 +4060,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Gestartet {0} \xB7 Endet {1}"
+    m_Localized: "{0} \xB7 Endet {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

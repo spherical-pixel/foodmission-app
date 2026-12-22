@@ -110,8 +110,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsTrue(_vm.IsCurrentQuestMission);
             Assert.IsTrue(_vm.CanAct);
             Assert.AreEqual(40, _vm.ProgressPercent);
-            Assert.AreSame(MissionInteractionCatalog.QuickMealLog, _vm.AutoModules[0]);
-            Assert.AreEqual("CHALLENGE_LEVEL_BEGINNER", _vm.LevelKey);
+            Assert.AreEqual(0, _vm.ModuleButtons.Count, "the meal diary is not offered here");
         }
 
         [Test]
@@ -122,7 +121,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(_vm.IsCurrentQuestMission);
             Assert.IsFalse(_vm.CanAct);
             Assert.IsTrue(_vm.ShowsNotCurrentQuest);
-            Assert.AreEqual(0, _vm.AutoModules.Count);
+            Assert.AreEqual(0, _vm.ModuleButtons.Count);
         }
 
         [Test]
@@ -234,27 +233,22 @@ namespace eu.foodmission.platform.Tests
         {
             await LoadAsync("M.B1.4");
 
-            QuickMealLogFeature.Enabled = true;
-            try
-            {
-                _vm.OpenModule(_vm.AutoModules[0]);
-            }
-            finally
-            {
-                QuickMealLogFeature.Enabled = false;
-            }
+            _vm.OpenModule(MissionInteractionCatalog.FindProduct);
 
-            Assert.AreEqual(Actions.open_quick_meal_log, _navAction);
+            Assert.AreEqual(Actions.go_to_quicksearch, _navAction);
         }
 
         [Test]
-        public async Task OpenModule_QuickMealLogSwitchedOff_OpensTheFullMealLog()
+        public async Task ProgressLine_CountsSwaps_AndIsAPercentageWhenResolved()
         {
-            await LoadAsync("M.B1.4");
+            int target = MissionInteractionCatalog.Get("M.B1.4").Steps[0].DaySwaps.Target;
+            await LoadAsync("M.B1.4", 100f / target, startedLocal: Started);
+            Assert.AreEqual(CheckInResultLines.SwapsKey, _vm.ProgressLine.Key);
+            CollectionAssert.AreEqual(new object[] { 1, target }, _vm.ProgressLine.Args);
 
-            _vm.OpenModule(_vm.AutoModules[0]);
-
-            Assert.AreEqual(Actions.go_to_meallog, _navAction);
+            await LoadAsync("M.B1.4", 100f, completed: true, startedLocal: Started);
+            Assert.AreEqual(CheckInResultLines.PercentKey, _vm.ProgressLine.Key);
+            CollectionAssert.AreEqual(new object[] { 100 }, _vm.ProgressLine.Args);
         }
 
         [Test]

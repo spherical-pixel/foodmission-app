@@ -3602,10 +3602,6 @@ MonoBehaviour:
     m_Localized: Apuntarlo en mi registro de comidas
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: "Si lo registras en la app, la misi\xF3n avanza sola."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: "Esta misi\xF3n estar\xE1 disponible pronto."
     m_Metadata:
@@ -4070,7 +4066,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Empez\xF3 {0} \xB7 Termina {1}"
+    m_Localized: "{0} \xB7 Termina {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

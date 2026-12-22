@@ -21,6 +21,5 @@
             <ui:VisualElement name="todo-container" class="fm-quest-agenda fm-quest-detail-todo"/>
             <ui:VisualElement name="activities-container" class="fm-quest-detail-timeline-container"/>
         </ui:VisualElement>
-        <ui:VisualElement class="fm-bottom-nav-padding"/>
     </ui:VisualElement>
 </ui:UXML>

@@ -3594,10 +3594,6 @@ MonoBehaviour:
     m_Localized: "Legg inn i m\xE5ltidsloggen"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: "Hvis du logger det i appen, g\xE5r oppdraget fremover av seg selv."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: Oppdraget blir snart tilgjengelig.
     m_Metadata:
@@ -4064,7 +4060,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Begynte {0} \xB7 Avsluttes {1}"
+    m_Localized: "{0} \xB7 Avsluttes {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

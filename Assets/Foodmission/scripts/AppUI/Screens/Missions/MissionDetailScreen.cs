@@ -17,7 +17,7 @@ using MainraGames;
 
 namespace eu.foodmission.platform
 {
-    /// <summary>Nutri mission detail (spec §3.7): automatic modules and "Tell Nutri" (check-in for this mission).</summary>
+    /// <summary>Nutri mission detail (spec §3.7): "Tell Nutri" (check-in) is the main action.</summary>
     [Preserve]
     public class MissionDetailScreen : NavigationScreenBase<MissionDetailViewModel>
     {
@@ -27,31 +27,26 @@ namespace eu.foodmission.platform
         protected override bool ApplySafeAreaTop => false;
         protected override bool IsFixedContent => false;
 
-        private Text _levelBadge;
         private Heading _title;
         private Text _goal;
         private Text _whyItMatters;
         private Text _status;
-        private Text _autoHint;
         private Text _progressLabel;
-        private VisualElement _schedule;
-        private Text _scheduleDates;
-        private Text _scheduleDay;
-        private VisualElement _progressFill;
+        private Text _schedule;
+        private LinearProgress _progressBar;
         private VisualElement _card;
         private VisualElement _actions;
-        private VisualElement _autoModules;
+        private VisualElement _modules;
         private VisualElement _completedBox;
         private VisualElement _failedBox;
         private Text _failedText;
         private FMButton _btnRestartFailed;
-        private FMButton _btnRestartActive;
+        private Unity.AppUI.UI.Button _btnRestartActive;
         private VisualElement _startBox;
         private FMButton _btnStartMission;
         private VisualElement _progressRow;
         private IMissionInputsService _inputsService;
         private FMButton _btnTellNutri;
-        private FMButton _btnLater;
         private FMButton _btnGoToQuest;
         private FMNutriView _nutriView;
         private INutriService _nutriService;
@@ -79,26 +74,21 @@ namespace eu.foodmission.platform
             _nutriView = contentContainer.Q<FMNutriView>("nutri-view") ?? contentContainer.Q<FMNutriView>();
             _card?.AddToClassList("fm-mission-card--entering");
 
-            _levelBadge = contentContainer.Q<Text>("mission-level-badge");
             _title = contentContainer.Q<Heading>("mission-title");
             _goal = contentContainer.Q<Text>("mission-goal");
             _whyItMatters = contentContainer.Q<Text>("mission-why-it-matters");
             _status = contentContainer.Q<Text>("mission-status");
-            _autoHint = contentContainer.Q<Text>("mission-auto-hint");
             _progressLabel = contentContainer.Q<Text>("mission-progress-label");
-            _schedule = contentContainer.Q<VisualElement>("mission-schedule");
-            _scheduleDates = contentContainer.Q<Text>("mission-schedule-dates");
-            _scheduleDay = contentContainer.Q<Text>("mission-schedule-day");
-            _progressFill = contentContainer.Q<VisualElement>("mission-progress-fill");
+            _schedule = contentContainer.Q<Text>("mission-schedule");
+            _progressBar = contentContainer.Q<LinearProgress>("mission-progress-bar");
             _actions = contentContainer.Q<VisualElement>("mission-actions");
-            _autoModules = contentContainer.Q<VisualElement>("mission-auto-modules");
+            _modules = contentContainer.Q<VisualElement>("mission-modules");
             _completedBox = contentContainer.Q<VisualElement>("mission-completed-box");
             _btnTellNutri = contentContainer.Q<FMButton>("btn-tell-nutri");
-            _btnLater = contentContainer.Q<FMButton>("btn-later");
             _failedBox = contentContainer.Q<VisualElement>("mission-failed-box");
             _failedText = contentContainer.Q<Text>("mission-failed-text");
             _btnRestartFailed = contentContainer.Q<FMButton>("btn-restart-failed");
-            _btnRestartActive = contentContainer.Q<FMButton>("btn-restart-active");
+            _btnRestartActive = contentContainer.Q<Unity.AppUI.UI.Button>("btn-restart-active");
             _startBox = contentContainer.Q<VisualElement>("mission-start-box");
             _btnStartMission = contentContainer.Q<FMButton>("btn-start-mission");
             _progressRow = contentContainer.Q<VisualElement>("mission-progress");
@@ -107,10 +97,6 @@ namespace eu.foodmission.platform
             if (_btnTellNutri != null)
             {
                 _btnTellNutri.clicked += OnTellNutriClicked;
-            }
-            if (_btnLater != null)
-            {
-                _btnLater.clicked += OnLaterClicked;
             }
             if (_btnRestartFailed != null)
             {
@@ -287,23 +273,18 @@ namespace eu.foodmission.platform
             {
                 _whyItMatters.text = mission?.whyItMatters ?? string.Empty;
             }
-            if (_levelBadge != null)
-            {
-                string levelKey = _viewModel.LevelKey;
-                _levelBadge.text = levelKey != null ? Localize(levelKey) : string.Empty;
-                _levelBadge.EnableInClassList("hidden", levelKey == null);
-            }
 
             RenderSchedule();
 
             int pct = _viewModel.ProgressPercent;
             if (_progressLabel != null)
             {
-                _progressLabel.text = $"{pct}%";
+                CheckInResultLine line = _viewModel.ProgressLine;
+                _progressLabel.text = LocalizationSettings.StringDatabase.GetLocalizedString("UI", line.Key, line.Args);
             }
-            if (_progressFill != null)
+            if (_progressBar != null)
             {
-                _progressFill.style.width = Length.Percent(pct);
+                _progressBar.value = pct / 100f;
             }
 
             _completedBox?.EnableInClassList("hidden", !_viewModel.IsCompleted);
@@ -336,11 +317,10 @@ namespace eu.foodmission.platform
             }
             _btnGoToQuest?.EnableInClassList("hidden", !_viewModel.ShowsGoToQuest);
 
-            _autoHint?.EnableInClassList("hidden", _viewModel.AutoModules.Count == 0);
-            RebuildModuleButtons(_autoModules, _viewModel.ModuleButtons, ButtonVariant.Accent);
+            RebuildModuleButtons(_modules, _viewModel.ModuleButtons);
         }
 
-        private void RebuildModuleButtons(VisualElement container, IReadOnlyList<MissionModuleLink> modules, ButtonVariant variant)
+        private void RebuildModuleButtons(VisualElement container, IReadOnlyList<MissionModuleLink> modules)
         {
             if (container == null)
             {
@@ -354,11 +334,12 @@ namespace eu.foodmission.platform
                 var button = new FMButton
                 {
                     title = Localize(module.ButtonKey),
-                    variant = variant,
+                    variant = ButtonVariant.Accent,
                     size = Size.L,
                     trailingIcon = "fm-arrow-right"
                 };
                 button.AddToClassList("fm-mission-btn");
+                button.AddToClassList("fm-mission-btn--secondary");
                 button.AddToClassList("fm-button");
                 button.AddToClassList("fm-button-align-left");
                 button.clicked += () =>
@@ -380,13 +361,6 @@ namespace eu.foodmission.platform
         {
             _audioService?.PlaySfx(SfxType.PositiveButton);
             _viewModel?.OpenContainingQuest();
-        }
-
-        private void OnLaterClicked()
-        {
-            // "Más tarde" only leaves the screen
-            ResetNutriToIdle();
-            _navController?.PopBackStack();
         }
 
         private async void OnStartMissionClicked()
@@ -490,26 +464,18 @@ namespace eu.foodmission.platform
         {
             bool shows = _viewModel.ShowsSchedule;
             _schedule?.EnableInClassList("hidden", !shows);
-            if (!shows)
+            if (!shows || _schedule == null)
             {
                 return;
             }
 
             CultureInfo culture = LocalizationSettings.SelectedLocale?.Identifier.CultureInfo ?? CultureInfo.CurrentCulture;
-            DateTime start = _viewModel.StartLocal.Value;
             DateTime end = _viewModel.DeadlineLocal.Value;
-            if (_scheduleDates != null)
-            {
-                string startText = start.ToString("ddd d MMM", culture);
-                string endText = end.ToString("ddd d MMM", culture) + ", " + end.ToString("t", culture);
-                _scheduleDates.text = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_SCHEDULE_DATES", new object[] { startText, endText });
-            }
-            if (_scheduleDay != null)
-            {
-                _scheduleDay.text = _viewModel.IsLastDay
-                    ? Localize("MISSION_SCHEDULE_LAST_DAY")
-                    : LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_SCHEDULE_DAY", new object[] { _viewModel.ScheduleDay, MissionDeadlines.WindowDays });
-            }
+            string dayText = _viewModel.IsLastDay
+                ? Localize("MISSION_SCHEDULE_LAST_DAY")
+                : LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_SCHEDULE_DAY", new object[] { _viewModel.ScheduleDay, MissionDeadlines.WindowDays });
+            string endText = end.ToString("ddd d MMM", culture) + ", " + end.ToString("t", culture);
+            _schedule.text = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "MISSION_SCHEDULE_DATES", new object[] { dayText, endText });
         }
 
         private static string Localize(string key)

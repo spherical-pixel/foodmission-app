@@ -3644,10 +3644,6 @@ MonoBehaviour:
     m_Localized: "Zapisz w moim dzienniku posi\u0142k\xF3w"
     m_Metadata:
       m_Items: []
-  - m_Id: 52041725676347467
-    m_Localized: "Je\u015Bli zapiszesz to w aplikacji, misja post\u0105pi sama."
-    m_Metadata:
-      m_Items: []
   - m_Id: 52041725676347468
     m_Localized: "Ta misja b\u0119dzie wkr\xF3tce dost\u0119pna."
     m_Metadata:
@@ -4120,7 +4116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247371
-    m_Localized: "Rozpocz\u0119ta {0} \xB7 Ko\u0144czy si\u0119 {1}"
+    m_Localized: "{0} \xB7 Ko\u0144czy si\u0119 {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 53972389359247372

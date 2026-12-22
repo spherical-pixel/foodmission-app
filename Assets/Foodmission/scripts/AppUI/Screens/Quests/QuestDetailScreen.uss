@@ -14,6 +14,7 @@
     background-color: var(--appui-backgrounds-200);
     border-radius: 24px;
     padding: 48px;
+    margin-bottom: 40px;
     display: flex;
     flex-direction: column;
     height: auto;

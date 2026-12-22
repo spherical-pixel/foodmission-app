@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 using Unity.AppUI.MVVM;
@@ -116,11 +115,12 @@ namespace eu.foodmission.platform
         public bool CanRestartFailed => Mission != null && IsFailed && IsCurrentQuestMission;
         /// <summary>Only when the backend reports a status (pr-402+): older backends have no restart endpoint.</summary>
         public bool CanRestartActive => CanAct && !string.IsNullOrEmpty(MissionProgress?.status);
-        public IReadOnlyList<MissionModuleLink> AutoModules => CanAct ? Interaction.AutoModules : NoModules;
-        /// <summary>Buttons under the mission: auto modules first, then helpers (only auto modules get the "advances by itself" hint).</summary>
-        public IReadOnlyList<MissionModuleLink> ModuleButtons => CanAct ? Interaction.AutoModules.Concat(Interaction.HelperModules).ToList() : NoModules;
-        /// <summary>UI.csv key for the level badge (shared with challenges); null when unknown.</summary>
-        public string LevelKey => string.IsNullOrEmpty(Mission?.level) ? null : $"CHALLENGE_LEVEL_{Mission.level.Trim().ToUpperInvariant()}";
+        /// <summary>Modules that help with the mission (find a product). The meal diary isn't offered: "Tell Nutri" already covers it.</summary>
+        public IReadOnlyList<MissionModuleLink> ModuleButtons => CanAct ? Interaction.HelperModules : NoModules;
+        /// <summary>"1 of 4 swaps" when the mission counts something, else the percentage. Completed and failed have their own box.</summary>
+        public CheckInResultLine ProgressLine => MissionProgress == null || IsCompleted || IsFailed
+            ? new CheckInResultLine(CheckInResultLines.PercentKey, ProgressPercent)
+            : CheckInResultLines.For(Interaction, MissionProgress);
 
         public MissionDetailViewModel(
             IStoreService storeService,
@@ -199,7 +199,7 @@ namespace eu.foodmission.platform
             {
                 return;
             }
-            RaiseNavigationRequested(QuickMealLogFeature.Route(module.Action));
+            RaiseNavigationRequested(module.Action);
         }
 
         /// <summary>The same check-in as from Home: every active mission is asked, each under its name.</summary>
@@ -331,9 +331,8 @@ namespace eu.foodmission.platform
             OnPropertyChanged(nameof(CanAct));
             OnPropertyChanged(nameof(ShowsNotCurrentQuest));
             OnPropertyChanged(nameof(ShowsGoToQuest));
-            OnPropertyChanged(nameof(AutoModules));
+            OnPropertyChanged(nameof(ProgressLine));
             OnPropertyChanged(nameof(ModuleButtons));
-            OnPropertyChanged(nameof(LevelKey));
             OnPropertyChanged(nameof(ShowsSchedule));
         }
     }
