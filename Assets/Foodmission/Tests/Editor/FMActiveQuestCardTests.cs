@@ -50,6 +50,21 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
+        public void Setup_WithTypes_CompletedNodesShowTheirIcon()
+        {
+            var card = new FMActiveQuestCard();
+            card.Setup("Quest", new[] { false, true, true }, 1, new[] { QuestContentType.Mission, QuestContentType.Quiz, QuestContentType.FoodFact });
+
+            var icons = card.Query<Unity.AppUI.UI.Icon>(className: "fm-active-quest-node-icon").ToList();
+            CollectionAssert.AreEqual(new[] { "question", "lightbulb" }, icons.ConvertAll(i => i.iconName));
+            Assert.IsTrue(icons[1].ClassListContains("fm-active-quest-node-icon--hidden"), "not reached yet");
+
+            card.FinishProgressAnimation();
+
+            Assert.IsFalse(icons[1].ClassListContains("fm-active-quest-node-icon--hidden"));
+        }
+
+        [Test]
         public void Setup_FewerCompletedThanSeen_DoesNotAnimate()
         {
             var card = new FMActiveQuestCard();

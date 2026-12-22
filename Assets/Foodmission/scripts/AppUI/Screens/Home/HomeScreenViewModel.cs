@@ -78,6 +78,9 @@ namespace eu.foodmission.platform
         // Static: this view model is created again on every visit to Home
         private static (string key, int completed) s_lastSeenProgress;
 
+        /// <summary>Content type of each activity of the current quest, in the order of its states.</summary>
+        public string[] CurrentQuestActivityTypes { get; private set; } = System.Array.Empty<string>();
+
         private readonly INotificationService _notificationService;
         private readonly ILegalService _legalService;
         private readonly IPilotSurveyService _pilotSurveyService;
@@ -647,7 +650,11 @@ namespace eu.foodmission.platform
                 CurrentQuestTitle = quest.name ?? quest.questCode ?? "";
                 CurrentQuestCode = quest.questCode ?? "";
                 CurrentQuestId = quest.questId ?? questId;
-                CurrentQuestActivityStates = CurrentQuestView.TimelineStates(quest);
+                // Before the states, whose change draws the card
+                CurrentQuestItem[] timeline = CurrentQuestView.Timeline(quest,
+                    QuestCompletionOrder.Update(_storeService?.GetAppState()?.userId, CurrentQuestId, CurrentQuestView.CompletedKeys(quest)));
+                CurrentQuestActivityTypes = timeline.Select(it => it.contentType).ToArray();
+                CurrentQuestActivityStates = timeline.Select(it => CurrentQuestView.IsDone(quest, it)).ToArray();
                 ShowQuickMealLog = QuickMealLogFeature.Enabled && CurrentQuestView.NeedsQuickMealLog(quest);
                 QuestAgenda = HomeQuestAgenda.For(quest, DateTime.Now);
                 HasActiveQuest = true;
@@ -725,6 +732,7 @@ namespace eu.foodmission.platform
             CurrentQuestTitle = "";
             CurrentQuestCode = "";
             CurrentQuestId = "";
+            CurrentQuestActivityTypes = System.Array.Empty<string>();
             CurrentQuestActivityStates = System.Array.Empty<bool>();
             ShowQuickMealLog = false;
             _questLoaded.TrySetResult(true);

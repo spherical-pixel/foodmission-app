@@ -2520,6 +2520,24 @@
     border-color: var(--appui-primary-100);
 }
 
+/* With its type icon (Home): a thinner ring leaves room for it */
+.fm-active-quest-node--completed.fm-active-quest-node--typed {
+    border-width: 6px;
+}
+
+/* Over the progress fill (FMActiveQuestCard positions and sizes it) */
+.fm-active-quest-timeline .fm-active-quest-node-icon {
+    position: absolute;
+    --unity-image-tint-color: #FFFFFF;
+    transition-property: scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+}
+
+.fm-active-quest-timeline .fm-active-quest-node-icon--hidden {
+    display: none;
+}
+
 .fm-active-quest-node--pending {
     width: 64px;
     height: 64px;

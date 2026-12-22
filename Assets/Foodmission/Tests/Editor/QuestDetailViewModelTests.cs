@@ -813,11 +813,13 @@ namespace eu.foodmission.platform.Tests
             }
             AppState state = _storeService.GetAppState();
             state.userCurrentQuestId = "q-100";
-            state.userId = Guid.NewGuid().ToString();
+            string firstUser = Guid.NewGuid().ToString();
+            state.userId = firstUser;
             _storeService.SetAppState(state);
 
-            CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", false)), "first time shown");
-            CollectionAssert.AreEqual(new[] { "Q2" }, await NewOnes(Quiz("Q1", true), Quiz("Q2", true)));
+            CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", false), Quiz("Q2", true)), "first time shown");
+            CollectionAssert.AreEqual(new[] { "Q1" }, await NewOnes(Quiz("Q1", true), Quiz("Q2", true)));
+            CollectionAssert.AreEqual(new[] { "Q2", "Q1" }, _vm.Activities.OrderBy(a => a.CompletedOrder).Select(a => a.Item.contentCode), "the newest goes last");
             CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", true)), "already shown");
 
             // Another user on the same phone
@@ -825,6 +827,9 @@ namespace eu.foodmission.platform.Tests
             state.userId = Guid.NewGuid().ToString();
             _storeService.SetAppState(state);
             CollectionAssert.IsEmpty(await NewOnes(Quiz("Q1", true), Quiz("Q2", true)));
+
+            UnityEngine.PlayerPrefs.DeleteKey(QuestCompletionOrder.PrefsKey(firstUser));
+            UnityEngine.PlayerPrefs.DeleteKey(QuestCompletionOrder.PrefsKey(state.userId));
         }
 
         private void SetCurrentQuest(bool completed, float progress)

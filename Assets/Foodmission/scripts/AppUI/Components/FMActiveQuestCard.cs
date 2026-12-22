@@ -56,6 +56,8 @@ namespace eu.foodmission.platform.Components
         // Natural timeline metrics (must match .fm-active-quest-node / -line in Foodmission_Global_Styles.uss)
         private const float NodeSize = 64f;
         private const float NodeBorder = 12f;
+        private const float TypedNodeBorder = 6f;
+        private const float NodeIconSize = 38f;
         private const float LineWidth = 32f;
         private const float LineHeight = 24f;
         private const float LineOverlap = 6f;
@@ -77,6 +79,9 @@ namespace eu.foodmission.platform.Components
         private const float AnimationMax = 1.2f;
         private const long PopMs = 180;
         private bool[] _states;
+        private string[] _types;
+        // Type icons of the completed nodes, by node; drawn over the fill, which would cross them inside the node
+        private readonly List<Icon> _nodeIcons = new List<Icon>();
         private int _completedCount;
         private int _shownCount;
         private float _fillProgress = 1f;
@@ -191,17 +196,23 @@ namespace eu.foodmission.platform.Components
         /// <summary>
         /// Configures the card with the quest title and individual activity completion states. With fewer completed
         /// activities in <paramref name="lastSeenCompleted"/>, the timeline starts there and animates the new ones.
+        /// With <paramref name="activityTypes"/> (one per state), completed nodes show the icon of their type.
         /// </summary>
-        public void Setup(string title, bool[] activityCompletedStates, int? lastSeenCompleted = null)
+        public void Setup(string title, bool[] activityCompletedStates, int? lastSeenCompleted = null, string[] activityTypes = null)
         {
             QuestTitle = title ?? "";
-            bool[] sorted = (activityCompletedStates ?? Array.Empty<bool>()).OrderByDescending(s => s).ToArray();
+            bool[] states = activityCompletedStates ?? Array.Empty<bool>();
+            // Stable sort: types follow their state
+            int[] order = Enumerable.Range(0, states.Length).OrderByDescending(i => states[i]).ToArray();
+            bool[] sorted = order.Select(i => states[i]).ToArray();
+            string[] types = activityTypes != null && activityTypes.Length == states.Length ? order.Select(i => activityTypes[i]).ToArray() : null;
             // Home refreshes the card several times while it loads: the same states must not cut the animation
             if (_states != null && _states.SequenceEqual(sorted))
             {
                 return;
             }
             _states = sorted;
+            _types = types;
             RebuildTimeline(sorted, lastSeenCompleted);
         }
 
@@ -224,6 +235,7 @@ namespace eu.foodmission.platform.Components
         {
             FinishProgressAnimation();
             _timelineContainer.contentContainer.Clear();
+            _nodeIcons.Clear();
             _nodeCount = sortedStates.Length;
             _completedCount = sortedStates.Count(s => s);
             _shownCount = Mathf.Clamp(lastSeenCompleted ?? _completedCount, 0, _completedCount);
@@ -241,6 +253,7 @@ namespace eu.foodmission.platform.Components
                 // Node Circle
                 var node = new VisualElement();
                 node.AddToClassList("fm-active-quest-node");
+                node.EnableInClassList("fm-active-quest-node--typed", _types != null);
                 node.AddToClassList(i < _shownCount ? "fm-active-quest-node--completed" : "fm-active-quest-node--pending");
                 _timelineContainer.contentContainer.Add(node);
 
@@ -254,6 +267,7 @@ namespace eu.foodmission.platform.Components
             }
 
             BuildProgressFill();
+            BuildNodeIcons();
             ApplyTimelineScale(_timelineContainer.contentViewport.layout.width);
             if (_shownCount < _completedCount)
             {
@@ -298,7 +312,7 @@ namespace eu.foodmission.platform.Components
                 VisualElement node = _timelineContainer.contentContainer[i * 2];
                 if (t >= 1f || reached >= node.layout.center.x)
                 {
-                    CompleteNode(node, true);
+                    CompleteNode(i, true);
                 }
             }
             if (t >= 1f)
@@ -320,7 +334,7 @@ namespace eu.foodmission.platform.Components
             _fillProgress = 1f;
             for (int i = _shownCount; i < _completedCount; i++)
             {
-                CompleteNode(_timelineContainer.contentContainer[i * 2], false);
+                CompleteNode(i, false);
             }
             UpdateProgressFill();
             TaskCompletionSource<bool> animation = _animation;
@@ -328,8 +342,9 @@ namespace eu.foodmission.platform.Components
             animation.TrySetResult(true);
         }
 
-        private void CompleteNode(VisualElement node, bool pop)
+        private void CompleteNode(int index, bool pop)
         {
+            VisualElement node = _timelineContainer.contentContainer[index * 2];
             if (node.ClassListContains("fm-active-quest-node--completed"))
             {
                 return;
@@ -337,11 +352,47 @@ namespace eu.foodmission.platform.Components
             node.RemoveFromClassList("fm-active-quest-node--pending");
             node.AddToClassList("fm-active-quest-node--completed");
             ApplyNodeScale(node, _timelineScale);
+            Icon icon = index < _nodeIcons.Count ? _nodeIcons[index] : null;
+            icon?.RemoveFromClassList("fm-active-quest-node-icon--hidden");
             if (pop)
             {
                 node.AddToClassList("fm-active-quest-node--pop");
-                node.schedule.Execute(() => node.RemoveFromClassList("fm-active-quest-node--pop")).StartingIn(PopMs);
+                icon?.AddToClassList("fm-active-quest-node--pop");
+                node.schedule.Execute(() =>
+                {
+                    node.RemoveFromClassList("fm-active-quest-node--pop");
+                    icon?.RemoveFromClassList("fm-active-quest-node--pop");
+                }).StartingIn(PopMs);
             }
+        }
+
+        /// <summary>One icon per completed node (hidden until the animation reaches it), centred on it.</summary>
+        private void BuildNodeIcons()
+        {
+            if (_types == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _completedCount; i++)
+            {
+                VisualElement node = _timelineContainer.contentContainer[i * 2];
+                var icon = new Icon { iconName = FMQuestAgenda.IconOf(_types[i] ?? string.Empty), pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("fm-active-quest-node-icon");
+                icon.EnableInClassList("fm-active-quest-node-icon--hidden", i >= _shownCount);
+                node.RegisterCallback<GeometryChangedEvent>(_ => PlaceNodeIcon(icon, node.layout));
+                _nodeIcons.Add(icon);
+                _timelineContainer.contentContainer.Add(icon);
+            }
+        }
+
+        private void PlaceNodeIcon(Icon icon, Rect node)
+        {
+            float size = Mathf.Round(NodeIconSize * _timelineScale);
+            icon.style.width = size;
+            icon.style.height = size;
+            icon.style.left = node.center.x - size / 2f;
+            icon.style.top = node.center.y - size / 2f;
         }
 
         private void OnTimelineGeometryChanged(GeometryChangedEvent evt)
@@ -370,7 +421,7 @@ namespace eu.foodmission.platform.Components
 
             foreach (var child in _timelineContainer.contentContainer.Children())
             {
-                if (child == _progressFill)
+                if (child == _progressFill || child is Icon)
                 {
                     continue;
                 }
@@ -483,7 +534,7 @@ namespace eu.foodmission.platform.Components
 
             if (node.ClassListContains("fm-active-quest-node--completed"))
             {
-                float border = Mathf.Max(1f, Mathf.Round(NodeBorder * scale));
+                float border = Mathf.Max(1f, Mathf.Round((node.ClassListContains("fm-active-quest-node--typed") ? TypedNodeBorder : NodeBorder) * scale));
                 node.style.borderTopWidth = border;
                 node.style.borderRightWidth = border;
                 node.style.borderBottomWidth = border;

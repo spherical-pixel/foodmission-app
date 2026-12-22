@@ -226,7 +226,8 @@ namespace eu.foodmission.platform
             int total = activities?.Count ?? 0;
             List<QuestActivityDisplayItem> completed = activities?
                 .Where(act => act != null && act.IsCompleted)
-                .OrderBy(act => act.StepIndex)
+                .OrderBy(act => act.CompletedOrder)
+                .ThenBy(act => act.StepIndex)
                 .ToList() ?? new List<QuestActivityDisplayItem>();
 
             // A quest that hasn't started only lists what it has
