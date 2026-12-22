@@ -8,8 +8,16 @@
             <appui:Heading name="quest-title" text="" size="M" class="fm-quest-detail-title"/>
             <ui:VisualElement name="banner-container" class="fm-quest-detail-banner-container">
                 <ui:Image name="image-dimension-banner" class="fm-quizzes-dim-icon fm-quest-detail-banner-image"/>
+                <ui:VisualElement name="quest-active-tag" class="fm-quest-detail-active-tag hidden">
+                    <appui:Text text="@UI:QUEST_ACTIVE" size="S" class="fm-quest-detail-active-text"/>
+                </ui:VisualElement>
             </ui:VisualElement>
             <appui:Text name="quest-description" text="" size="M" class="fm-quest-detail-desc"/>
+            <ui:VisualElement name="quest-progress" class="fm-quest-detail-progress hidden">
+                <appui:LinearProgress name="quest-progress-bar" variant="Determinate" class="appui-progress--rounded-corners fm-quest-detail-progress-bar"/>
+                <appui:Text name="quest-progress-text" text="" size="S" class="fm-quest-detail-progress-text"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="todo-container" class="fm-quest-agenda fm-quest-detail-todo"/>
             <ui:VisualElement name="activities-container" class="fm-quest-detail-timeline-container"/>
         </ui:VisualElement>
         <eu:FMButton name="btn-start-quest" title="Empezar quest" variant="Accent" size="L" class="fm-quest-start-btn" style="margin-top: 24px; margin-bottom: 12px;"/>

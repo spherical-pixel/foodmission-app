@@ -59,21 +59,19 @@
 .fm-quest-detail-desc {
     margin-top: 20px;
     margin-bottom: 48px;
-    padding-left: 25px;
-    padding-right: 25px;
     color: var(--appui-foregrounds-50);
     /*-unity-font-style: bold;*/
 }
 
 
 /* =========================================================================
-   ACTIVITIES TIMELINE / ROADMAP
+   COMPLETED ACTIVITIES (joined path)
    ========================================================================= */
 
 .fm-quest-detail-timeline-container {
     display: flex;
     flex-direction: column;
-    margin-top: 4px;
+    margin-top: 36px;
     height: auto;
     flex-grow: 0;
     flex-shrink: 0;
@@ -83,13 +81,13 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    min-height: 96px;
+    min-height: 120px;
     height: auto;
     position: relative;
     border-radius: 12px;
     padding-top: 0;
     padding-bottom: 0;
-    padding-left: 10px;
+    padding-left: 24px;
     padding-right: 20px;
     margin-top: 0;
     margin-bottom: 0;
@@ -98,8 +96,8 @@
 }
 
 .fm-quest-timeline-track {
-    width: 64px;
-    min-width: 64px;
+    width: 92px;
+    min-width: 92px;
     align-items: center;
     justify-content: center;
     align-self: stretch;
@@ -107,96 +105,53 @@
     flex-shrink: 0;
 }
 
-.fm-quest-timeline-line-top {
+/* Between nodes, same green */
+.fm-quest-timeline-line-top,
+.fm-quest-timeline-line-bottom {
     position: absolute;
-    width: 24px;
+    width: 12px;
     left: 50%;
-    margin-left: -12px;
+    margin-left: -6px;
+    background-color: var(--fm-agenda-done-bg);
+}
+
+.fm-quest-timeline-line-top {
     top: 0;
     bottom: 50%;
-    background-color: var(--appui-primary-100);
 }
 
 .fm-quest-timeline-line-bottom {
-    position: absolute;
-    width: 24px;
-    left: 50%;
-    margin-left: -12px;
     top: 50%;
     bottom: -1px;
-    background-color: var(--appui-primary-100);
-}
-
-/* Progress fill over the track (same green as completed nodes), drawn above the nodes */
-.fm-quest-timeline-fill-top {
-    position: absolute;
-    width: 10px;
-    left: 50%;
-    margin-left: -5px;
-    top: 0;
-    bottom: 50%;
-    background-color: #649E82;
-}
-
-.fm-quest-timeline-fill-bottom {
-    position: absolute;
-    width: 10px;
-    left: 50%;
-    margin-left: -5px;
-    top: 50%;
-    bottom: -1px;
-    background-color: #649E82;
-}
-
-.fm-quest-timeline-fill-bottom--end {
-    bottom: 0;
-    border-bottom-left-radius: 5px;
-    border-bottom-right-radius: 5px;
 }
 
 .fm-quest-timeline-node {
-    width: 64px;
-    height: 64px;
-    min-width: 64px;
-    min-height: 64px;
-    max-width: 64px;
-    max-height: 64px;
-    border-radius: 64px;
-    align-items: center;
-    justify-content: center;
+    width: 92px;
+    height: 92px;
+    min-width: 92px;
+    min-height: 92px;
+    max-width: 92px;
+    max-height: 92px;
+    border-radius: 92px;
+    background-color: var(--fm-agenda-done-bg);
 }
 
-/* Completed node (Sage green fill with dark border as in mockup) */
-.fm-quest-timeline-node--completed {
-    width: 64px;
-    height: 64px;
-    min-width: 64px;
-    min-height: 64px;
-    max-width: 64px;
-    max-height: 64px;
-    background-color: #649E82;
-    border-width: 12px;
-    border-color: var(--appui-primary-100);
+/* Type of the activity, inside its node */
+.fm-quest-timeline-track .fm-quest-timeline-icon {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    left: 50%;
+    top: 50%;
+    margin-left: -24px;
+    margin-top: -24px;
+    --unity-image-tint-color: #FFFFFF;
 }
-
-/* Failed mission node (red fill, same shape as pending) */
-.fm-quest-timeline-node--failed {
-    background-color: var(--fm-color-negative);
-    border-width: 0px;
-}
-
-/* Pending node (Solid dark green fill as in mockup) */
-.fm-quest-timeline-node--pending {
-    background-color: var(--appui-primary-100);
-    border-width: 0px;
-}
-
-
 
 .fm-quest-timeline-label {
     -unity-font-style: bold;
     white-space: normal;
-    padding-left: 25px;
+    padding-left: 24px;
     padding-top: 14px;
     padding-bottom: 14px;
     flex-grow: 1;
@@ -206,29 +161,100 @@
     color: var(--appui-foregrounds-50);
 }
 
-.fm-quest-timeline-percent {
-    -unity-font-style: bold;
-    flex-shrink: 0;
-    padding: 20px;
-    margin-top: 5px;
-    margin-bottom: 5px;
-    color: var(--appui-foregrounds-100);
-    white-space: nowrap;
-    height: 80%;
-    background-color: var(--appui-backgrounds-100);
-    border-radius: 25px;
-}
-
-.fm-quest-timeline-percent--failed {
-    color: var(--fm-color-negative);
-}
-
+/* Negative margins: easy to tap without making the row taller than the others, and centred with their arrows */
 .fm-quest-timeline-start {
     flex-shrink: 0;
     align-self: center;
-    margin-right: 8px;
+    width: 96px;
+    height: 120px;
+    margin: -16px -30px -16px 0;
 }
 
+.fm-quest-timeline-start .appui-button__leadingicon {
+    width: 56px;
+    height: 56px;
+}
+
+
+/* =========================================================================
+   ACTIVE TAG (on the banner), PROGRESS & TO-DO LIST (rows: fm-quest-agenda in Global Styles)
+   ========================================================================= */
+
+.fm-quest-detail-active-tag {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 28px;
+    border-radius: 32px;
+    background-color: var(--fm-agenda-badge-bg);
+}
+
+.fm-quest-detail-active-text {
+    white-space: nowrap;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    color: var(--fm-agenda-badge-fg);
+}
+
+.fm-quest-detail-progress {
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+
+.fm-quest-detail-progress-bar {
+    --appui-linear-progress-height: 24px;
+    --appui-linear-progress-border-radius: 12px;
+    --progress-color: var(--fm-agenda-bar);
+}
+
+.fm-quest-detail-progress-text {
+    margin-top: 12px;
+    -unity-font-style: bold;
+    color: var(--appui-foregrounds-50);
+}
+
+.fm-quest-detail-todo {
+    margin-top: 32px;
+    flex-shrink: 0;
+}
+
+/* Same size and column as the completed nodes: once done it fills up and joins them */
+.fm-quest-detail-circle {
+    width: 92px;
+    height: 92px;
+    margin-right: 24px;
+    border-width: 5px;
+    border-radius: 46px;
+    border-color: var(--fm-agenda-heading);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fm-quest-detail-circle .fm-quest-detail-circle__icon {
+    width: 48px;
+    height: 48px;
+    --unity-image-tint-color: var(--fm-agenda-heading);
+}
+
+.fm-quest-detail-circle--failed {
+    border-color: var(--fm-color-negative);
+}
+
+.fm-quest-detail-count {
+    margin-right: 16px;
+    flex-shrink: 0;
+    -unity-font-style: bold;
+}
+
+.fm-quest-detail-row--static {
+    cursor: initial;
+}
+
+.fm-quest-detail-row--static:active {
+    opacity: 1;
+}
 
 .hidden {
     display: none;

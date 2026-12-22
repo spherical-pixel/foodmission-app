@@ -21,13 +21,18 @@ namespace eu.foodmission.platform
         public bool IsFailed { get; set; }
         public float Progress { get; set; }
         public string StatusText { get; set; }
-        /// <summary>"NN%" for a started mission of the active quest, so the quest shows that it is moving; null otherwise.</summary>
-        public string ProgressLabel { get; set; }
-        /// <summary>A mission of the current quest that the user hasn't started: the timeline shows a play button.</summary>
+        /// <summary>Bar (0–1) of a started mission of the active quest; null otherwise, or when a percentage would mislead.</summary>
+        public float? MissionFraction { get; set; }
+        /// <summary>Day 1–7 of a started mission of the active quest; null when unknown.</summary>
+        public int? ScheduleDay { get; set; }
+        /// <summary>Tried without success (e.g. a quiz answered wrong): the others of its type go first.</summary>
+        public bool Retry { get; set; }
+        /// <summary>A mission of the current quest that the user hasn't started: the row shows a play button.</summary>
         public bool CanStart { get; set; }
         public string MissionCode => Item?.contentCode;
 
-        public string TimelineDisplayLabel
+        /// <summary>The title without its type ("Challenge: ..." in some backend labels): the icon already tells it.</summary>
+        public string DisplayTitle
         {
             get
             {
@@ -35,32 +40,22 @@ namespace eu.foodmission.platform
                 {
                     return string.Empty;
                 }
-
-                string prefix = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "ACTIVITY_" + Item.contentType);
-                string text;
-                if (Item.contentType == QuestContentType.Mission || Item.contentType == QuestContentType.Challenge)
+                if (string.IsNullOrEmpty(Item.label))
                 {
-                    text = Item.label;
-                }
-                else
-                {
-                    text = !string.IsNullOrEmpty(Item.label) ? Item.label : Item.contentCode;
+                    return Item.contentCode ?? string.Empty;
                 }
 
-                // Backend labels sometimes already carry the type ("Challenge: ..."); don't prefix twice.
+                string localizedType = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "ACTIVITY_" + Item.contentType);
                 string typeWord = (Item.contentType ?? string.Empty).Replace('_', ' ');
-                if (HasTypePrefix(text, prefix) || HasTypePrefix(text, typeWord))
+                foreach (string type in new[] { localizedType, typeWord })
                 {
-                    return text;
+                    if (!string.IsNullOrEmpty(type) && Item.label.StartsWith(type + ":", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Item.label.Substring(type.Length + 1).Trim();
+                    }
                 }
-                return prefix + ": " + text;
+                return Item.label;
             }
-        }
-
-        private static bool HasTypePrefix(string text, string type)
-        {
-            return !string.IsNullOrEmpty(text) && !string.IsNullOrEmpty(type) &&
-                   text.StartsWith(type + ":", StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -535,16 +530,9 @@ namespace eu.foodmission.platform
                 bool canStart = !isItemCompleted && status.NotStarted && IsCurrentQuest &&
                                 string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase);
 
-                string progressLabel = null;
-                if (isItemFailed)
-                {
-                    progressLabel = LocalizationSettings.StringDatabase?.GetLocalizedString("UI", "MISSION_STATUS_FAILED");
-                }
-                // Only the active quest moves: elsewhere a "0%" would look like something already started
-                else if (IsCurrentQuest && !isItemCompleted && !canStart && string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase))
-                {
-                    progressLabel = $"{(int)Math.Clamp(status.MissionPercent, 0f, 100f)}%";
-                }
+                // Only the active quest moves: elsewhere an empty bar would look like something already started
+                bool isRunning = IsCurrentQuest && !isItemCompleted && !isItemFailed && !canStart &&
+                                 string.Equals(it.contentType, QuestContentType.Mission, StringComparison.OrdinalIgnoreCase);
 
                 activityItems.Add(new QuestActivityDisplayItem
                 {
@@ -557,7 +545,11 @@ namespace eu.foodmission.platform
                     IsFailed = isItemFailed,
                     Progress = isItemCompleted ? 100f : 0f,
                     StatusText = statusText,
-                    ProgressLabel = progressLabel,
+                    MissionFraction = isRunning ? HomeQuestAgenda.FractionOf(it.contentCode, status.MissionPercent) : null,
+                    ScheduleDay = isRunning && status.StartedAt.HasValue
+                        ? MissionDeadlines.ScheduleDay(status.StartedAt.Value.ToLocalTime(), DateTime.Now)
+                        : (int?)null,
+                    Retry = !isItemCompleted && status.Retry,
                     CanStart = canStart
                 });
             }

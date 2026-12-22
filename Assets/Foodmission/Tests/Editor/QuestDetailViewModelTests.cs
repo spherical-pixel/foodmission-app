@@ -372,54 +372,16 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void TimelineDisplayLabel_FormatsCorrectlyAccordingToMockup()
+        public void DisplayTitle_DropsTheTypeTheIconAlreadyTells()
         {
-            string Prefix(string type) => UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase.GetLocalizedString("UI", "ACTIVITY_" + type);
-
-            // 1. Label already containing the type prefix: not duplicated
-            var item1 = new QuestActivityDisplayItem
+            string Title(string type, string label) => new QuestActivityDisplayItem
             {
-                Title = "Whole Grain Check",
-                Item = new QuestItem { contentType = "CHALLENGE", label = "Challenge: Whole Grain Check", contentCode = "CHALLENGE_1" }
-            };
-            Assert.AreEqual("Challenge: Whole Grain Check", item1.TimelineDisplayLabel);
+                Item = new QuestItem { contentType = type, label = label, contentCode = "CODE_1" }
+            }.DisplayTitle;
 
-            // 2. Mission label without prefix: "{MISSION}: label"
-            var item2 = new QuestActivityDisplayItem
-            {
-                Title = "Protein Every Day",
-                Item = new QuestItem { contentType = QuestContentType.Mission, label = "Protein Every Day", contentCode = "MISSION_1" }
-            };
-            Assert.AreEqual(Prefix(QuestContentType.Mission) + ": Protein Every Day", item2.TimelineDisplayLabel);
-
-            // 3. Quiz without title label: "{QUIZ}: contentCode"
-            var item3 = new QuestActivityDisplayItem
-            {
-                Title = "QUIZ_1",
-                Item = new QuestItem { contentType = QuestContentType.Quiz, label = null, contentCode = "QUIZ_1" }
-            };
-            Assert.AreEqual(Prefix(QuestContentType.Quiz) + ": QUIZ_1", item3.TimelineDisplayLabel);
-
-            // 4. Food fact without title label: "{FOOD_FACT}: contentCode"
-            var item4 = new QuestActivityDisplayItem
-            {
-                Title = "FACT_1",
-                Item = new QuestItem { contentType = QuestContentType.FoodFact, label = null, contentCode = "FACT_1" }
-            };
-            Assert.AreEqual(Prefix(QuestContentType.FoodFact) + ": FACT_1", item4.TimelineDisplayLabel);
-
-            // 5. Quiz and food fact labels are backend titles: "{TYPE}: label"
-            var item5 = new QuestActivityDisplayItem
-            {
-                Item = new QuestItem { contentType = QuestContentType.Quiz, label = "Greener Dinners", contentCode = "QUIZ_1" }
-            };
-            Assert.AreEqual(Prefix(QuestContentType.Quiz) + ": Greener Dinners", item5.TimelineDisplayLabel);
-
-            var item6 = new QuestActivityDisplayItem
-            {
-                Item = new QuestItem { contentType = QuestContentType.FoodFact, label = "Less Red Meat, Lower Impact", contentCode = "FACT_1" }
-            };
-            Assert.AreEqual(Prefix(QuestContentType.FoodFact) + ": Less Red Meat, Lower Impact", item6.TimelineDisplayLabel);
+            Assert.AreEqual("Whole Grain Check", Title(QuestContentType.Challenge, "Challenge: Whole Grain Check"));
+            Assert.AreEqual("Protein Every Day", Title(QuestContentType.Mission, "Protein Every Day"));
+            Assert.AreEqual("CODE_1", Title(QuestContentType.Quiz, null));
         }
 
         [Test]
@@ -623,7 +585,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(_vm.CanStartQuest);
         }
             [Test]
-        public void Activities_PendingMission_ShowsItsProgressPercent()
+        public void Activities_RunningMission_HasItsFraction()
         {
             var quest = new Quest
             {
@@ -646,14 +608,14 @@ namespace eu.foodmission.platform.Tests
             _vm.SetQuestForTesting(quest, new QuestProgress { questId = "q-200", progress = 0f }, missionProgress: missionProgress);
 
             Dictionary<string, QuestActivityDisplayItem> byCode = _vm.Activities.ToDictionary(a => a.Item.contentCode);
-            Assert.AreEqual("14%", byCode["M.B1.1"].ProgressLabel);
-            Assert.IsNull(byCode["M.B1.2"].ProgressLabel, "completed missions already show the completed node");
-            Assert.AreEqual("0%", byCode["M.B1.3"].ProgressLabel);
-            Assert.IsNull(byCode["QUIZ_1"].ProgressLabel);
+            Assert.AreEqual(HomeQuestAgenda.FractionOf("M.B1.1", 14.2857f), byCode["M.B1.1"].MissionFraction);
+            Assert.IsNull(byCode["M.B1.2"].MissionFraction, "completed missions already show the completed node");
+            Assert.AreEqual(HomeQuestAgenda.FractionOf("M.B1.3", 0f), byCode["M.B1.3"].MissionFraction);
+            Assert.IsNull(byCode["QUIZ_1"].MissionFraction);
         }
 
         [Test]
-        public void Activities_OfAQuestThatIsNotActive_HaveNoPercent()
+        public void Activities_OfAQuestThatIsNotActive_HaveNoProgress()
         {
             var quest = new Quest
             {
@@ -668,12 +630,12 @@ namespace eu.foodmission.platform.Tests
 
             _vm.SetQuestForTesting(quest, null, missionProgress: new[] { new MissionProgress { missionId = "id-2", missionCode = "M.B1.2", progress = 40f } });
 
-            CollectionAssert.AreEqual(new string[] { null, null }, _vm.Activities.Select(a => a.ProgressLabel).ToArray());
+            Assert.IsTrue(_vm.Activities.All(a => a.MissionFraction == null && a.ScheduleDay == null));
             Assert.IsFalse(_vm.Activities.Any(a => a.CanStart));
         }
 
         [Test]
-        public void Activities_FailedMission_IsFailedNotCompleted_AndHasNoPercent()
+        public void Activities_FailedMission_IsFailedNotCompleted_AndHasNoProgress()
         {
             var quest = new Quest
             {
@@ -693,7 +655,7 @@ namespace eu.foodmission.platform.Tests
             QuestActivityDisplayItem item = _vm.Activities.Single();
             Assert.IsFalse(item.IsCompleted);
             Assert.IsTrue(item.IsFailed);
-            Assert.IsFalse(item.ProgressLabel?.EndsWith("%") ?? false, "a failed mission shows the failed tag, not a percent");
+            Assert.IsNull(item.MissionFraction, "a failed mission shows that it can be tried again, not a bar");
             Assert.AreEqual(0, _vm.CompletedActivitiesCount);
         }
     
@@ -731,7 +693,7 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("Quiz 1", _vm.Activities[0].Title);
             Assert.IsTrue(_vm.Activities[0].IsCompleted);
             Assert.IsTrue(_vm.Activities[1].IsFailed);
-            Assert.AreEqual("40%", _vm.Activities[2].ProgressLabel);
+            Assert.AreEqual(0.4f, _vm.Activities[2].MissionFraction);
             _mockQuestService.Verify(s => s.GetQuestAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             _mockMissionService.Verify(s => s.GetUserProgressListAsync(It.IsAny<string>()), Times.Never);
         }
@@ -775,25 +737,26 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task CurrentQuest_MissionNotStarted_CanStartWithoutPercent()
+        public async Task CurrentQuest_MissionNotStarted_CanStartWithoutProgress()
         {
             SetCurrentQuestWithMission(null);
 
             await _vm.LoadQuestAsync("q-100");
 
             Assert.IsTrue(_vm.Activities[0].CanStart);
-            Assert.IsNull(_vm.Activities[0].ProgressLabel);
+            Assert.IsNull(_vm.Activities[0].MissionFraction);
+            Assert.IsNull(_vm.Activities[0].ScheduleDay);
         }
 
         [Test]
-        public async Task CurrentQuest_MissionStarted_ShowsPercent()
+        public async Task CurrentQuest_MissionStarted_ShowsItsDay()
         {
-            SetCurrentQuestWithMission(DateTime.UtcNow);
+            SetCurrentQuestWithMission(DateTime.UtcNow.AddDays(-2.5));
 
             await _vm.LoadQuestAsync("q-100");
 
             Assert.IsFalse(_vm.Activities[0].CanStart);
-            Assert.AreEqual("0%", _vm.Activities[0].ProgressLabel);
+            Assert.AreEqual(3, _vm.Activities[0].ScheduleDay);
         }
 
         [Test]

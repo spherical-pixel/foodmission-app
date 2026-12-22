@@ -194,7 +194,7 @@ namespace eu.foodmission.platform.Components
             ? "HOME_QUEST_NEXT_FACT"
             : "ACTIVITY_" + contentType.ToUpperInvariant();
 
-        private static string IconOf(string contentType) => contentType.ToUpperInvariant() switch
+        internal static string IconOf(string contentType) => contentType.ToUpperInvariant() switch
         {
             QuestContentType.Quiz => "question",
             QuestContentType.FoodFact => "lightbulb",
@@ -202,14 +202,14 @@ namespace eu.foodmission.platform.Components
             _ => "trophy",
         };
 
-        private static Icon RowIcon(string iconName)
+        internal static Icon RowIcon(string iconName)
         {
             var icon = new Icon { iconName = iconName, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("fm-quest-agenda__icon");
             return icon;
         }
 
-        private static Text Label(string text, string className, TextSize size)
+        internal static Text Label(string text, string className, TextSize size)
         {
             var label = new Text { text = text, size = size, pickingMode = PickingMode.Ignore };
             label.AddToClassList("fm-quest-agenda__text");
@@ -217,7 +217,7 @@ namespace eu.foodmission.platform.Components
             return label;
         }
 
-        private static string DayText(int day) => day == MissionDeadlines.WindowDays
+        internal static string DayText(int day) => day == MissionDeadlines.WindowDays
             ? Localize("MISSION_SCHEDULE_LAST_DAY")
             : Localize("MISSION_SCHEDULE_DAY", day, MissionDeadlines.WindowDays);
 

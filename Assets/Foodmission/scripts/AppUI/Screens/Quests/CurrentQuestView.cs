@@ -12,6 +12,10 @@ namespace eu.foodmission.platform
         public float MissionPercent;
         /// <summary>Current-quest mission the user hasn't started (backend #424); never on older backends.</summary>
         public bool NotStarted;
+        /// <summary>Current-quest mission: when the user started it.</summary>
+        public DateTime? StartedAt;
+        /// <summary>Tried without success, any type (e.g. a quiz answered wrong): the others of its type go first.</summary>
+        public bool Retry;
     }
 
     /// <summary>Pure mapping from GET current-quest to what Home's quest card and the quest detail show.</summary>
@@ -83,6 +87,8 @@ namespace eu.foodmission.platform
                     Failed = isMission && it.status == CurrentQuestItemStatus.Failed,
                     MissionPercent = isMission ? it.progress : 0f,
                     NotStarted = isMission && IsNotStarted(it),
+                    StartedAt = isMission ? it.startedAt : null,
+                    Retry = it.status == CurrentQuestItemStatus.Failed,
                 };
             };
         }
