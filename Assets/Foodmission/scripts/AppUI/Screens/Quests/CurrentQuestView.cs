@@ -21,17 +21,27 @@ namespace eu.foodmission.platform
     /// <summary>Pure mapping from GET current-quest to what Home's quest card and the quest detail show.</summary>
     public static class CurrentQuestView
     {
-        /// <summary>One flag per item in sortOrder: done or not; everything is done once the quest is completed.</summary>
-        public static bool[] TimelineStates(CurrentQuest quest)
+        /// <summary>
+        /// The items as Home's card draws them: completed ones first, in <paramref name="completionOrder"/>
+        /// (see <see cref="QuestCompletionOrder"/>), then the pending ones in sortOrder.
+        /// </summary>
+        public static CurrentQuestItem[] Timeline(CurrentQuest quest, IReadOnlyList<string> completionOrder)
         {
-            CurrentQuestItem[] items = SortedItems(quest);
-            var states = new bool[items.Length];
-            for (int i = 0; i < items.Length; i++)
-            {
-                states[i] = quest.completed || items[i].status == CurrentQuestItemStatus.Completed;
-            }
-            return states;
+            List<string> order = completionOrder.ToList();
+            return SortedItems(quest)
+                .OrderBy(it => IsDone(quest, it) ? order.FindIndex(key => string.Equals(key, KeyOf(it), StringComparison.OrdinalIgnoreCase)) : int.MaxValue)
+                .ToArray();
         }
+
+        /// <summary>Keys of the completed items, in sortOrder.</summary>
+        public static string[] CompletedKeys(CurrentQuest quest) =>
+            SortedItems(quest).Where(it => IsDone(quest, it)).Select(KeyOf).ToArray();
+
+        /// <summary>Everything is done once the quest is completed.</summary>
+        public static bool IsDone(CurrentQuest quest, CurrentQuestItem item) =>
+            quest.completed || item.status == CurrentQuestItemStatus.Completed;
+
+        private static string KeyOf(CurrentQuestItem item) => Key(item.contentType, item.contentCode);
 
         /// <summary>The quest as the detail screen consumes it; item titles become labels.</summary>
         public static Quest ToQuest(CurrentQuest current)
@@ -170,6 +180,6 @@ namespace eu.foodmission.platform
             return (quest?.items ?? Array.Empty<CurrentQuestItem>()).Where(it => it != null).OrderBy(it => it.sortOrder).ToArray();
         }
 
-        private static string Key(string contentType, string contentCode) => $"{contentType}|{contentCode}";
+        internal static string Key(string contentType, string contentCode) => $"{contentType}|{contentCode}";
     }
 }

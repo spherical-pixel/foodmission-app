@@ -29,6 +29,8 @@ namespace eu.foodmission.platform
         public bool Retry { get; set; }
         /// <summary>Completed since this screen last showed the active quest: its circle fills up. The screen clears it once shown.</summary>
         public bool IsNew { get; set; }
+        /// <summary>Position among the completed ones of the active quest, by when they were completed; 0 in other quests.</summary>
+        public int CompletedOrder { get; set; }
         /// <summary>A mission of the current quest that the user hasn't started: the row shows a play button.</summary>
         public bool CanStart { get; set; }
         public string MissionCode => Item?.contentCode;
@@ -584,12 +586,16 @@ namespace eu.foodmission.platform
                 return;
             }
 
-            string key = $"{_storeService?.GetAppState()?.userId}|{_quest.id}";
-            var completed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (QuestActivityDisplayItem activity in activities.Where(a => a.IsCompleted))
+            string userId = _storeService?.GetAppState()?.userId;
+            string key = $"{userId}|{_quest.id}";
+            List<QuestActivityDisplayItem> done = activities.Where(a => a.IsCompleted).ToList();
+            string KeyOf(QuestActivityDisplayItem activity) => CurrentQuestView.Key(activity.Item.contentType, activity.Item.contentCode);
+            List<string> order = QuestCompletionOrder.Update(userId, _quest.id, done.Select(KeyOf).ToArray()).ToList();
+            var completed = new HashSet<string>(order, StringComparer.OrdinalIgnoreCase);
+            foreach (QuestActivityDisplayItem activity in done)
             {
-                string code = $"{activity.Item.contentType}|{activity.Item.contentCode}";
-                completed.Add(code);
+                string code = KeyOf(activity);
+                activity.CompletedOrder = order.FindIndex(k => string.Equals(k, code, StringComparison.OrdinalIgnoreCase));
                 activity.IsNew = s_lastSeen.key == key && !s_lastSeen.completed.Contains(code);
             }
             s_lastSeen = (key, completed);

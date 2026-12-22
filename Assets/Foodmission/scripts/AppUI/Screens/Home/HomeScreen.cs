@@ -782,7 +782,7 @@ namespace eu.foodmission.platform
                 if (_activeQuestCard != null)
                 {
                     _activeQuestCard.style.display = DisplayStyle.Flex;
-                    _activeQuestCard.Setup(_viewModel.CurrentQuestTitle, _viewModel.CurrentQuestActivityStates, _viewModel.TakeLastSeenCompleted());
+                    _activeQuestCard.Setup(_viewModel.CurrentQuestTitle, _viewModel.CurrentQuestActivityStates, _viewModel.TakeLastSeenCompleted(), _viewModel.CurrentQuestActivityTypes);
                     _activeQuestCard.SetQuickMealVisible(_viewModel.ShowQuickMealLog);
                     _activeQuestCard.SetupAgenda(_viewModel.QuestAgenda, _viewModel.CheckInState);
                 }

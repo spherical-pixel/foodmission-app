@@ -14,23 +14,26 @@ namespace eu.foodmission.platform.Tests
             new CurrentQuestItem { contentType = type, contentCode = code, status = status, sortOrder = sortOrder, progress = progress, title = title ?? code };
 
         [Test]
-        public void TimelineStates_FollowSortOrderAndStatus()
+        public void Timeline_CompletedInTheirOrder_ThenPendingInSortOrder()
         {
             var quest = new CurrentQuest
             {
                 items = new[]
                 {
-                    Item(QuestContentType.Mission, "M1", CurrentQuestItemStatus.InProgress, 3, 40f),
+                    Item(QuestContentType.Mission, "M1", CurrentQuestItemStatus.InProgress, 4, 40f),
                     Item(QuestContentType.Quiz, "Q1", CurrentQuestItemStatus.Completed, 1),
+                    Item(QuestContentType.Quiz, "Q2", CurrentQuestItemStatus.Completed, 3),
                     Item(QuestContentType.FoodFact, "F1", CurrentQuestItemStatus.NotStarted, 2),
                 },
             };
+            string[] keys = CurrentQuestView.CompletedKeys(quest);
 
-            CollectionAssert.AreEqual(new[] { true, false, false }, CurrentQuestView.TimelineStates(quest));
+            CollectionAssert.AreEqual(new[] { "Q1", "Q2", "F1", "M1" }, CurrentQuestView.Timeline(quest, keys).Select(it => it.contentCode));
+            CollectionAssert.AreEqual(new[] { "Q2", "Q1", "F1", "M1" }, CurrentQuestView.Timeline(quest, keys.Reverse().ToArray()).Select(it => it.contentCode));
         }
 
         [Test]
-        public void TimelineStates_CompletedQuest_MarksEverything()
+        public void CompletedKeys_CompletedQuest_HasEverything()
         {
             var quest = new CurrentQuest
             {
@@ -38,14 +41,14 @@ namespace eu.foodmission.platform.Tests
                 items = new[] { Item(QuestContentType.Quiz, "Q1", CurrentQuestItemStatus.Failed, 1) },
             };
 
-            CollectionAssert.AreEqual(new[] { true }, CurrentQuestView.TimelineStates(quest));
+            Assert.AreEqual(1, CurrentQuestView.CompletedKeys(quest).Length);
         }
 
         [Test]
-        public void TimelineStates_NoItems_IsEmpty()
+        public void Timeline_NoItems_IsEmpty()
         {
-            Assert.AreEqual(0, CurrentQuestView.TimelineStates(new CurrentQuest()).Length);
-            Assert.AreEqual(0, CurrentQuestView.TimelineStates(null).Length);
+            Assert.AreEqual(0, CurrentQuestView.Timeline(new CurrentQuest(), Array.Empty<string>()).Length);
+            Assert.AreEqual(0, CurrentQuestView.Timeline(null, Array.Empty<string>()).Length);
         }
 
         [Test]
