@@ -33,6 +33,13 @@ namespace eu.foodmission.platform
                 },
                 new QuickMealCheckItem
                 {
+                    Id = "q_plant_protein",
+                    Icon = "💪",
+                    Prompt = "@UI:EVENTS_PLANT_PROTEIN_CONSUMED",
+                    EventType = ClientEventTypes.MealPlantProteinConsumed
+                },
+                new QuickMealCheckItem
+                {
                     Id = "q_vegan",
                     Icon = "🌿",
                     Prompt = "@UI:EVENTS_VEGAN_MEAL",

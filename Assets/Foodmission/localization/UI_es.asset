@@ -5778,6 +5778,14 @@ MonoBehaviour:
     m_Localized: "P\xE1sate un momento y cu\xE9ntale qu\xE9 tal te va."
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: "Com\xED prote\xEDna vegetal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: "Cuentan las legumbres, el tofu, el tempeh o el seit\xE1n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

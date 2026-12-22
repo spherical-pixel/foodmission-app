@@ -5775,6 +5775,14 @@ MonoBehaviour:
     m_Localized: "Stikk innom et \xF8yeblikk og fortell hvordan det g\xE5r."
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: Spiste plantebasert protein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: Belgfrukter, tofu, tempeh eller seitan teller.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

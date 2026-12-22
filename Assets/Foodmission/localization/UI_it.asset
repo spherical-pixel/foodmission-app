@@ -5776,6 +5776,14 @@ MonoBehaviour:
     m_Localized: Passa un attimo e raccontagli come va.
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: Ho mangiato proteine vegetali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: Contano legumi, tofu, tempeh o seitan.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

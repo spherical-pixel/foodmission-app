@@ -64,21 +64,22 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void ByMissions_OneMission_IsOneGroup()
         {
-            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.I5.3", Now.Date))).MealDays.Single();
+            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.A1.2", Now.Date))).MealDays.Single();
 
+            Assert.AreEqual(2, day.Counters.Count);
             Assert.AreEqual(1, CheckInCounterRules.ByMissions(day.Counters).Count);
         }
 
         [Test]
         public void Rows_FollowTheMissions_WithTheirLabelsAndHints()
         {
-            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.I5.3", Now.Date), M("M.I5.5", Now.Date))).MealDays.Single();
+            CheckInMealDay day = CheckInPlanner.Plan(Inputs(M("M.A5.3", Now.Date), M("M.I5.2", Now.Date), M("M.I5.5", Now.Date))).MealDays.Single();
 
             CollectionAssert.AreEqual(new[] { Expired, Full }, day.Counters.Select(c => c.EventType).ToArray(), "one row per flag");
             CheckInCounter full = day.Counters[1];
             Assert.AreEqual("EVENTS_FULL_PLATE_SAVED", full.LabelKey);
             Assert.AreEqual("MISSION_HINT_FULL_PLATE_SAVED", full.HintKey);
-            CollectionAssert.AreEqual(new[] { "M.I5.3", "M.I5.5" }, full.Missions.Select(m => m.Code).ToArray());
+            CollectionAssert.AreEqual(new[] { "M.I5.2", "M.I5.5" }, full.Missions.Select(m => m.Code).ToArray());
             Assert.IsNull(day.Counters[0].HintKey);
             Assert.IsEmpty(day.OpenMealTypes, "nothing is asked per meal");
         }
@@ -222,9 +223,33 @@ namespace eu.foodmission.platform.Tests
         {
             var plan = CheckInPlanner.Plan(Inputs(M("M.A1.2", Now.Date)));
             var answers = CheckInAnswers.For(plan);
-            answers.MealDays[0].Counters[ClientEventTypes.MealLegumeConsumed] = 1;
+            answers.MealDays[0].Counters[ClientEventTypes.MealPlantProteinConsumed] = 1;
 
-            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, Logs(plan, answers).Single().flags);
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealPlantProteinConsumed }, Logs(plan, answers).Single().flags);
+        }
+
+        [Test]
+        public void PlantProtein_AsksItsOwnFlag_WithAHint()
+        {
+            CheckInCounter plant = CheckInPlanner.Plan(Inputs(M("M.A1.2", Now.Date))).MealDays.Single().Counters[0];
+
+            Assert.AreEqual(ClientEventTypes.MealPlantProteinConsumed, plant.EventType);
+            Assert.AreEqual("EVENTS_PLANT_PROTEIN_CONSUMED", plant.LabelKey);
+            Assert.AreEqual("MISSION_HINT_PLANT_PROTEIN", plant.HintKey);
+        }
+
+        [Test]
+        public void PlantProtein_CountsLegumeMeals_AsTheBackendDoes()
+        {
+            CheckInInputs inputs = Inputs(M("M.A1.2", Now.Date), M("M.A1.3", Now.Date));
+            LogFlags(inputs, Now.Date, ClientEventTypes.MealLegumeConsumed, 2);
+            inputs.LoggedMeals.Add(new CheckInLoggedMeal(Now.Date.AddHours(20), "DINNER",
+                new[] { ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealPlantProteinConsumed }));
+
+            IReadOnlyList<CheckInCounter> counters = CheckInPlanner.Plan(inputs).MealDays.Single().Counters;
+
+            Assert.AreEqual(3, counters.Single(c => c.EventType == ClientEventTypes.MealPlantProteinConsumed).Logged, "a meal with both counts once");
+            Assert.AreEqual(3, counters.Single(c => c.EventType == ClientEventTypes.MealLegumeConsumed).Logged);
         }
 
         [Test]

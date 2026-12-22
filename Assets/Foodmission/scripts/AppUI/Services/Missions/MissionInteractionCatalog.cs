@@ -57,7 +57,7 @@ namespace eu.foodmission.platform
         {
             // A1 — Diet (advanced)
             { "M.A1.1", Auto(MeatCount(7, true)) },
-            { "M.A1.2", Auto(Counters(10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)) },
+            { "M.A1.2", Auto(Counters(10, ClientEventTypes.MealPlantProteinConsumed, ClientEventTypes.MealMeatConsumed)) },
             { "M.A1.3", Auto(Counters(5, ClientEventTypes.MealLegumeConsumed)) },
             { "M.A1.4", Auto(Counters(5, ClientEventTypes.MealAlternativeStaple)) },
             { "M.A1.5", Auto(Counters(10, ClientEventTypes.MealSustainablePlate)) },
@@ -182,9 +182,7 @@ namespace eu.foodmission.platform
             // I5 — Food waste (intermediate)
             { "M.I5.1", Manual(Confirm(ClientEventTypes.FoodWasteMealPlanned)) },
             { "M.I5.2", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
-            { "M.I5.3", Auto(
-                Confirm(ClientEventTypes.FoodWasteFridgePantryChecked),
-                Counters(3, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)) },
+            { "M.I5.3", Manual(Confirm(ClientEventTypes.FoodWasteFridgePantryChecked)) },
             { "M.I5.4", Auto(Counters(3, ClientEventTypes.FoodWasteHalfPlateSaved)) },
             { "M.I5.5", Auto(Counters(3, ClientEventTypes.FoodWasteFullPlateSaved)) },
             // I6 — Nutrition (intermediate)

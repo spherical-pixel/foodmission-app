@@ -55,6 +55,7 @@ namespace eu.foodmission.platform
         {
             ClientEventTypes.FoodWasteHalfPlateSaved => "MISSION_HINT_HALF_PLATE_SAVED",
             ClientEventTypes.FoodWasteFullPlateSaved => "MISSION_HINT_FULL_PLATE_SAVED",
+            ClientEventTypes.MealPlantProteinConsumed => "MISSION_HINT_PLANT_PROTEIN",
             _ => null
         };
     }

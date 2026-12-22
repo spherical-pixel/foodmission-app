@@ -5804,6 +5804,14 @@ MonoBehaviour:
     m_Localized: Kom even langs en vertel hoe het gaat.
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: Plantaardige eiwitten gegeten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: Peulvruchten, tofu, tempeh of seitan tellen mee.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

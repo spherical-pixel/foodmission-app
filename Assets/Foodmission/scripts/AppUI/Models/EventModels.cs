@@ -16,6 +16,7 @@ namespace eu.foodmission.platform
         public const string MealMeatConsumed = "MEAL_MEAT_CONSUMED";
         public const string MealMeatFree = "MEAL_MEAT_FREE";
         public const string MealLegumeConsumed = "MEAL_LEGUME_CONSUMED";
+        public const string MealPlantProteinConsumed = "MEAL_PLANT_PROTEIN_CONSUMED";
         public const string MealVegan = "MEAL_VEGAN";
         public const string MealVegetarianDay = "MEAL_VEGETARIAN_DAY";
         public const string MealVeganDay = "MEAL_VEGAN_DAY";
@@ -99,7 +100,7 @@ namespace eu.foodmission.platform
 
         public static readonly string[] All = {
             AppSessionOpened, AppSessionEnded,
-            MealMeatConsumed, MealMeatFree, MealLegumeConsumed, MealVegan, MealVegetarianDay, MealVeganDay, MealAlternativeStaple, MealAncientGrain, MealSustainablePlate, MealSeasonalProduce, MealLocalProduce, MealCertifiedProduct,
+            MealMeatConsumed, MealMeatFree, MealLegumeConsumed, MealPlantProteinConsumed, MealVegan, MealVegetarianDay, MealVeganDay, MealAlternativeStaple, MealAncientGrain, MealSustainablePlate, MealSeasonalProduce, MealLocalProduce, MealCertifiedProduct,
             SwapBeefToPork, SwapBeefToChicken, SwapBeefToLegumes, SwapPorkToChicken, SwapPorkToLegumes, SwapChickenToLegumes, SwapSugaryDrinkToWater, SwapSnackToFruitNuts, SwapSugaryCerealToOats, SwapReadyMealToHomecooked, SwapProcessedMeatToLegumes,
             ShoppingOriginChecked, ShoppingLocalChosen, ShoppingSeasonalChosen, ShoppingCertificationChosen, ShoppingDoubleLabelChosen, ShoppingPackagingInfoChecked, ShoppingMulticriteriaPurchase,
             ProcessingNovaChecked, ProcessingIngredientsReviewed, ProcessingGreenscoreChecked, ProcessingIndicatorsCompared, ProcessingProductionMethodChecked, ProcessingNovaCategoryCompared, ProcessingNovaScoreCompared, ProcessingAllScoresCompared,

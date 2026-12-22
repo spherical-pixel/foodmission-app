@@ -5790,6 +5790,14 @@ MonoBehaviour:
     m_Localized: Oglasi se za trenutek in povej, kako ti gre.
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: Obrok z rastlinskimi beljakovinami
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: "\u0160tejejo stro\u010Dnice, tofu, tempeh ali seitan."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
