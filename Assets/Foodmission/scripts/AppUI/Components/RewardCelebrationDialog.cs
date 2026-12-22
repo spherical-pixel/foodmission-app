@@ -23,7 +23,9 @@ namespace eu.foodmission.platform.Components
         Collectible,
         QuestUnlocked,
         LevelUp,
-        DimensionCompleted
+        DimensionCompleted,
+        /// <summary>Something completed that paid nothing.</summary>
+        Completed
     }
 
     public class RewardPresentationItem

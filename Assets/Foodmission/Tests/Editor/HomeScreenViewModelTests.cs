@@ -311,24 +311,7 @@ namespace eu.foodmission.platform.Tests
                         id = "ev-mission-1",
                         eventType = "MISSION_COMPLETED",
                         timestamp = "2026-09-23T10:05:00Z",
-                        metadata = JObject.FromObject(new { missionCode = "M.B1.1" })
-                    }
-                },
-                recentWalletEntries = new[]
-                {
-                    new WalletEntry
-                    {
-                        id = "w-1",
-                        currency = "XP",
-                        amount = 50,
-                        reason = "Mission M.B1.1 completed"
-                    },
-                    new WalletEntry
-                    {
-                        id = "w-2",
-                        currency = "POINTS",
-                        amount = 10,
-                        reason = "Mission M.B1.1 completed"
+                        metadata = JObject.FromObject(new { missionCode = "M.B1.1", reward = new { xp = 50, points = 10 } })
                     }
                 }
             };
@@ -1001,27 +984,21 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task CheckPendingGamificationRewardsAsync_WhenNewBadge_ReturnsBadgeCelebrationWithWalletReward()
+        public async Task CheckPendingGamificationRewardsAsync_WhenNewBadge_ReturnsBadgeCelebrationWithReward()
         {
             var gamification = new Mock<IGamificationService>();
             SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "FIRST_STEP", "CHEF" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new[]
-                    {
-                        new WalletEntry { id = "w-1", currency = "XP", amount = 30, reason = "Badge CHEF completed" },
-                        new WalletEntry { id = "w-2", currency = "POINTS", amount = 5, reason = "Badge CHEF completed" },
-                        new WalletEntry { id = "w-3", currency = "XP", amount = 99, reason = "Mission M.B1.1 completed" }
-                    }
+                    recentEvents = new UserEvent[0]
                 });
 
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
                 .ReturnsAsync((BadgesResponse(new UserBadge { code = "CHEF", name = "Chef", earned = true }), (ApiErrorResponse)null));
 
-            _inbox.Add("n-CHEF", "BADGE_EARNED", new { badgeCode = "CHEF" });
+            _inbox.Add("n-CHEF", "BADGE_EARNED", new { badgeCode = "CHEF", reward = new { xp = 30, points = 5 } });
             var vm = CreateVmWithBadges(gamification, badges);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
@@ -1039,15 +1016,14 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task CheckPendingGamificationRewardsAsync_WhenNewBadgeWithoutWallet_HasNoXpFallback()
+        public async Task CheckPendingGamificationRewardsAsync_WhenNewBadgeWithoutReward_HasNoAmounts()
         {
             var gamification = new Mock<IGamificationService>();
             SetupProfile(gamification, new GamificationProfileResponse
                 {
                     userId = "test-user",
                     badges = new[] { "STYLISH" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
+                    recentEvents = new UserEvent[0]
                 });
 
             var badges = new Mock<IBadgeService>();
@@ -1081,10 +1057,6 @@ namespace eu.foodmission.platform.Tests
                             timestamp = "2026-09-23T10:05:00Z",
                             metadata = JObject.FromObject(new { missionCode = "M.B1.9" })
                         }
-                    },
-                    recentWalletEntries = new[]
-                    {
-                        new WalletEntry { id = "w-1", currency = "XP", amount = 50, reason = "Mission M.B1.9 completed" }
                     }
                 });
 
@@ -1110,8 +1082,7 @@ namespace eu.foodmission.platform.Tests
                 {
                     userId = "test-user",
                     badges = new[] { "CHEF" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
+                    recentEvents = new UserEvent[0]
                 });
             var badges = new Mock<IBadgeService>();
             badges.Setup(b => b.GetMyBadgesAsync())
@@ -1136,8 +1107,7 @@ namespace eu.foodmission.platform.Tests
                 {
                     userId = "test-user",
                     badges = new[] { "CHEF" },
-                    recentEvents = new UserEvent[0],
-                    recentWalletEntries = new WalletEntry[0]
+                    recentEvents = new UserEvent[0]
                 });
 
             var badges = new Mock<IBadgeService>();
@@ -1785,22 +1755,38 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task CheckPendingGamificationRewardsAsync_OnlyCountsTheWalletEntriesOfThatMission()
+        public async Task CheckPendingGamificationRewardsAsync_NotificationWithoutReward_TakesItFromTheProgress()
         {
-            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.B1.1" });
-            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse
-            {
-                recentWalletEntries = new[]
-                {
-                    new WalletEntry { currency = "XP", amount = 30, reason = "Mission M.B1.1 completed" },
-                    new WalletEntry { currency = "XP", amount = 40, reason = "Mission M.B1.10 completed" },
-                    new WalletEntry { currency = "XP", amount = 50, reason = "Mission M.A1.2 completed" }
-                }
-            });
+            _inbox.Add("n-old", "MISSION_COMPLETED", new { missionCode = "M.OLD" });
+            _inbox.Add("n-new", "MISSION_COMPLETED", new { missionCode = "M.NEW", reward = new { xp = 40, points = 0 } });
+            var gamification = new Mock<IGamificationService>();
+            SetupProfile(gamification, new GamificationProfileResponse());
+            var missions = new Mock<IMissionService>();
+            missions.Setup(m => m.GetMissionProgressAsync("M.OLD", It.IsAny<string>())).ReturnsAsync((new MissionProgress { reward = new ContentReward { xp = 25, points = 3 } }, (ApiErrorResponse)null));
+            _storeService.SetAppState(new AppState { userId = "test-user", accessToken = "token-123", inAppNotificationsMigrated = true });
+            var vm = new HomeScreenViewModel(_storeService, _mockAudioService.Object, missionService: missions.Object, gamificationService: gamification.Object, inAppNotificationService: _inbox);
 
             var result = await vm.CheckPendingGamificationRewardsAsync();
 
-            Assert.AreEqual(30, result.Single().Reward.xp);
+            ContentReward old = result.Single(r => r.Code == "M.OLD").Reward;
+            Assert.AreEqual(25, old.xp);
+            Assert.AreEqual(3, old.points);
+            ContentReward fresh = result.Single(r => r.Code == "M.NEW").Reward;
+            Assert.AreEqual(40, fresh.xp);
+            Assert.IsNull(fresh.points, "0 = nothing to show");
+            missions.Verify(m => m.GetMissionProgressAsync("M.NEW", It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_NoRewardKnown_CelebratesWithoutInventingXp()
+        {
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" });
+            _inbox.Add("n2", "QUEST_COMPLETED", new { questCode = "Q.1" });
+
+            var result = await CreateInboxVm(new GamificationProfileResponse()).CheckPendingGamificationRewardsAsync();
+
+            Assert.AreEqual(2, result.Count);
+            Assert.IsTrue(result.All(r => r.Reward.xp == null && r.Reward.points == null));
         }
 
         [Test]

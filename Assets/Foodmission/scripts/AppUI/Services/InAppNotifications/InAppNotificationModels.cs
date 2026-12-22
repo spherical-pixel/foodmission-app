@@ -16,7 +16,7 @@ namespace eu.foodmission.platform
         public const string DimensionLevelUp = "DIMENSION_LEVEL_UP";
     }
 
-    /// <summary>One backend in-app notification; <see cref="data"/> only has ids and codes.</summary>
+    /// <summary>One backend in-app notification; <see cref="data"/> has ids, codes and, for what pays, the reward.</summary>
     [Serializable]
     public class InAppNotification
     {
@@ -31,6 +31,12 @@ namespace eu.foodmission.platform
         {
             string value = data?[key]?.ToString();
             return string.IsNullOrEmpty(value) ? null : value;
+        }
+
+        /// <summary>XP and points of the completed or earned item (backend #511). Null when it pays nothing, and in older notifications.</summary>
+        public ContentReward GetReward()
+        {
+            return data?["reward"] is JObject reward ? new ContentReward { xp = (int?)reward["xp"], points = (int?)reward["points"] } : null;
         }
     }
 
