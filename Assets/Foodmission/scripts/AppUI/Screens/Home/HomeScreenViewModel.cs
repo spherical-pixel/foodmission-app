@@ -845,11 +845,7 @@ namespace eu.foodmission.platform
                 string code = !string.IsNullOrEmpty(progress.questCode) ? progress.questCode : questId;
                 var celebration = new PendingRewardCelebration
                 {
-                    Reward = new ContentReward
-                    {
-                        xp = progress.reward?.xp ?? 100,
-                        points = progress.reward?.points
-                    },
+                    Reward = AmountsOf(progress.reward),
                     ContextTitle = "@UI:QUEST_REWARD_TITLE",
                     ContextSubtitle = progress.questTitle,
                     Code = code,
@@ -1056,31 +1052,6 @@ namespace eu.foodmission.platform
             return error == null && summary?.unreadCount > 0;
         }
 
-        /// <summary>Sum of the wallet entries of one completion, credited as "Mission|Quest|Badge {CODE} completed" (CompletionRewardService).</summary>
-        private static (int Xp, int Points) SumWalletEntries(WalletEntry[] entries, string label, string code)
-        {
-            int xp = 0;
-            int points = 0;
-            string reason = $"{label} {code} completed";
-            foreach (var w in entries ?? new WalletEntry[0])
-            {
-                if (string.IsNullOrEmpty(code) || w == null || w.amount <= 0 || string.IsNullOrEmpty(w.currency) ||
-                    !string.Equals(w.reason, reason, System.StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-                if (w.currency.Equals("XP", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    xp += w.amount;
-                }
-                else if (w.currency.Equals("POINTS", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    points += w.amount;
-                }
-            }
-            return (xp, points);
-        }
-
         // Only read once per user, to compare what earlier versions celebrated with the notifications
         private static readonly string[] CelebrationEventTypes =
         {
@@ -1120,8 +1091,8 @@ namespace eu.foodmission.platform
                 // Notifications first: the wallet read afterwards has their rewards
                 var (unread, unreadError) = await _inAppNotificationService.GetUnreadAsync();
                 var (profile, profileError) = isMigrated
-                    ? await _gamificationService.GetGamificationProfileAsync(1, 100)
-                    : await _gamificationService.GetGamificationProfileAsync(100, 100, CelebrationEventTypes);
+                    ? await _gamificationService.GetGamificationProfileAsync(1, 1)
+                    : await _gamificationService.GetGamificationProfileAsync(100, 1, CelebrationEventTypes);
                 // Another account may have signed in while the requests were running
                 if (profile == null || profileError != null || _storeService.GetAppState().userId != userId)
                 {
@@ -1164,14 +1135,14 @@ namespace eu.foodmission.platform
                 var results = new System.Collections.Generic.List<PendingRewardCelebration>();
                 foreach (InAppNotification notification in missions)
                 {
-                    results.Add(await BuildMissionCelebrationAsync(notification, profile.recentWalletEntries));
+                    results.Add(await BuildMissionCelebrationAsync(notification));
                 }
                 foreach (InAppNotification notification in quests)
                 {
-                    results.Add(await BuildQuestCelebrationAsync(notification, profile.recentWalletEntries, allQuests));
+                    results.Add(await BuildQuestCelebrationAsync(notification, allQuests));
                 }
                 results.AddRange(levelUps.Select(n => BuildLevelUpCelebration(n, allQuests)).Where(c => c != null));
-                results.AddRange(await BuildBadgeCelebrationsAsync(badges, profile.recentWalletEntries));
+                results.AddRange(await BuildBadgeCelebrationsAsync(badges));
                 return results.Count > 0 ? results : null;
             }
             catch (System.Exception ex)
@@ -1243,18 +1214,17 @@ namespace eu.foodmission.platform
             _ = _authService?.SyncSettingsAsync();
         }
 
-        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildMissionCelebrationAsync(InAppNotification notification, WalletEntry[] walletEntries)
+        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildMissionCelebrationAsync(InAppNotification notification)
         {
             string code = notification.Get("missionCode");
-            ContentReward progressReward = null;
-            var (xp, points) = SumWalletEntries(walletEntries, "Mission", code);
+            ContentReward reward = notification.GetReward();
             string title = null;
             if (!string.IsNullOrEmpty(code) && _missionService != null)
             {
-                if (xp == 0 && points == 0)
+                if (reward == null)
                 {
                     var (progress, _) = await _missionService.GetMissionProgressAsync(code);
-                    progressReward = progress?.reward;
+                    reward = progress?.reward;
                 }
                 var (mission, _) = await _missionService.GetMissionAsync(code);
                 title = mission?.title;
@@ -1263,29 +1233,28 @@ namespace eu.foodmission.platform
             return new PendingRewardCelebration
             {
                 NotificationId = notification.id,
-                Reward = CompletionReward(xp, points, progressReward, 50),
+                Reward = AmountsOf(reward),
                 ContextTitle = "@UI:MISSION_REWARD_TITLE",
                 ContextSubtitle = title,
                 Code = code
             };
         }
 
-        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildQuestCelebrationAsync(InAppNotification notification, WalletEntry[] walletEntries, Quest[] allQuests)
+        private async System.Threading.Tasks.Task<PendingRewardCelebration> BuildQuestCelebrationAsync(InAppNotification notification, Quest[] allQuests)
         {
             string code = notification.Get("questCode");
             string questId = notification.Get("questId");
-            ContentReward progressReward = null;
-            var (xp, points) = SumWalletEntries(walletEntries, "Quest", code);
-            if (xp == 0 && points == 0 && !string.IsNullOrEmpty(code) && _questService != null)
+            ContentReward reward = notification.GetReward();
+            if (reward == null && !string.IsNullOrEmpty(code) && _questService != null)
             {
                 var (progress, _) = await _questService.GetQuestProgressAsync(code);
-                progressReward = progress?.reward;
+                reward = progress?.reward;
             }
 
             var celebration = new PendingRewardCelebration
             {
                 NotificationId = notification.id,
-                Reward = CompletionReward(xp, points, progressReward, 100),
+                Reward = AmountsOf(reward),
                 ContextTitle = "@UI:QUEST_REWARD_TITLE",
                 QuestId = questId,
                 Code = code,
@@ -1300,28 +1269,19 @@ namespace eu.foodmission.platform
             return celebration;
         }
 
-        /// <summary>What the wallet credited, else the reward in the progress, else the usual XP of that kind of content.</summary>
-        private static ContentReward CompletionReward(int xp, int points, ContentReward progressReward, int defaultXp)
+        /// <summary>Only the XP and points; empty when nothing is known to have been paid.</summary>
+        private static ContentReward AmountsOf(ContentReward reward)
         {
-            if (xp == 0 && points == 0)
-            {
-                xp = progressReward?.xp ?? 0;
-                points = progressReward?.points ?? 0;
-            }
-            if (xp <= 0 && points <= 0)
-            {
-                xp = defaultXp;
-            }
             return new ContentReward
             {
-                xp = xp > 0 ? (int?)xp : null,
-                points = points > 0 ? (int?)points : null
+                xp = reward?.xp > 0 ? reward.xp : null,
+                points = reward?.points > 0 ? reward.points : null
             };
         }
 
         /// <summary>Badge names come from /badges/me; when it fails the notifications stay unread for the next check.</summary>
         private async System.Threading.Tasks.Task<System.Collections.Generic.List<PendingRewardCelebration>> BuildBadgeCelebrationsAsync(
-            System.Collections.Generic.List<InAppNotification> notifications, WalletEntry[] walletEntries)
+            System.Collections.Generic.List<InAppNotification> notifications)
         {
             var results = new System.Collections.Generic.List<PendingRewardCelebration>();
             if (notifications.Count == 0 || _badgeService == null)
@@ -1344,17 +1304,13 @@ namespace eu.foodmission.platform
                 }
 
                 UserBadge badge = response.badges?.FirstOrDefault(b => b != null && b.code == code);
-                var (xp, points) = SumWalletEntries(walletEntries, "Badge", code);
+                ContentReward reward = AmountsOf(notification.GetReward());
+                reward.badgeId = code;
+                reward.badgeName = string.IsNullOrEmpty(badge?.name) ? code : badge.name;
                 results.Add(new PendingRewardCelebration
                 {
                     NotificationId = notification.id,
-                    Reward = new ContentReward
-                    {
-                        badgeId = code,
-                        badgeName = string.IsNullOrEmpty(badge?.name) ? code : badge.name,
-                        xp = xp > 0 ? (int?)xp : null,
-                        points = points > 0 ? (int?)points : null
-                    },
+                    Reward = reward,
                     ContextTitle = "@UI:BADGE_EARNED_TITLE",
                     Code = code
                 });

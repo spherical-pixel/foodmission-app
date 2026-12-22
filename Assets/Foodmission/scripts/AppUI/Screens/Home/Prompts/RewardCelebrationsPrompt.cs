@@ -73,6 +73,11 @@ namespace eu.foodmission.platform
                     AddIfAny(queue, LevelUpCard(item.LevelUp));
                     AddIfAny(queue, UnlockedQuestCard(item.UnlockedQuest));
                     AddIfAny(queue, DimensionCompletedCard(item.CompletedDimensionName));
+                    if (queue.Count == 0)
+                    {
+                        // Completed without a known reward: celebrated all the same
+                        queue.Add(CompletedCard());
+                    }
                     RewardCelebrationDialog.Show(queue, item.ContextTitle, () => closed.TrySetResult(true), item.ContextSubtitle);
                     await _viewModel.MarkCelebrationShownAsync(item);
                     if (item.UnlockedQuest != null)
@@ -101,6 +106,16 @@ namespace eu.foodmission.platform
                 {
                     queue.Add(item);
                 }
+            }
+
+            private static RewardPresentationItem CompletedCard()
+            {
+                return new RewardPresentationItem
+                {
+                    Type = RewardType.Completed,
+                    Title = "@UI:QUIZ_STATUS_COMPLETED",
+                    IconEmoji = "🎉"
+                };
             }
 
             private static RewardPresentationItem LevelUpCard(DimensionLevelUp levelUp)
