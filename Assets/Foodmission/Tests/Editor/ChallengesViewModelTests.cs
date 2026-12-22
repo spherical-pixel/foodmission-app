@@ -174,7 +174,7 @@ namespace eu.foodmission.platform.Tests
 
             var dim1 = _vm.DisplayGroups.FirstOrDefault(g => g.Dimension.code == "DIET_CHANGES");
             Assert.IsNotNull(dim1);
-            Assert.AreEqual(3, dim1.TotalCount);
+            Assert.AreEqual(1, dim1.TotalCount, "only the user's level");
             Assert.AreEqual(1, dim1.CompletedCount);
             Assert.AreEqual(3, dim1.Challenges.Count);
             Assert.IsTrue(dim1.Challenges[0].IsCompleted); // ch-1
@@ -351,6 +351,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsFalse(items[0].IsLocked);
             Assert.AreEqual("a", items[1].Challenge.id);
             Assert.IsTrue(items[1].IsLocked);
+            CollectionAssert.AreEqual(new[] { "INTERMEDIATE" }, _vm.DisplayGroups.First().UpperLevels);
             Assert.AreEqual("INTERMEDIATE", items[1].LevelLock.ItemLevel);
             Assert.AreEqual("BEGINNER", items[1].LevelLock.UserLevel);
         }
@@ -436,7 +437,7 @@ namespace eu.foodmission.platform.Tests
             ChallengeDisplayGroup diet = _vm.DisplayGroups.Single();
             CollectionAssert.AreEquivalent(new[] { "b-run", "i-1" }, diet.Challenges.Select(c => c.Challenge.id).ToArray());
             Assert.AreEqual(1, diet.PreviousLevelsCount);
-            Assert.AreEqual(3, diet.TotalCount);
+            Assert.AreEqual(1, diet.TotalCount, "only the user's level");
 
             _vm.TogglePreviousLevels(DimensionCode.DietChanges);
             Assert.AreEqual(3, _vm.DisplayGroups.Single().Challenges.Count);

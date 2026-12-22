@@ -160,7 +160,7 @@ namespace eu.foodmission.platform.Tests
             // Dimension 1
             var dim1Group = _vm.DisplayGroups.FirstOrDefault(g => g.Dimension.code == "DIET_CHANGES");
             Assert.IsNotNull(dim1Group);
-            Assert.AreEqual(3, dim1Group.TotalCount);
+            Assert.AreEqual(1, dim1Group.TotalCount, "only the user's level");
             Assert.AreEqual(2, dim1Group.Topics.Count);
 
             // Topic 1 sorting check (FF1.1.1 should precede FF1.1.2)
@@ -300,8 +300,8 @@ namespace eu.foodmission.platform.Tests
 
             var dim1Group = _vm.DisplayGroups.FirstOrDefault(g => g.Dimension.code == "DIET_CHANGES");
             Assert.IsNotNull(dim1Group);
-            Assert.AreEqual(1, dim1Group.CompletedCount);
-            Assert.AreEqual(3, dim1Group.TotalCount);
+            Assert.AreEqual(0, dim1Group.CompletedCount, "the fact read is of another level");
+            Assert.AreEqual(1, dim1Group.TotalCount, "only the user's level");
 
             var top1 = dim1Group.Topics.FirstOrDefault(t => t.Topic.code == "REDUCING_MEAT_CONSUMPTION");
             Assert.IsNotNull(top1);
@@ -458,6 +458,7 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("b", items[0].FoodFact.id);
             Assert.IsFalse(items[0].IsLocked);
             Assert.IsTrue(items[1].IsLocked);
+            CollectionAssert.AreEqual(new[] { "ADVANCED" }, _vm.DisplayGroups.First().UpperLevels);
         }
 
         [Test]
@@ -526,8 +527,8 @@ namespace eu.foodmission.platform.Tests
             FoodFactDisplayGroup group = _vm.DisplayGroups.Single(g => g.Dimension.code == DimensionCode.DietChanges);
             CollectionAssert.AreEqual(new[] { "i-1" }, group.Topics.SelectMany(t => t.Facts).Select(f => f.FoodFact.id).ToArray());
             Assert.AreEqual(2, group.PreviousLevelsCount);
-            Assert.AreEqual(3, group.TotalCount);
-            Assert.AreEqual(1, group.CompletedCount);
+            Assert.AreEqual(1, group.TotalCount, "only the user's level");
+            Assert.AreEqual(0, group.CompletedCount);
 
             _vm.TogglePreviousLevels(DimensionCode.DietChanges);
             group = _vm.DisplayGroups.Single(g => g.Dimension.code == DimensionCode.DietChanges);

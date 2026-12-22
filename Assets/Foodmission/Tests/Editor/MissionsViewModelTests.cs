@@ -168,7 +168,7 @@ namespace eu.foodmission.platform.Tests
 
             var dim1 = _vm.DisplayGroups.FirstOrDefault(g => g.Dimension.code == "DIET_CHANGES");
             Assert.IsNotNull(dim1);
-            Assert.AreEqual(3, dim1.TotalCount);
+            Assert.AreEqual(1, dim1.TotalCount, "only the user's level");
             Assert.AreEqual(1, dim1.CompletedCount);
             Assert.AreEqual(3, dim1.Missions.Count);
             Assert.IsTrue(dim1.Missions[0].IsCompleted); // m-1
@@ -362,6 +362,11 @@ namespace eu.foodmission.platform.Tests
             Assert.IsTrue(items[1].IsLocked);
             Assert.AreEqual("INTERMEDIATE", items[1].LevelLock.ItemLevel);
             Assert.AreEqual("BEGINNER", items[1].LevelLock.UserLevel);
+            CollectionAssert.AreEqual(new[] { "INTERMEDIATE" }, _vm.DisplayGroups.First().UpperLevels);
+
+            _vm.SetUpperLevelOpened(_vm.DisplayGroups.First().Dimension.code, "INTERMEDIATE", true);
+            _vm.SetStatusFilter(MissionFilterStatus.Pending);
+            CollectionAssert.AreEqual(new[] { "INTERMEDIATE" }, _vm.DisplayGroups.First().OpenedUpperLevels, "kept in the next rebuild");
         }
 
         [Test]
@@ -448,7 +453,7 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public void PreviousLevels_HiddenByDefault_InProgressKept_AndStillCounted()
+        public void PreviousLevels_HiddenByDefault_InProgressKept_AndNotCounted()
         {
             SetDietLevel(ContentLevel.Advanced);
 
@@ -458,8 +463,8 @@ namespace eu.foodmission.platform.Tests
             CollectionAssert.AreEqual(new[] { "b-run", "a-1" }, diet.Missions.Select(m => m.Mission.id).ToArray());
             Assert.AreEqual(2, diet.PreviousLevelsCount);
             Assert.IsFalse(diet.ShowsPreviousLevels);
-            Assert.AreEqual(4, diet.TotalCount, "the dimension progress counts everything");
-            Assert.AreEqual(1, diet.CompletedCount);
+            Assert.AreEqual(1, diet.TotalCount, "only the user's level");
+            Assert.AreEqual(0, diet.CompletedCount);
         }
 
         [Test]

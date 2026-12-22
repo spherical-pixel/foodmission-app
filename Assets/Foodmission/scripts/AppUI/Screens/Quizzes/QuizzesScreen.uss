@@ -140,13 +140,6 @@
     padding-left: 4px;
 }
 
-.fm-quizzes-topic-icon {
-    width: 128px;
-    height: 128px;
-    margin-right: 8px;
-    border-radius: 6px;
-}
-
 .fm-quizzes-topic-title {
     /*font-size: 14px;*/
     -unity-font-style: bold;
@@ -160,50 +153,7 @@
     flex-direction: column;
 }
 
-.fm-quiz-item {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    margin-bottom: 10px;
-    background-color: var(--appui-backgrounds-200);
-    border-radius: 12px;
-    transition-property: background-color;
-    transition-duration: 0.15s;
-    transition-timing-function: ease;
-}
-
-.fm-quiz-item-content {
-    display: flex;
-    justify-content: space-between;
-    flex-direction: row;
-    align-items: center;
-    flex-grow: 1;
-}
-
-.fm-quiz-item-code {
-    /*font-size: 15px;*/
-    -unity-font-style: bold;
-    color: var(--appui-foregrounds-50);
-    flex-grow:1;
-    flex-shrink: 1;
-    min-width: 0;
-    margin-right: 14px;
-    white-space: normal;
-}
-
-/* Level and status stacked on the right, same as the quest/mission/challenge rows */
-.fm-quiz-item-badges {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.fm-quiz-item-badges .fm-quiz-level-badge {
+.fm-quiz-level-badge {
     margin-right: 0;
     margin-bottom: 4px;
 }
@@ -248,64 +198,6 @@
     color: rgb(0, 0, 0);
 }
 
-.fm-quiz-status-badge {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding-left: 8px;
-    padding-right: 8px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    border-radius: 6px;
-}
-
-.fm-quiz-status-badge-text {
-    /* font-size: 11px; */
-    white-space: nowrap;
-}
-
-.fm-quiz-status-badge--completed {
-    background-color: rgb(220, 252, 231);
-}
-
-.fm-quiz-status-badge--completed .fm-quiz-status-badge-text {
-    color: rgb(0, 0, 0);
-    -unity-font-style: bold;
-}
-
-.fm-quiz-status-badge--completed .fm-quiz-status-badge-icon {
-    width: 12px;
-    height: 12px;
-    margin-right: 4px;
-    --unity-image-tint-color: rgb(0, 0, 0);
-}
-
-.fm-quiz-status-badge--failed {
-    background-color: rgb(254, 226, 226);
-}
-
-.fm-quiz-status-badge--failed .fm-quiz-status-badge-text {
-    color: rgb(0, 0, 0);
-    -unity-font-style: bold;
-}
-
-.fm-quiz-status-badge--pending {
-    background-color: rgb(243, 244, 246);
-}
-
-.fm-quiz-status-badge--pending .fm-quiz-status-badge-text {
-    color: rgb(0, 0, 0);
-}
-
-
-.fm-quiz-item-arrow {
-    width: 64px;
-    height: 64px;
-    --unity-image-tint-color: var(--appui-primary-100);
-    margin-left: 15px;
-    
-}
-
 /* Dimension header: title + "Your level" badge (DimensionLevelBadge) */
 .fm-dim-title-column {
     flex-direction: column;
@@ -326,10 +218,19 @@
     margin-right: 0;
 }
 
-/* "Show previous levels (N)" at the top of a dimension (PreviousLevelsRow) */
-.fm-previous-levels-row {
+/* "Show previous levels (N)" (PreviousLevelsRow) and the upper levels of the quests: secondary, so never taller than an item */
+.appui-button.fm-previous-levels-row {
+    min-height: 96px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 20px;
+    margin-bottom: 0;
     align-self: flex-start;
-    margin-bottom: 8px;
+}
+
+.appui-button.fm-previous-levels-row .appui-icon {
+    width: 40px;
+    height: 40px;
 }
 
 /* Quiet App UI buttons use a light title colour that disappears on the light card. */
@@ -349,4 +250,164 @@
 
 .fm-quizzes-root .fm-bottom-nav-padding {
     flex-shrink: 0;
+}
+
+/* =========================================================================
+   ROW OF THE CONTENT LISTS (FMItemContent): state circle, title, note, and tag + progress on the active quest
+   ========================================================================= */
+
+/* One per level inside a dimension */
+.fm-level-heading {
+    -unity-font-style: bold;
+    color: var(--fm-agenda-meta);
+    margin-top: 12px;
+    margin-bottom: 12px;
+    padding-left: 8px;
+}
+
+/* Items above the user's level, until their row is pressed */
+.fm-upper-level--folded {
+    display: none;
+}
+
+.fm-content-item {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    padding: 20px;
+    margin-bottom: 10px;
+    background-color: var(--appui-backgrounds-200);
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.fm-content-item-state {
+    width: 64px;
+    height: 64px;
+    margin-right: 24px;
+    border-width: 5px;
+    border-radius: 32px;
+    border-color: var(--fm-agenda-heading);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fm-content-item-state .fm-content-item-state-icon {
+    width: 36px;
+    height: 36px;
+    display: none;
+}
+
+.fm-content-item--completed .fm-content-item-state {
+    border-color: var(--fm-agenda-done-bg);
+    background-color: var(--fm-agenda-done-bg);
+}
+
+.fm-content-item--completed .fm-content-item-state .fm-content-item-state-icon {
+    display: flex;
+    --unity-image-tint-color: #FFFFFF;
+}
+
+.fm-content-item--failed .fm-content-item-state {
+    border-color: var(--fm-color-negative);
+}
+
+.fm-content-item--failed .fm-content-item-state .fm-content-item-state-icon {
+    display: flex;
+    --unity-image-tint-color: var(--fm-color-negative);
+}
+
+.fm-content-item-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.fm-content-item-title {
+    -unity-font-style: bold;
+    color: var(--appui-foregrounds-50);
+    white-space: normal;
+}
+
+.fm-content-item-note {
+    margin-top: 6px;
+    color: var(--fm-agenda-meta);
+    white-space: normal;
+}
+
+.fm-content-item-note--hidden {
+    display: none;
+}
+
+.fm-content-item-arrow {
+    width: 48px;
+    height: 48px;
+    margin-left: 12px;
+    flex-shrink: 0;
+    --unity-image-tint-color: var(--appui-primary-100);
+}
+
+/* Active quest */
+.fm-content-item--active {
+    border-width: 5px;
+    border-color: var(--fm-agenda-bar);
+}
+
+.fm-content-item-active {
+    display: none;
+    margin-top: 12px;
+}
+
+.fm-content-item--active .fm-content-item-active {
+    display: flex;
+}
+
+.fm-content-item-tag {
+    align-self: flex-start;
+    padding: 6px 20px;
+    border-radius: 24px;
+    background-color: var(--fm-agenda-badge-bg);
+}
+
+.fm-content-item-tag-text {
+    white-space: nowrap;
+    -unity-font-style: bold;
+    color: var(--fm-agenda-badge-fg);
+}
+
+.fm-content-item-progress {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.fm-content-item-progress--hidden {
+    display: none;
+}
+
+.fm-content-item-progress-bar {
+    flex-grow: 1;
+    flex-shrink: 1;
+    --appui-linear-progress-height: 18px;
+    --appui-linear-progress-border-radius: 9px;
+    --progress-color: var(--fm-agenda-bar);
+}
+
+.fm-content-item-progress-text {
+    margin-left: 16px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    -unity-font-style: bold;
+    color: var(--appui-foregrounds-50);
+}
+
+/* Locked */
+.fm-content-item--locked {
+    opacity: 0.55;
+}
+
+.fm-content-item--locked .fm-content-item-state .fm-content-item-state-icon {
+    display: flex;
+    --unity-image-tint-color: var(--fm-agenda-heading);
 }

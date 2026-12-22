@@ -399,7 +399,7 @@ namespace eu.foodmission.platform.Tests
             _vm.SetRawDataForTesting(_mockQuests, _mockProgress);
             _vm.SetStatusFilter(QuestFilterStatus.Pending);
             _vm.ToggleDimensionExpanded("FOOD_WASTE");
-            QuestsListPosition position = _vm.CapturePosition(420f);
+            ContentListPosition position = _vm.CapturePosition(420f);
 
             using var other = new QuestsViewModel(_storeService, _mockQuestService.Object, _mockDimensionService.Object,
                 questProgressionService: new QuestProgressionService { UnlockAllQuests = false });

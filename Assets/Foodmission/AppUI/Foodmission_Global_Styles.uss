@@ -1435,8 +1435,7 @@
 .fm-pantry-item .fm-full-button,
 .fm-groups-item .fm-full-button,
 .fm-group-member-item .fm-full-button,
-.fm-quiz-item-content .fm-full-button,
-.fm-quest-item .fm-full-button,
+.fm-content-item .fm-full-button,
 .fm-active-quest-card .fm-full-button {
     position: absolute;
     width: 100%;
@@ -3788,23 +3787,6 @@
 
 .fm-onboarding-progress__step--skipped .fm-onboarding-progress__marker {
     border-color: var(--appui-foregrounds-25);
-}
-
-/* Content above the user's level (missions, challenges, quizzes, food facts) */
-.fm-item--locked {
-    opacity: 0.55;
-}
-
-.fm-item--locked .fm-quiz-status-badge--locked {
-    background-color: var(--appui-backgrounds-300, rgba(255, 255, 255, 0.12));
-}
-
-.fm-item--locked .fm-quiz-status-badge--locked .appui-icon {
-    --unity-image-tint-color: var(--appui-foreground-muted, rgb(156, 163, 175));
-}
-
-.fm-item--locked .fm-quiz-status-badge-text {
-    color: var(--appui-foreground-muted, rgb(156, 163, 175));
 }
 
 /* =========================================================================
