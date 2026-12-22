@@ -20,7 +20,7 @@ MonoBehaviour:
     - rid: 4008881209995690413
   m_TableData:
   - m_Id: 15417204736
-    m_Localized: Hogar
+    m_Localized: Inicio
     m_Metadata:
       m_Items: []
   - m_Id: 467936468992
@@ -64,7 +64,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18418114709413888
-    m_Localized: "Su contrase\xF1a"
+    m_Localized: "Tu contrase\xF1a"
     m_Metadata:
       m_Items: []
   - m_Id: 22812687661522944
@@ -72,7 +72,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22812856394178560
-    m_Localized: "Su correo electr\xF3nico"
+    m_Localized: "Tu correo electr\xF3nico"
     m_Metadata:
       m_Items: []
   - m_Id: 33345134950080512
@@ -92,7 +92,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22820425670057984
-    m_Localized: "Seleccione su regi\xF3n"
+    m_Localized: "Selecciona tu regi\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 25345767223844864
@@ -129,7 +129,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25358434474909696
-    m_Localized: "Por favor, introduzca una direcci\xF3n de correo electr\xF3nico
+    m_Localized: "Por favor, introduce una direcci\xF3n de correo electr\xF3nico
       v\xE1lida."
     m_Metadata:
       m_Items: []
@@ -166,7 +166,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25369431499595776
-    m_Localized: "\xBFNo tiene una cuenta? Reg\xEDstrese"
+    m_Localized: "\xBFNo tienes cuenta? Reg\xEDstrate"
     m_Metadata:
       m_Items: []
   - m_Id: 25394900353671168
@@ -174,12 +174,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 25395075277119488
-    m_Localized: "Ingrese su correo electr\xF3nico y le enviaremos un enlace para
-      restablecer su contrase\xF1a."
+    m_Localized: "Introduce tu correo electr\xF3nico y te enviaremos un enlace para
+      restablecer tu contrase\xF1a."
     m_Metadata:
       m_Items: []
   - m_Id: 25395779614007296
-    m_Localized: "Contin\xFAa"
+    m_Localized: Continuar
     m_Metadata:
       m_Items: []
   - m_Id: 25395959562231808
@@ -200,7 +200,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 35547983100502016
-    m_Localized: Juntos, conectaremos tu cocina con el cuidado del planeta.
+    m_Localized: "Juntos conectaremos tu cocina con el cuidado del planeta.\r\n\r\nCocina,
+      aprende, comparte y crece cada d\xEDa.\r\n\r\n\xBFListo para empezar?"
     m_Metadata:
       m_Items: []
   - m_Id: 35549851969118208
@@ -256,8 +257,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38465306467753984
-    m_Localized: "Esta acci\xF3n eliminar\xE1 permanentemente todos sus datos de
-      la plataforma."
+    m_Localized: "Esta acci\xF3n eliminar\xE1 permanentemente todos tus datos de
+      la plataforma.\r\n\r\n\xBFEst\xE1s seguro?"
     m_Metadata:
       m_Items: []
   - m_Id: 39878750429503488
@@ -401,7 +402,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39906149892349952
-    m_Localized: Ver insignias
+    m_Localized: Ver medallas
     m_Metadata:
       m_Items: []
   - m_Id: 39906172642254848
@@ -457,7 +458,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39915502649204736
-    m_Localized: Su estado de inteligencia nutricional
+    m_Localized: Tu estado de inteligencia nutricional
     m_Metadata:
       m_Items: []
   - m_Id: 39915588338835456
@@ -465,7 +466,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39915847026728960
-    m_Localized: "Alimentaci\xF3n y residuos"
+    m_Localized: "Alimentaci\xF3n y desperdicio"
     m_Metadata:
       m_Items: []
   - m_Id: 39915896439824384
@@ -501,12 +502,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000001
-    m_Localized: "Correo electr\xF3nico enviado. Revise su bandeja de entrada."
+    m_Localized: "Correo electr\xF3nico enviado. Revisa tu bandeja de entrada."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000002
     m_Localized: "No se pudo enviar el correo electr\xF3nico de restablecimiento.
-      Int\xE9ntelo de nuevo."
+      Int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000003
@@ -542,15 +543,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000022
-    m_Localized: "Trasladar a la secci\xF3n de residuos"
+    m_Localized: Mover a desperdicio
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000023
-    m_Localized: "Tu despensa est\xE1 vac\xEDa. Toca el bot\xF3n + para agregar art\xEDculos."
+    m_Localized: "Tu despensa est\xE1 vac\xEDa. Toca el bot\xF3n + para a\xF1adir
+      alimentos."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000033
-    m_Localized: "A\xFAn no hay art\xEDculos. A\xF1ade algunos productos."
+    m_Localized: "A\xFAn no hay productos. A\xF1ade algunos."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000038
@@ -562,7 +564,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000042
-    m_Localized: Seleccione...
+    m_Localized: Selecciona...
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000050
@@ -598,7 +600,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000060
-    m_Localized: "A\xF1adir art\xEDculo"
+    m_Localized: "A\xF1adir producto"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000061
@@ -606,19 +608,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000062
-    m_Localized: "1 art\xEDculo caducado"
+    m_Localized: 1 alimento caducado
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000063
-    m_Localized: "{0} art\xEDculos caducados"
+    m_Localized: '{0} alimentos caducados'
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000064
-    m_Localized: "Se movi\xF3 {0} elemento a la papelera"
+    m_Localized: "Se movi\xF3 {0} alimento a desperdicio"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000065
-    m_Localized: Se movieron {0} elementos a la papelera
+    m_Localized: Se movieron {0} alimentos a desperdicio
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000066
@@ -630,7 +632,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000069
-    m_Localized: "Seleccione un art\xEDculo primero."
+    m_Localized: Selecciona un elemento primero.
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000072
@@ -638,20 +640,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000073
-    m_Localized: "\xBFMover 1 art\xEDculo caducado a la basura org\xE1nica?"
+    m_Localized: "\xBFMover 1 alimento caducado a desperdicio?"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000074
-    m_Localized: "\xBFMover {0} art\xEDculos caducados a la categor\xEDa de residuos
-      alimentarios?"
+    m_Localized: "\xBFMover {0} alimentos caducados a desperdicio?"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000075
-    m_Localized: "este art\xEDculo"
+    m_Localized: este producto
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000080
-    m_Localized: Seleccione el tipo de comida
+    m_Localized: Selecciona el tipo de comida
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000085
@@ -659,11 +660,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000086
-    m_Localized: No se pudo guardar la entrada de residuos
+    m_Localized: No se pudo guardar el registro de desperdicio
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000088
-    m_Localized: Error al cargar el registro de residuos alimentarios
+    m_Localized: Error al cargar el registro de desperdicio
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000089
@@ -679,12 +680,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000093
-    m_Localized: "No se pudo agregar el art\xEDculo: es posible que falten datos
-      obligatorios en el producto"
+    m_Localized: "No se pudo a\xF1adir el elemento: es posible que falten datos obligatorios
+      del producto"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000094
-    m_Localized: "No se pudo agregar el elemento de la categor\xEDa"
+    m_Localized: "No se pudo a\xF1adir el elemento de la categor\xEDa"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000096
@@ -700,7 +701,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000099
-    m_Localized: "No se pudo agregar el art\xEDculo"
+    m_Localized: "No se pudo a\xF1adir el elemento"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000100
@@ -708,7 +709,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000101
-    m_Localized: "No se pudo agregar el art\xEDculo a la lista"
+    m_Localized: "No se pudo a\xF1adir el elemento a la lista"
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000102
@@ -760,7 +761,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000114
-    m_Localized: "El inicio de sesi\xF3n fall\xF3. Por favor, int\xE9ntelo de nuevo."
+    m_Localized: "El inicio de sesi\xF3n ha fallado. Por favor, int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000115
@@ -772,7 +773,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000117
-    m_Localized: "No se pudieron cargar los datos. Por favor, int\xE9ntelo de nuevo."
+    m_Localized: "No se pudieron cargar los datos. Por favor, int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000118
@@ -780,11 +781,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000119
-    m_Localized: "No se pudo guardar el perfil. Por favor, int\xE9ntelo de nuevo."
+    m_Localized: "No se pudo guardar el perfil. Por favor, int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000120
-    m_Localized: "Error inesperado. Por favor, int\xE9ntelo de nuevo."
+    m_Localized: "Error inesperado. Por favor, int\xE9ntalo de nuevo."
     m_Metadata:
       m_Items: []
   - m_Id: 41000000000000122
@@ -872,7 +873,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950985755
-    m_Localized: "Agregar art\xEDculo"
+    m_Localized: "A\xF1adir elemento"
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986000
@@ -936,11 +937,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986017
-    m_Localized: "\xBFEst\xE1 seguro de que desea salir de este grupo?"
+    m_Localized: "\xBFSeguro que quieres salir de este grupo?"
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986018
-    m_Localized: "\xBFEst\xE1 seguro de que desea eliminar este grupo?"
+    m_Localized: "\xBFSeguro que quieres eliminar este grupo?"
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986019
@@ -989,7 +990,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7590950986030
-    m_Localized: "\xA1Me un\xED al grupo!"
+    m_Localized: "\xA1Te has unido al grupo!"
     m_Metadata:
       m_Items: []
   - m_Id: 319685458386944
@@ -1025,7 +1026,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3882568704319488
-    m_Localized: Lista de compras
+    m_Localized: Lista de la compra
     m_Metadata:
       m_Items: []
   - m_Id: 6413218154012672
@@ -1161,7 +1162,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26079908550664192
-    m_Localized: "\xBFQue has comido para el {0}?"
+    m_Localized: "\xBFQu\xE9 has tomado de {0}?"
     m_Metadata:
       m_Items: []
   - m_Id: 26077910317129728
@@ -1182,11 +1183,11 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 26083312333217792
     m_Localized: "Los ingredientes de \xAB{0}\xBB han cambiado. \xBFQuieres actualizar
-      el preajuste existente o guardarlo como un nuevo preajuste?"
+      la comida guardada o guardarla como nueva?"
     m_Metadata:
       m_Items: []
   - m_Id: 26083867323523072
-    m_Localized: Se ha modificado el ajuste preestablecido.
+    m_Localized: Comida guardada actualizada.
     m_Metadata:
       m_Items: []
   - m_Id: 26084472809054208
@@ -1194,15 +1195,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26084697950904320
-    m_Localized: Nombre del preajuste
+    m_Localized: Nombre de la comida guardada
     m_Metadata:
       m_Items: []
   - m_Id: 26085108048977920
-    m_Localized: Guardar como nuevo ajuste preestablecido
+    m_Localized: Guardar como nueva comida
     m_Metadata:
       m_Items: []
   - m_Id: 26085312869425152
-    m_Localized: Introduce un nombre para el nuevo ajuste preestablecido
+    m_Localized: Introduce un nombre para la nueva comida guardada
     m_Metadata:
       m_Items: []
   - m_Id: 26085540183924736
@@ -1510,11 +1511,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26665593070411776
-    m_Localized: "No se ha podido a\xF1adir el art\xEDculo a la despensa"
+    m_Localized: "No se ha podido a\xF1adir el alimento a la despensa"
     m_Metadata:
       m_Items: []
   - m_Id: 26665665698979840
-    m_Localized: "Art\xEDculo a\xF1adido a la despensa"
+    m_Localized: "Alimento a\xF1adido a la despensa"
     m_Metadata:
       m_Items: []
   - m_Id: 26666342005334016
@@ -1582,7 +1583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26777548250669056
-    m_Localized: "Art\xEDculo a\xF1adido a la lista de la compra"
+    m_Localized: "Producto a\xF1adido a la lista de la compra"
     m_Metadata:
       m_Items: []
   - m_Id: 26777752722989056
@@ -1739,8 +1740,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31123411232088064
-    m_Localized: "\xA1Bienvenido a FOODMISSION! \nUna plataforma de ciencia ciudadana
-      para mejorar tus h\xE1bitos alimenticios y sostenibles. \nVamos a crear tu
+    m_Localized: "\xA1Bienvenido a FOODMISSION!\r\nUna plataforma de ciencia ciudadana
+      para mejorar tus h\xE1bitos alimenticios y sostenibles.\r\nVamos a crear tu
       cuenta en unos sencillos pasos."
     m_Metadata:
       m_Items: []
@@ -1918,7 +1919,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34040672355868672
-    m_Localized: "\xBFQue tiempo puedes dedicar al uso de esta app cada d\xEDa?"
+    m_Localized: "\xBFCu\xE1nto tiempo puedes dedicar al uso de esta app cada d\xEDa?"
     m_Metadata:
       m_Items: []
   - m_Id: 34040837200404480
@@ -1939,7 +1940,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36108391091789824
-    m_Localized: "No se han especificado art\xEDculos"
+    m_Localized: No se han especificado productos
     m_Metadata:
       m_Items: []
   - m_Id: 37187273882591232
@@ -2060,7 +2061,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38406003664871424
-    m_Localized: La cantidad no puede superar el disponible ({0} {1}).
+    m_Localized: La cantidad no puede superar lo disponible ({0} {1}).
     m_Metadata:
       m_Items: []
   - m_Id: 40878604073033728
@@ -2097,9 +2098,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41275909230026752
-    m_Localized: "\xA1Hola!\n\nComo participante en el programa piloto, tenemos una
-      breve encuesta para ti. Tus respuestas nos ayudar\xE1n a mejorar la plataforma
-      FOODMISSION. \n\n\xBFTe gustar\xEDa completarla ahora?"
+    m_Localized: "\xA1Hola!\r\n\r\nComo participante en el programa piloto, tenemos
+      una breve encuesta para ti. Tus respuestas nos ayudar\xE1n a mejorar la plataforma
+      FOODMISSION.\r\n\r\n\xBFTe gustar\xEDa completarla ahora?"
     m_Metadata:
       m_Items: []
   - m_Id: 41564040676237312
@@ -2144,11 +2145,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 44177849203023872
-    m_Localized: 'Quest Activo:'
+    m_Localized: 'Quest activa:'
     m_Metadata:
       m_Items: []
   - m_Id: 44181617910996992
-    m_Localized: Empezar Quest
+    m_Localized: Empezar quest
     m_Metadata:
       m_Items: []
   - m_Id: 44181804343615488
@@ -2156,12 +2157,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 44193049838870528
-    m_Localized: "Ya tienes un quest activo en curso. \xBFEstas seguro de que quieres
-      hacer el cambio?"
+    m_Localized: "Ya tienes una quest activa en curso. \xBFEst\xE1s seguro de que
+      quieres hacer el cambio?"
     m_Metadata:
       m_Items: []
   - m_Id: 44196897802412032
-    m_Localized: Cambiar Quest
+    m_Localized: Cambiar quest
     m_Metadata:
       m_Items: []
   - m_Id: 44197097057017856
@@ -2177,7 +2178,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46966269096747008
-    m_Localized: "{0:plural:\xA1FoodyCoin conseguida!|\xA1FoodyCoins conseguidas!}"
+    m_Localized: "\xA1{0:plural:NutriCoin conseguido|NutriCoins conseguidos}!"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690413
@@ -2801,11 +2802,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49870781402832897
-    m_Localized: Completar Perfil
+    m_Localized: Completar perfil
     m_Metadata:
       m_Items: []
   - m_Id: 49870781402832898
-    m_Localized: Completar Encuesta
+    m_Localized: Completar encuesta
     m_Metadata:
       m_Items: []
   - m_Id: 49915767645265920
@@ -2942,13 +2943,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50999984835780612
-    m_Localized: "{0:plural:\xBFDeseas desbloquear este accesorio por {0} FoodyCoin?|\xBFDeseas
-      desbloquear este accesorio por {0} FoodyCoins?}"
+    m_Localized: "{0:plural:\xBFQuieres desbloquear este accesorio por {0} NutriCoin?|\xBFQuieres
+      desbloquear este accesorio por {0} NutriCoins?}"
     m_Metadata:
       m_Items:
       - rid: 4008881209995690413
   - m_Id: 50999984835780613
-    m_Localized: No tienes suficientes FoodyCoins
+    m_Localized: No tienes suficientes NutriCoins
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
@@ -3167,11 +3168,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 44199025098874880
-    m_Localized: Elige un quest para empezar a aprender y progresar.
+    m_Localized: Elige una quest para empezar a aprender y progresar.
     m_Metadata:
       m_Items: []
   - m_Id: 44199294499020800
-    m_Localized: Explorar Quests
+    m_Localized: Explorar quests
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
@@ -3233,7 +3234,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232950
-    m_Localized: "\U0001F37D\uFE0F Abrir mi diario de comidas"
+    m_Localized: "\U0001F37D\uFE0F Abrir mi registro de comidas"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232951
@@ -3286,7 +3287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347392
-    m_Localized: Quest bloqueado
+    m_Localized: Quest bloqueada
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347393
@@ -3295,11 +3296,11 @@ MonoBehaviour:
       m_Items:
       - rid: 4008881209995690413
   - m_Id: 52041725676347394
-    m_Localized: "\xA1Nuevo Quest Desbloqueado!"
+    m_Localized: "\xA1Nueva quest desbloqueada!"
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347395
-    m_Localized: el quest anterior
+    m_Localized: la quest anterior
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347397
@@ -3598,7 +3599,7 @@ MonoBehaviour:
       m_Items:
       - rid: 4008881209995690413
   - m_Id: 52041725676347466
-    m_Localized: Apuntarlo en mi diario de comidas
+    m_Localized: Apuntarlo en mi registro de comidas
     m_Metadata:
       m_Items: []
   - m_Id: 52041725676347467
@@ -3977,7 +3978,7 @@ MonoBehaviour:
   - m_Id: 53932757212979200
     m_Localized: "Seg\xFAn tus respuestas, te proponemos un nivel para cada \xE1rea.
       Marca por d\xF3nde empiezas: quests, misiones y otros contenidos de ese nivel,
-      sin tener que hacer antes los m\xE1s b\xE1sicos. Si te parece bien, pulsa Contin\xFAa.
+      sin tener que hacer antes los m\xE1s b\xE1sicos. Si te parece bien, pulsa Continuar.
       Si no, toca un \xE1rea para cambiarlo."
     m_Metadata:
       m_Items: []
@@ -4620,8 +4621,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203689
-    m_Localized: "Ahora mismo no tienes ning\xFAn quest en marcha. \xBFEchamos un
-      vistazo a los quests y eliges uno?"
+    m_Localized: "Ahora mismo no tienes ninguna quest en marcha. \xBFEchamos un vistazo
+      a las quests y eliges una?"
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203690
@@ -4682,9 +4683,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203702
     m_Localized: "Para moverte: abajo tienes lo del d\xEDa a d\xEDa \u2014 registro
-      de comidas, b\xFAsqueda r\xE1pida, lista de compras y despensa. Toca \u2630
+      de comidas, b\xFAsqueda r\xE1pida, lista de la compra y despensa. Toca \u2630
       para ir a quests, misiones, retos, conocimiento, recetas y desperdicio. Si
-      alguna vez te pierdes, toca el ? de cada secci\xF3n."
+      alguna vez te pierdes, toca el \xAB?\xBB de cada secci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203703
@@ -4702,7 +4703,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56190243387203705
     m_Localized: "Organiza tu compra en listas. A\xF1ade productos busc\xE1ndolos
-      o escane\xE1ndolos, y m\xE1rcalos cuando los compres. Si activas \xABa\xF1adir
+      o escane\xE1ndolos, y m\xE1rcalos cuando los compres. Si activas \xABA\xF1adir
       autom\xE1ticamente a la despensa\xBB, lo que marques pasar\xE1 directamente
       a tu despensa. Con \xABCambiar lista\xBB puedes pasar a otra lista o crear
       una nueva. Comprar con lista ayuda a no comprar de m\xE1s y a desperdiciar
@@ -4747,7 +4748,7 @@ MonoBehaviour:
   - m_Id: 56190243387203711
     m_Localized: "Descubre recetas sostenibles y guarda las tuyas en \xABMis recetas\xBB.
       Puedes filtrarlas, registrar una receta como comida o a\xF1adir sus ingredientes
-      a tu lista de compras con un toque."
+      a tu lista de la compra con un toque."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203712
@@ -4771,8 +4772,8 @@ MonoBehaviour:
   - m_Id: 56190243387203716
     m_Localized: "Y si tocas tu avatar, arriba a la izquierda, se abre tu panel personal:
       ah\xED ves tu nivel y tus puntos, y puedes editar tu perfil y tus objetivos,
-      personalizar tu avatar y a m\xED, gestionar tus grupos, ver tus insignias,
-      cambiar los ajustes o escribir a soporte."
+      personalizar tu avatar y a m\xED, gestionar tus grupos, ver tus medallas, cambiar
+      los ajustes o escribir a soporte."
     m_Metadata:
       m_Items: []
   - m_Id: 56190243387203717
@@ -5599,7 +5600,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129542934528
-    m_Localized: Hogar
+    m_Localized: Inicio
     m_Metadata:
       m_Items: []
   - m_Id: 71273129693929472
@@ -5623,7 +5624,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123780
-    m_Localized: "Alimentaci\xF3n y residuos"
+    m_Localized: "Alimentaci\xF3n y desperdicio"
     m_Metadata:
       m_Items: []
   - m_Id: 71273129698123781
