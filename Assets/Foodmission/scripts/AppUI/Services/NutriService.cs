@@ -20,19 +20,30 @@ namespace eu.foodmission.platform
         public NutriMood CurrentMood => _nutriController?.NutriAnimationController != null ? _nutriController.NutriAnimationController.CurrentMood : NutriMood.Neutral;
 
         private bool _isInitialized;
+        private Task _initializing;
         public bool IsInitialized => _isInitialized;
 
         private FoodyLoadout _currentLoadout;
         public FoodyLoadout CurrentLoadout => _currentLoadout;
 
-        public async Task InitializeAsync()
+        /// <summary>Calls made while it is loading wait for that same load, so there is only one Nutri in the scene.</summary>
+        public Task InitializeAsync()
         {
             if (_isInitialized)
             {
                 Debug.LogWarning($"[{GetType().Name}] Already initialized");
-                return;
+                return Task.CompletedTask;
             }
 
+            if (_initializing == null || _initializing.IsCompleted)
+            {
+                _initializing = LoadControllerAsync();
+            }
+            return _initializing;
+        }
+
+        private async Task LoadControllerAsync()
+        {
             EnsureLoadoutFromPrefs();
 
             // Reuse existing instance if present (e.g. after USS hot-reload recreates the DI container)
