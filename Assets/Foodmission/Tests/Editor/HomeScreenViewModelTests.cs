@@ -1847,7 +1847,7 @@ namespace eu.foodmission.platform.Tests
         {
             System.DateTime now = System.DateTime.UtcNow;
             _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, now.AddDays(-5));
-            _inbox.Add("n2", "MISSION_FAILED", new { missionCode = "M.2" }, now.AddDays(-4));
+            _inbox.Add("n2", "CHALLENGE_FAILED", new { challengeCode = "CH.2" }, now.AddDays(-4));
             _inbox.Add("n3", "BADGE_EARNED", new { badgeCode = "CHEF" }, now.AddDays(-3));
             HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false);
 
@@ -1871,6 +1871,21 @@ namespace eu.foodmission.platform.Tests
 
             Assert.AreEqual("n-pending", result.Single().NotificationId);
             CollectionAssert.AreEquivalent(new[] { "n-old", "n-challenge" }, _inbox.Read);
+        }
+
+        [Test]
+        public async Task CheckPendingGamificationRewardsAsync_FirstRun_LeavesTheFailuresUnread()
+        {
+            System.DateTime now = System.DateTime.UtcNow;
+            _inbox.Add("n1", "MISSION_COMPLETED", new { missionCode = "M.1" }, now.AddDays(-5));
+            _inbox.Add("n-failed", "MISSION_FAILED", new { missionCode = "M.2" }, now.AddDays(-4));
+            _inbox.Add("n3", "BADGE_EARNED", new { badgeCode = "CHEF" }, now.AddDays(-3));
+            HomeScreenViewModel vm = CreateInboxVm(new GamificationProfileResponse(), migrated: false);
+
+            Assert.IsNull(await vm.CheckPendingGamificationRewardsAsync());
+
+            CollectionAssert.AreEquivalent(new[] { "n1", "n3" }, _inbox.Read);
+            Assert.IsTrue(_storeService.GetAppState().inAppNotificationsMigrated);
         }
 
         [Test]

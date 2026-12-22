@@ -17,6 +17,8 @@ namespace eu.foodmission.platform.Tests
         private TestLocalStorageService _storage;
         private Mock<IQuestService> _quests;
         private Mock<IMissionService> _missions;
+        private FakeInAppNotificationService _inbox;
+        private int _notified;
         private MissionFailureService _service;
 
         [SetUp]
@@ -36,12 +38,25 @@ namespace eu.foodmission.platform.Tests
                 }
             }, (ApiErrorResponse)null));
             _missions = new Mock<IMissionService>();
-            _service = new MissionFailureService(_store, _quests.Object, _missions.Object, _storage);
+            _notified = 0;
+            _inbox = new FakeInAppNotificationService();
+            _service = new MissionFailureService(_store, _quests.Object, _missions.Object, _storage, _inbox);
         }
 
         private void GivenProgress(params MissionProgress[] list)
         {
             _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync((list, (ApiErrorResponse)null));
+            foreach (MissionProgress failed in list.Where(MissionProgressState.IsFailed))
+            {
+                Notify(failed.missionCode, failed.startedAt.Value.AddDays(3));
+            }
+        }
+
+        private string Notify(string code, DateTime createdAt)
+        {
+            string id = $"n{++_notified}";
+            _inbox.Add(id, "MISSION_FAILED", new { missionCode = code }, createdAt);
+            return id;
         }
 
         private static MissionProgress Failed(string code, DateTime? startedAt = null) =>
@@ -166,6 +181,75 @@ namespace eu.foodmission.platform.Tests
             // The user chose to give up: Home must not announce this failure as news
             GivenProgress(Failed("M.A1.2", Start1));
             Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+        }
+
+        [Test]
+        public async Task GetUnacknowledged_WithoutNotification_TellsNothing_AndAsksNothingElse()
+        {
+            _inbox.Add("n-other", "MISSION_COMPLETED", new { missionCode = "M.A1.1" });
+
+            Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+
+            _quests.VerifyNoOtherCalls();
+            _missions.VerifyNoOtherCalls();
+            CollectionAssert.IsEmpty(_inbox.Read);
+        }
+
+        [Test]
+        public async Task GetUnacknowledged_NotificationsFail_ReturnsEmpty()
+        {
+            GivenProgress(Failed("M.A1.1"));
+            _inbox.Error = new ApiErrorResponse { statusCode = 500 };
+
+            Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+        }
+
+        [Test]
+        public async Task Failure_IsReadWhenTold_NotWhenChecked()
+        {
+            GivenProgress(Failed("M.A1.1"));
+            Notify("M.A1.1", Start1.AddDays(-5));
+
+            MissionProgress failed = (await _service.GetUnacknowledgedFailuresAsync()).Single();
+            CollectionAssert.IsEmpty(_inbox.Read);
+
+            _service.Acknowledge(failed);
+            CollectionAssert.AreEquivalent(new[] { "n1", "n2" }, _inbox.Read, "an earlier attempt's notification goes with it");
+        }
+
+        [Test]
+        public async Task ToldBeforeItsNotificationIsKnown_IsMarkedReadOnTheNextCheck()
+        {
+            _service.Acknowledge(Failed("M.A1.1"));
+            GivenProgress(Failed("M.A1.1"));
+
+            Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+
+            CollectionAssert.AreEqual(new[] { "n1" }, _inbox.Read);
+        }
+
+        [Test]
+        public async Task RestartedOrOtherQuest_IsMarkedReadWithoutTelling()
+        {
+            GivenProgress(new MissionProgress { missionCode = "M.A1.1", status = ProgressStatus.InProgress, startedAt = Start2 }, Failed("M.Z9.9"));
+            Notify("M.A1.1", Start1.AddDays(3));
+
+            Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+
+            CollectionAssert.AreEquivalent(new[] { "n1", "n2" }, _inbox.Read);
+        }
+
+        [Test]
+        public async Task CachedProgressStillRunning_LeavesTheNotificationForLater()
+        {
+            GivenProgress(new MissionProgress { missionCode = "M.A1.1", status = ProgressStatus.InProgress, startedAt = Start1 });
+            Notify("M.A1.1", Start1.AddDays(3));
+
+            Assert.IsEmpty(await _service.GetUnacknowledgedFailuresAsync());
+            CollectionAssert.IsEmpty(_inbox.Read);
+
+            _missions.Setup(m => m.GetUserProgressListAsync(null)).ReturnsAsync((new[] { Failed("M.A1.1") }, (ApiErrorResponse)null));
+            Assert.AreEqual(1, (await _service.GetUnacknowledgedFailuresAsync()).Count);
         }
     }
 }

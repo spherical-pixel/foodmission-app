@@ -9,7 +9,11 @@ using UnityEngine;
 
 namespace eu.foodmission.platform
 {
-    /// <summary>Failed missions the user must be told about, and the restart flows (spec 2026-10-02 mission failure).</summary>
+    /// <summary>
+    /// Failed missions the user must be told about, and the restart flows (spec 2026-10-02 mission failure). The backend
+    /// notification says what is still to be told; the attempts told are also kept here, because a check-in tells the
+    /// failure before its notification is known.
+    /// </summary>
     public class MissionFailureService : IMissionFailureService
     {
         private const string KeyPrefix = "mission_failure_ack_";
@@ -18,17 +22,22 @@ namespace eu.foodmission.platform
         private readonly IQuestService _questService;
         private readonly IMissionService _missionService;
         private readonly ILocalStorageService _storage;
+        private readonly IInAppNotificationService _notifications;
+        // Notifications of the failures returned by the last check, by mission code
+        private readonly Dictionary<string, string[]> _shownNotices = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
 
         public MissionFailureService(
             IStoreService storeService,
             IQuestService questService,
             IMissionService missionService,
-            ILocalStorageService storage)
+            ILocalStorageService storage,
+            IInAppNotificationService notifications)
         {
             _storeService = storeService;
             _questService = questService;
             _missionService = missionService;
             _storage = storage;
+            _notifications = notifications;
         }
 
         public async Task<IReadOnlyList<MissionProgress>> GetUnacknowledgedFailuresAsync()
@@ -37,6 +46,16 @@ namespace eu.foodmission.platform
             {
                 AppState state = _storeService?.GetAppState();
                 if (state == null || string.IsNullOrEmpty(state.userId) || string.IsNullOrEmpty(state.userCurrentQuestId))
+                {
+                    return Array.Empty<MissionProgress>();
+                }
+
+                // Before the progress: a failure in this list is already in the progress on the server
+                var (unread, unreadError) = await _notifications.GetUnreadAsync();
+                List<InAppNotification> notices = (unread ?? Array.Empty<InAppNotification>())
+                    .Where(n => n.type == InAppNotificationTypes.MissionFailed)
+                    .ToList();
+                if (unreadError != null || notices.Count == 0)
                 {
                     return Array.Empty<MissionProgress>();
                 }
@@ -54,16 +73,37 @@ namespace eu.foodmission.platform
                     StringComparer.OrdinalIgnoreCase);
 
                 var (progressList, progressError) = await _missionService.GetUserProgressListAsync();
-                if (progressError != null || progressList == null)
+                // Another account may have signed in while the requests were running
+                if (progressError != null || progressList == null || _storeService.GetAppState().userId != state.userId)
                 {
                     return Array.Empty<MissionProgress>();
                 }
 
                 HashSet<string> acknowledged = Load(state.userId);
-                return progressList
-                    .Where(p => MissionProgressState.IsFailed(p) && !string.IsNullOrEmpty(p.missionCode) && questCodes.Contains(p.missionCode))
-                    .Where(p => !acknowledged.Contains(AckKey(p)))
-                    .ToList();
+                var failures = new List<MissionProgress>();
+                var outdated = new List<string>();
+                _shownNotices.Clear();
+                foreach (IGrouping<string, InAppNotification> mission in notices.GroupBy(n => n.Get("missionCode") ?? "", StringComparer.OrdinalIgnoreCase))
+                {
+                    MissionProgress progress = questCodes.Contains(mission.Key)
+                        ? progressList.FirstOrDefault(p => p != null && string.Equals(p.missionCode, mission.Key, StringComparison.OrdinalIgnoreCase))
+                        : null;
+                    if (MissionProgressState.IsFailed(progress) && !acknowledged.Contains(AckKey(progress)))
+                    {
+                        failures.Add(progress);
+                        _shownNotices[mission.Key] = mission.Select(n => n.id).ToArray();
+                    }
+                    else
+                    {
+                        outdated.AddRange(mission.Where(n => !MayBeCachedProgress(progress, n)).Select(n => n.id));
+                    }
+                }
+
+                if (outdated.Count > 0)
+                {
+                    _ = _notifications.MarkReadAsync(outdated.ToArray());
+                }
+                return failures;
             }
             catch (Exception ex)
             {
@@ -71,6 +111,14 @@ namespace eu.foodmission.platform
                 return Array.Empty<MissionProgress>();
             }
         }
+
+        /// <summary>
+        /// The progress list is reused for a while: an attempt still running that started before the failure was notified may
+        /// be the failed one. Its notification stays unread for the next check.
+        /// </summary>
+        private static bool MayBeCachedProgress(MissionProgress progress, InAppNotification notice) =>
+            progress != null && progress.status == ProgressStatus.InProgress &&
+            progress.startedAt != null && progress.startedAt.Value.ToUniversalTime() <= notice.createdAt.ToUniversalTime();
 
         public void Acknowledge(MissionProgress progress)
         {
@@ -84,6 +132,12 @@ namespace eu.foodmission.platform
             if (acknowledged.Add(AckKey(progress)))
             {
                 _storage?.SetValue(StorageKey(userId), JsonConvert.SerializeObject(acknowledged.ToList()));
+            }
+
+            if (_shownNotices.TryGetValue(progress.missionCode, out string[] ids))
+            {
+                _shownNotices.Remove(progress.missionCode);
+                _ = _notifications?.MarkReadAsync(ids);
             }
         }
 

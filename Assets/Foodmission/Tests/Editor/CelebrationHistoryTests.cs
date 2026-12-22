@@ -19,7 +19,7 @@ namespace eu.foodmission.platform.Tests
             PlayerPrefs.DeleteKey(CelebrationHistory.QuestsKey(User));
             PlayerPrefs.DeleteKey(CelebrationHistory.LegacyCursorKey(User));
             PlayerPrefs.DeleteKey(CelebrationHistory.LegacyEventsKey(User));
-            PlayerPrefs.DeleteKey(BadgeCelebrationTracker.StorageKey(User));
+            PlayerPrefs.DeleteKey(CelebrationHistory.LegacyBadgesKey(User));
         }
 
         private static InAppNotification Notification(string type, object data, double hoursAgo) =>
@@ -64,7 +64,7 @@ namespace eu.foodmission.platform.Tests
         [Test]
         public void EarlierBadges_AreComparedByCode()
         {
-            PlayerPrefs.SetString(BadgeCelebrationTracker.StorageKey(User), "CHEF");
+            PlayerPrefs.SetString(CelebrationHistory.LegacyBadgesKey(User), "CHEF");
 
             Assert.IsTrue(WasTold(Notification("BADGE_EARNED", new { badgeCode = "CHEF" }, 0.1)));
             Assert.IsFalse(WasTold(Notification("BADGE_EARNED", new { badgeCode = "STYLISH" }, 48)));
