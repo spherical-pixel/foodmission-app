@@ -19,12 +19,15 @@ namespace eu.foodmission.platform
         private AvatarController _avatarController;
 
         private bool _isInitialized;
+        private Task _initializing;
         private AvatarConfig _currentConfig = null;
         private Texture2D _cachedFaceTexture = null;
 
         public event System.Action OnFaceTextureChanged;
 
-        private string FaceTexturePath => System.IO.Path.Combine(Application.persistentDataPath, FACE_TEXTURE_FILENAME);
+        private string FaceTexturePath => System.IO.Path.Combine(FaceTextureFolder, FACE_TEXTURE_FILENAME);
+
+        protected virtual string FaceTextureFolder => Application.persistentDataPath;
 
         private readonly IStoreService _storeService;
         private readonly IAuthService _authService;
@@ -280,14 +283,36 @@ namespace eu.foodmission.platform
             OnFaceTextureChanged?.Invoke();
         }
 
-        public async Task InitializeAsync()
+        /// <summary>Calls made while it is loading wait for that same load: a second one would leave two avatars in the scene.</summary>
+        public Task InitializeAsync()
         {
             if (_isInitialized)
             {
                 Debug.LogWarning($"[{GetType().Name}] Already initialized");
-                return;
+                return Task.CompletedTask;
             }
 
+            if (_initializing == null || _initializing.IsCompleted)
+            {
+                _initializing = LoadControllerAsync();
+            }
+            return _initializing;
+        }
+
+        protected virtual async Task<GameObject> LoadPrefabAsync()
+        {
+            AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(PREFAB_ADDRESS);
+            GameObject prefab = await handle.Task;
+            if (handle.Status == AsyncOperationStatus.Failed)
+            {
+                Debug.LogError($"[{GetType().Name}] Failed to load from Addressables: {handle.OperationException?.Message}");
+                return null;
+            }
+            return prefab;
+        }
+
+        private async Task LoadControllerAsync()
+        {
             // Reuse existing instance if present (after USS hot-reload)
             var existing = GameObject.Find("AvatarController");
             if (existing != null)
@@ -307,15 +332,7 @@ namespace eu.foodmission.platform
 
             try
             {
-                AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(PREFAB_ADDRESS);
-                GameObject prefab = await handle.Task;
-
-                if (handle.Status == AsyncOperationStatus.Failed)
-                {
-                    Debug.LogError($"[{GetType().Name}] Failed to load from Addressables: {handle.OperationException?.Message}");
-                    return;
-                }
-
+                GameObject prefab = await LoadPrefabAsync();
                 if (prefab == null)
                 {
                     Debug.LogError($"[{GetType().Name}] Failed to load prefab from Addressables");
