@@ -12,6 +12,7 @@ namespace eu.foodmission.platform
             { ClientEventTypes.MealMeatFree, "EVENTS_MEAT_FREE" },
             { ClientEventTypes.MealVegan, "EVENTS_VEGAN_MEAL" },
             { ClientEventTypes.MealLegumeConsumed, "EVENTS_LEGUMES_CONSUMED" },
+            { ClientEventTypes.MealPlantProteinConsumed, "EVENTS_PLANT_PROTEIN_CONSUMED" },
             { ClientEventTypes.MealAlternativeStaple, "EVENTS_ALTERNATIVE_STAPLE" },
             { ClientEventTypes.MealAncientGrain, "EVENTS_ANCIENT_GRAIN" },
             { ClientEventTypes.MealSustainablePlate, "EVENTS_SUSTAINABLE_PLATE" },

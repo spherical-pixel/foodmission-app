@@ -99,6 +99,13 @@
     height: 800px;
 }
 
+/* Mission check-in: -200px clips the flower on the mascot's head. Kept in this sheet: a rule in the
+   global sheet loses to this one, whatever its specificity (2026-12-22) */
+.fm-step-flow__guide-nutri.fm-mission-report-nutri {
+    margin-top: -120px;
+    margin-bottom: -80px;
+}
+
 .fm-step-flow__guide-card {
     background-color: var(--fm-surface-bg);
     --fm-box-text: var(--appui-foregrounds-50);

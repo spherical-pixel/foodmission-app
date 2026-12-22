@@ -73,7 +73,20 @@ namespace eu.foodmission.platform
             Swaps = swaps ?? Array.Empty<string>();
             AtLocal = atLocal;
             TypeOfMeal = typeOfMeal;
-            Flags = flags ?? Array.Empty<string>();
+            Flags = WithImplied(flags ?? Array.Empty<string>());
+        }
+
+        /// <summary>
+        /// The backend records a legume meal as plant protein too (meal-log-events IMPLIED_FLAG_EVENTS) but keeps only the
+        /// told flags on the log, so a legume meal already counts for plant-protein missions (M.A1.2).
+        /// </summary>
+        private static IReadOnlyList<string> WithImplied(IReadOnlyList<string> flags)
+        {
+            if (!flags.Contains(ClientEventTypes.MealLegumeConsumed) || flags.Contains(ClientEventTypes.MealPlantProteinConsumed))
+            {
+                return flags;
+            }
+            return flags.Append(ClientEventTypes.MealPlantProteinConsumed).ToList();
         }
     }
 

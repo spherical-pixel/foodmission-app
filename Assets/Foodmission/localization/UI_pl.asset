@@ -5886,6 +5886,15 @@ MonoBehaviour:
     m_Localized: "Zajrzyj na chwil\u0119 i opowiedz, jak Ci idzie."
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: "Posi\u0142ek z bia\u0142kiem ro\u015Blinnym"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: "Licz\u0105 si\u0119 ro\u015Bliny str\u0105czkowe, tofu, tempeh
+      lub seitan."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

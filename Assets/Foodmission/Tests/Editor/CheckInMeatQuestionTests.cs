@@ -242,7 +242,7 @@ namespace eu.foodmission.platform.Tests
         {
             await LoadAsync(Inputs(M("M.A1.2"), M("M.A1.1")));
 
-            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealLegumeConsumed }, _vm.VisibleCounters(0).Select(c => c.EventType).ToArray());
+            CollectionAssert.AreEqual(new[] { ClientEventTypes.MealPlantProteinConsumed }, _vm.VisibleCounters(0).Select(c => c.EventType).ToArray());
 
             await LoadAsync(Inputs(M("M.A1.2")));
             Assert.AreEqual(2, _vm.VisibleCounters(0).Count);

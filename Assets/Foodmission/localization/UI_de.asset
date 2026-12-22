@@ -5785,6 +5785,14 @@ MonoBehaviour:
     m_Localized: "Schau kurz vorbei und erz\xE4hl, wie es l\xE4uft."
     m_Metadata:
       m_Items: []
+  - m_Id: 81520323290198016
+    m_Localized: "Pflanzliches Eiwei\xDF gegessen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81520323290202112
+    m_Localized: "H\xFClsenfr\xFCchte, Tofu, Tempeh oder Seitan z\xE4hlen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

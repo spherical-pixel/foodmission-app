@@ -45,6 +45,7 @@ namespace eu.foodmission.platform
         {
             ClientEventTypes.MealMeatFree => "🥗",
             ClientEventTypes.MealLegumeConsumed => "🫘",
+            ClientEventTypes.MealPlantProteinConsumed => "💪",
             ClientEventTypes.MealVegan => "🌿",
             ClientEventTypes.MealSustainablePlate => "🍽️",
             ClientEventTypes.MealAncientGrain => "🌾",

@@ -55,7 +55,7 @@ namespace eu.foodmission.platform.Tests
             CollectionAssert.AreEquivalent(PendingRuleCodes, pending);
 
             int auto = AllMissionCodes.Count(c => MissionInteractionCatalog.Get(c).AutoModules.Count > 0);
-            Assert.AreEqual(45, auto);
+            Assert.AreEqual(44, auto);
             int findProduct = AllMissionCodes.Count(c => MissionInteractionCatalog.Get(c).HelperModules.Contains(MissionInteractionCatalog.FindProduct));
             Assert.AreEqual(32, findProduct);
         }
@@ -337,7 +337,7 @@ namespace eu.foodmission.platform.Tests
             Assert.IsNull(MissionInteractionCatalog.Get("M.I1.3").Steps.Single().DayQuestion.CountedOption);
         }
 
-        [TestCase("M.A1.2", 10, ClientEventTypes.MealLegumeConsumed, ClientEventTypes.MealMeatConsumed)]
+        [TestCase("M.A1.2", 10, ClientEventTypes.MealPlantProteinConsumed, ClientEventTypes.MealMeatConsumed)]
         [TestCase("M.A1.3", 5, ClientEventTypes.MealLegumeConsumed)]
         [TestCase("M.A1.4", 5, ClientEventTypes.MealAlternativeStaple)]
         [TestCase("M.A1.5", 10, ClientEventTypes.MealSustainablePlate)]
@@ -355,7 +355,6 @@ namespace eu.foodmission.platform.Tests
         [TestCase("M.I2.2", 8, ClientEventTypes.MealSeasonalProduce)]
         [TestCase("M.I2.3", 3, ClientEventTypes.MealCertifiedProduct)]
         [TestCase("M.I5.2", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
-        [TestCase("M.I5.3", 3, ClientEventTypes.FoodWasteExpiredConsumed, ClientEventTypes.FoodWasteFullPlateSaved)]
         [TestCase("M.I5.4", 3, ClientEventTypes.FoodWasteHalfPlateSaved)]
         [TestCase("M.I5.5", 3, ClientEventTypes.FoodWasteFullPlateSaved)]
         [TestCase("M.I6.4", 5, ClientEventTypes.NutritionHealthyFatChosen)]
@@ -368,6 +367,17 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual(target, step.MaxCount);
             CollectionAssert.AreEqual(flags, step.Options.Select(o => o.EventType).ToArray());
             Assert.IsTrue(step.Options.All(o => o.LabelKey == MealFlagLabels.KeyFor(o.EventType)));
+        }
+
+        [Test]
+        public void FridgeCheck_IsOneConfirm_WithoutQuickMealLog()
+        {
+            var interaction = MissionInteractionCatalog.Get("M.I5.3");
+            var step = interaction.Steps.Single();
+
+            Assert.AreEqual(MissionStepType.YesNo, step.Type);
+            Assert.AreEqual(ClientEventTypes.FoodWasteFridgePantryChecked, step.EventType);
+            Assert.IsEmpty(interaction.AutoModules);
         }
 
         [Test]
