@@ -46,18 +46,7 @@ namespace eu.foodmission.platform
         public float? ActiveProgress { get; set; }
     }
 
-    /// <summary>What the list looked like when a quest was opened, to find it the same on the way back.</summary>
-    public class QuestsListPosition
-    {
-        public string Level { get; set; }
-        public string Status { get; set; }
-        public string[] ExpandedDimensions { get; set; } = Array.Empty<string>();
-        public string[] PreviousLevelsDimensions { get; set; } = Array.Empty<string>();
-        public string[] OpenedUpperLevels { get; set; } = Array.Empty<string>();
-        public float ScrollY { get; set; }
-    }
-
-    public class QuestDisplayGroup
+    public class QuestDisplayGroup : IDimensionGroup
     {
         public Dimension Dimension { get; set; }
         /// <summary>The user's level in this dimension (null for the fallback group without a dimension).</summary>
@@ -69,7 +58,6 @@ namespace eu.foodmission.platform
         /// <summary>Items below the user's level in this dimension (hidden unless ShowsPreviousLevels); 0 = no row.</summary>
         public int PreviousLevelsCount { get; set; }
         public bool ShowsPreviousLevels { get; set; }
-        /// <summary>Levels whose quests are all above the user's level: folded into one row unless opened.</summary>
         public IReadOnlyList<string> UpperLevels { get; set; } = Array.Empty<string>();
         public IReadOnlyList<string> OpenedUpperLevels { get; set; } = Array.Empty<string>();
         public List<QuestDisplayItem> Quests { get; set; } = new List<QuestDisplayItem>();
@@ -111,8 +99,6 @@ namespace eu.foodmission.platform
         private readonly IQuestProgressionService _questProgressionService;
         private readonly HashSet<string> _expandedDimensionCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _shownPreviousLevelDimensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        /// <summary>Keys from UpperLevelKey.</summary>
         private readonly HashSet<string> _openedUpperLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private Quest[] _rawQuests = Array.Empty<Quest>();
@@ -262,37 +248,13 @@ namespace eu.foodmission.platform
         /// <summary>Remembers it for the next rebuild; the screen shows or hides the rows itself.</summary>
         public void SetUpperLevelOpened(string dimensionCodeOrId, string level, bool opened)
         {
-            string key = UpperLevelKey(dimensionCodeOrId, level);
-            if (opened)
-            {
-                _openedUpperLevels.Add(key);
-            }
-            else
-            {
-                _openedUpperLevels.Remove(key);
-            }
+            DimensionGroups.SetUpperLevelOpened(_openedUpperLevels, dimensionCodeOrId, level, opened);
         }
 
         /// <summary>One dimension open at a time: opening one closes the others.</summary>
         public void ToggleDimensionExpanded(string dimensionCodeOrId)
         {
-            if (string.IsNullOrEmpty(dimensionCodeOrId)) return;
-
-            bool wasExpanded = _expandedDimensionCodes.Contains(dimensionCodeOrId);
-            _expandedDimensionCodes.Clear();
-            if (!wasExpanded)
-            {
-                _expandedDimensionCodes.Add(dimensionCodeOrId);
-            }
-
-            if (_displayGroups != null)
-            {
-                foreach (var g in _displayGroups)
-                {
-                    string code = g.Dimension?.code ?? g.Dimension?.id;
-                    g.IsExpanded = !wasExpanded && string.Equals(code, dimensionCodeOrId, StringComparison.OrdinalIgnoreCase);
-                }
-            }
+            DimensionGroups.Toggle(_expandedDimensionCodes, _displayGroups, dimensionCodeOrId);
         }
 
         public void OpenQuest(Quest quest)
@@ -331,34 +293,17 @@ namespace eu.foodmission.platform
             RebuildDisplayGroups();
         }
 
-        public QuestsListPosition CapturePosition(float scrollY)
+        public ContentListPosition CapturePosition(float scrollY)
         {
-            return new QuestsListPosition
-            {
-                Level = _selectedLevel,
-                Status = _selectedStatus,
-                ExpandedDimensions = _expandedDimensionCodes.ToArray(),
-                PreviousLevelsDimensions = _shownPreviousLevelDimensions.ToArray(),
-                OpenedUpperLevels = _openedUpperLevels.ToArray(),
-                ScrollY = scrollY
-            };
+            return ContentListPosition.Capture(_selectedLevel, _selectedStatus, _expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels, scrollY);
         }
 
         /// <summary>Before loading the data.</summary>
-        public void RestorePosition(QuestsListPosition position)
+        public void RestorePosition(ContentListPosition position)
         {
-            if (position == null)
-            {
-                return;
-            }
             SelectedLevel = position.Level;
             SelectedStatus = position.Status;
-            _expandedDimensionCodes.Clear();
-            _expandedDimensionCodes.UnionWith(position.ExpandedDimensions);
-            _shownPreviousLevelDimensions.Clear();
-            _shownPreviousLevelDimensions.UnionWith(position.PreviousLevelsDimensions);
-            _openedUpperLevels.Clear();
-            _openedUpperLevels.UnionWith(position.OpenedUpperLevels);
+            position.RestoreDimensions(_expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels);
         }
 
         private static bool IsQuest(Quest quest, string idOrCode)
@@ -535,13 +480,13 @@ namespace eu.foodmission.platform
                     dimItems.Sort(CompareQuestDisplayItems);
 
                     string userLevel = gate.UserLevel(dim);
-                    List<QuestDisplayItem> counted = hidePreviousLevels ? OfLevel(dimItems, userLevel) : dimItems;
+                    List<QuestDisplayItem> counted = hidePreviousLevels ? DimensionGroups.OfLevel(dimItems, it => it.Quest?.level, userLevel) : dimItems;
 
                     bool isExpanded = _expandedDimensionCodes.Contains(dim.code) ||
                                       (!string.IsNullOrEmpty(dim.id) && _expandedDimensionCodes.Contains(dim.id));
                     bool showsPreviousLevels = PreviousLevels.IsShown(_shownPreviousLevelDimensions, dim);
                     // Like the previous levels, only folded with the "All" level filter
-                    List<string> upperLevels = hidePreviousLevels ? UpperLevelsOf(dimItems) : new List<string>();
+                    List<string> upperLevels = hidePreviousLevels ? DimensionGroups.UpperLevels(dimItems, it => it.Quest?.level, it => it.LockReason == ContentLockReason.Level) : new List<string>();
                     int previousLevelsCount = dimItems.Count(it => it.IsPreviousLevel);
 
                     groups.Add(new QuestDisplayGroup
@@ -554,7 +499,7 @@ namespace eu.foodmission.platform
                         PreviousLevelsCount = previousLevelsCount,
                         ShowsPreviousLevels = showsPreviousLevels,
                         UpperLevels = upperLevels,
-                        OpenedUpperLevels = upperLevels.Where(level => _openedUpperLevels.Contains(UpperLevelKey(dim.code ?? dim.id, level))).ToList(),
+                        OpenedUpperLevels = DimensionGroups.OpenedUpperLevels(_openedUpperLevels, dim, upperLevels),
                         Quests = PreviousLevels.Visible(dimItems, it => it.IsPreviousLevel, showsPreviousLevels, out _)
                     });
                 }
@@ -576,26 +521,6 @@ namespace eu.foodmission.platform
             }
 
             DisplayGroups = groups;
-        }
-
-        /// <summary>A level with something the user can open (e.g. the active quest) is listed as usual.</summary>
-        private static List<string> UpperLevelsOf(List<QuestDisplayItem> items)
-        {
-            return items
-                .Where(it => ContentLevel.Normalize(it.Quest?.level) != null)
-                .GroupBy(it => ContentLevel.Normalize(it.Quest.level))
-                .Where(level => level.All(it => it.LockReason == ContentLockReason.Level))
-                .Select(level => level.Key)
-                .ToList();
-        }
-
-        private static string UpperLevelKey(string dimensionCodeOrId, string level) => $"{dimensionCodeOrId}|{level}";
-
-        /// <summary>The quests of the level, or all of them when there is none (never "0/0").</summary>
-        private static List<QuestDisplayItem> OfLevel(List<QuestDisplayItem> items, string level)
-        {
-            List<QuestDisplayItem> ofLevel = items.Where(it => string.Equals(it.Quest?.level, level, StringComparison.OrdinalIgnoreCase)).ToList();
-            return ofLevel.Count > 0 ? ofLevel : items;
         }
 
         private static int GetLevelOrder(string level)

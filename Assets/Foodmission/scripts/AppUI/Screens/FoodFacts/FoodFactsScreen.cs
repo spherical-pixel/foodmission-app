@@ -3,8 +3,10 @@ using System.ComponentModel;
 using eu.foodmission.platform.Components;
 using Unity.AppUI.MVVM;
 using Unity.AppUI.Navigation;
+using Unity.AppUI.Navigation.Generated;
 using Unity.AppUI.UI;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Localization.Settings;
@@ -42,6 +44,12 @@ namespace eu.foodmission.platform
         private Unity.AppUI.UI.Text _emptyStateText;
         private VisualElement _groupsContainer;
         private FMGoalsFilterHint _goalsHint;
+        private ListScroller _scroller;
+        private DimensionListView _dimensions;
+        private float? _restoreScrollY;
+
+        /// <summary>Set when an item is opened from the list; used only when coming back from it.</summary>
+        private static ContentListPosition s_openedFrom;
 
         public FoodFactsScreen()
         {
@@ -54,6 +62,8 @@ namespace eu.foodmission.platform
 
             CacheUIElements();
             RegisterManualEvents();
+            _scroller = new ListScroller(scrollView);
+            _dimensions = new DimensionListView(_groupsContainer, _scroller, _bannerService);
         }
 
         private void CacheUIElements()
@@ -100,6 +110,13 @@ namespace eu.foodmission.platform
             base.OnEnter(controller, destination, args);
             UpdateFilterStates();
             schedule.Execute(UpdateFilterStates);
+
+            ContentListPosition position = ContentListPosition.Take(ref s_openedFrom, controller, Destinations.foodfact);
+            if (position != null)
+            {
+                _viewModel?.RestorePosition(position);
+                _restoreScrollY = position.ScrollY;
+            }
             _ = _viewModel?.LoadDataAsync();
         }
 
@@ -130,6 +147,7 @@ namespace eu.foodmission.platform
                     _goalsHint.clicked -= OnGoalsHintClicked;
                 }
             }
+            _scroller.Stop();
             base.OnViewModelUnbinding();
         }
 
@@ -180,7 +198,7 @@ namespace eu.foodmission.platform
         {
             _goalsHint?.SetVisible(_viewModel?.HasGoalHiddenContent == true);
             if (_groupsContainer == null) return;
-            _groupsContainer.Clear();
+            _dimensions.Clear();
 
             var groups = _viewModel?.DisplayGroups;
             if (groups == null || groups.Count == 0)
@@ -199,136 +217,53 @@ namespace eu.foodmission.platform
                 if (group == null || ((group.Topics == null || group.Topics.Count == 0) && group.PreviousLevelsCount == 0))
                     continue;
 
-                var dimBox = new VisualElement();
-                dimBox.AddToClassList("fm-quizzes-dim-group");
+                VisualElement dimContent = _dimensions.Add(group,
+                    code => _viewModel?.ToggleDimensionExpanded(code),
+                    code => _viewModel?.TogglePreviousLevels(code));
 
-                // Dimension Header
-                var dimHeader = new VisualElement();
-                dimHeader.AddToClassList("fm-quizzes-dim-header");
-
-                var dimIcon = new Image();
-                dimIcon.AddToClassList("fm-quizzes-dim-icon");
-                _ = _bannerService?.BindDimensionBanner(dimIcon, group.Dimension?.code);
-                dimHeader.Add(dimIcon);
-
-                var row = new VisualElement();
-                row.AddToClassList("fm-quizzes-dim-header-row");
-                dimHeader.Add(row);
-
-                var dimTitle = new Unity.AppUI.UI.Text();
-                dimTitle.AddToClassList("fm-quizzes-dim-title");
-                dimTitle.text = group.Dimension?.name ?? group.Dimension?.code ?? "Dimension";
-                dimTitle.size = TextSize.M;
-                row.Add(DimensionLevelBadge.WithTitle(dimTitle, group.UserLevel));
-
-                var progressBadge = new VisualElement();
-                progressBadge.AddToClassList("fm-quizzes-dim-progress-badge");
-                var progressText = new Unity.AppUI.UI.Text();
-                progressText.AddToClassList("fm-quizzes-dim-progress-text");
-                progressText.text = $"{group.CompletedCount}/{group.TotalCount}";
-                progressBadge.Add(progressText);
-                row.Add(progressBadge);
-
-                var chevron = new Icon();
-                chevron.AddToClassList("fm-quizzes-dim-chevron");
-                chevron.iconName = "caret-down";
-                if (!group.IsExpanded)
-                {
-                    chevron.AddToClassList("fm-quizzes-dim-chevron--collapsed");
-                }
-                row.Add(chevron);
-
-                // Dimension Content Container
-                var dimContent = new VisualElement();
-                dimContent.AddToClassList("fm-quizzes-dim-content");
-                if (!group.IsExpanded)
-                {
-                    dimContent.AddToClassList("fm-quizzes-dim-content--hidden");
-                }
-
-                string dimCode = group.Dimension?.code ?? group.Dimension?.id;
-                dimHeader.RegisterCallback<ClickEvent>(_ =>
-                {
-                    group.IsExpanded = !group.IsExpanded;
-                    if (group.IsExpanded)
-                    {
-                        chevron.RemoveFromClassList("fm-quizzes-dim-chevron--collapsed");
-                        dimContent.RemoveFromClassList("fm-quizzes-dim-content--hidden");
-                    }
-                    else
-                    {
-                        chevron.AddToClassList("fm-quizzes-dim-chevron--collapsed");
-                        dimContent.AddToClassList("fm-quizzes-dim-content--hidden");
-                    }
-                    _viewModel?.ToggleDimensionExpanded(dimCode);
-                });
-
-                dimBox.Add(dimHeader);
-
-                VisualElement previousLevelsRow = PreviousLevelsRow.Create(group.PreviousLevelsCount, group.ShowsPreviousLevels,
-                    () => _viewModel?.TogglePreviousLevels(dimCode));
-                if (previousLevelsRow != null)
-                {
-                    dimContent.Add(previousLevelsRow);
-                }
-
-                foreach (var topicGroup in group.Topics)
-                {
-                    if (topicGroup == null || topicGroup.Facts == null || topicGroup.Facts.Count == 0)
-                        continue;
-
-                    var topicBox = new VisualElement();
-                    topicBox.AddToClassList("fm-quizzes-topic-group");
-
-                    // Topic Header
-                    var topicHeader = new VisualElement();
-                    topicHeader.AddToClassList("fm-quizzes-topic-header");
-
-                    var topicTitle = new Unity.AppUI.UI.Text();
-                    topicTitle.AddToClassList("fm-quizzes-topic-title");
-                    topicTitle.text = topicGroup.Topic?.name ?? topicGroup.Topic?.code ?? "Topic";
-                    topicHeader.Add(topicTitle);
-
-                    topicBox.Add(topicHeader);
-
-                    // Cards Container
-                    var cardsContainer = new VisualElement();
-                    cardsContainer.AddToClassList("fm-quizzes-cards-container");
-
-                    foreach (var fItem in topicGroup.Facts)
-                    {
-                        if (fItem?.FoodFact == null) continue;
-
-                        var factCard = new FMItemFoodFact();
-                        factCard.Text = !string.IsNullOrEmpty(fItem.FoodFact.title) ? fItem.FoodFact.title : fItem.FoodFact.code ?? "";
-                        factCard.SetLevel(fItem.FoodFact.level);
-                        factCard.SetCompleted(fItem.IsCompleted);
-                        factCard.SetLocked(fItem.IsLocked);
-
-                        var factRef = fItem.FoodFact;
-                        LevelLock levelLock = fItem.LevelLock;
-                        factCard.OnFoodFactClicked += () =>
-                        {
-                            if (levelLock != null)
-                            {
-                                LevelLockedDialog.Show(levelLock, () => _viewModel?.OpenDimensionLevels());
-                            }
-                            else
-                            {
-                                _viewModel?.OpenFoodFact(factRef);
-                            }
-                        };
-
-                        cardsContainer.Add(factCard);
-                    }
-
-                    topicBox.Add(cardsContainer);
-                    dimContent.Add(topicBox);
-                }
-
-                dimBox.Add(dimContent);
-                _groupsContainer.Add(dimBox);
+                List<(string Name, List<FoodFactDisplayItem> Items)> topics = group.Topics
+                    .Select(topic => (topic.Topic?.name ?? topic.Topic?.code ?? "", topic.Facts.Where(it => it?.FoodFact != null).ToList()))
+                    .ToList();
+                _dimensions.AddByTopic(dimContent, group, topics,
+                    item => item.FoodFact.level, item => item.IsLocked, item => CreateRow(item, group.UserLevel), SetUpperLevelOpened);
             }
+
+            if (_restoreScrollY.HasValue)
+            {
+                _scroller.HoldAt(_restoreScrollY.Value);
+                _restoreScrollY = null;
+            }
+        }
+
+        private VisualElement CreateRow(FoodFactDisplayItem item, string userLevel)
+        {
+            var row = new FMItemContent { Text = !string.IsNullOrEmpty(item.FoodFact.title) ? item.FoodFact.title : item.FoodFact.code ?? "" };
+            row.SetCompleted(item.IsCompleted);
+            row.SetLocked(item.IsLocked);
+            // The topics mix levels: said only when it isn't the user's (the locked ones are under their level's row)
+            bool allLevels = _viewModel?.SelectedLevel == FoodFactFilterLevel.All;
+            if (allLevels && !item.IsLocked && ContentLevel.Normalize(item.FoodFact.level) != ContentLevel.Normalize(userLevel))
+            {
+                row.SetNote(DimensionListView.LevelName(item.FoodFact.level));
+            }
+            row.OnClicked += () =>
+            {
+                if (item.LevelLock != null)
+                {
+                    LevelLockedDialog.Show(item.LevelLock, () => _viewModel?.OpenDimensionLevels());
+                }
+                else
+                {
+                    s_openedFrom = _viewModel?.CapturePosition(_scroller.Y);
+                    _viewModel?.OpenFoodFact(item.FoodFact);
+                }
+            };
+            return row;
+        }
+
+        private void SetUpperLevelOpened(string dimensionCode, string level, bool isOpened)
+        {
+            _viewModel?.SetUpperLevelOpened(dimensionCode, level, isOpened);
         }
 
         private void UpdateApiErrorState()

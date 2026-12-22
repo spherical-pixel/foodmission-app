@@ -41,7 +41,7 @@ namespace eu.foodmission.platform
         public bool IsLocked => LevelLock != null;
     }
 
-    public class MissionDisplayGroup
+    public class MissionDisplayGroup : IDimensionGroup
     {
         public Dimension Dimension { get; set; }
         /// <summary>The user's level in this dimension (null for the fallback group without a dimension).</summary>
@@ -52,6 +52,8 @@ namespace eu.foodmission.platform
         /// <summary>Items below the user's level in this dimension (hidden unless ShowsPreviousLevels); 0 = no row.</summary>
         public int PreviousLevelsCount { get; set; }
         public bool ShowsPreviousLevels { get; set; }
+        public IReadOnlyList<string> UpperLevels { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> OpenedUpperLevels { get; set; } = Array.Empty<string>();
         public List<MissionDisplayItem> Missions { get; set; } = new List<MissionDisplayItem>();
     }
 
@@ -89,6 +91,7 @@ namespace eu.foodmission.platform
         private readonly IDimensionService _dimensionService;
         private readonly HashSet<string> _expandedDimensionCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _shownPreviousLevelDimensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _openedUpperLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private Mission[] _rawMissions = Array.Empty<Mission>();
         private MissionProgress[] _rawProgress = Array.Empty<MissionProgress>();
@@ -209,32 +212,29 @@ namespace eu.foodmission.platform
             RebuildDisplayGroups();
         }
 
+        /// <summary>Remembers it for the next rebuild; the screen shows or hides the rows itself.</summary>
+        public void SetUpperLevelOpened(string dimensionCodeOrId, string level, bool opened)
+        {
+            DimensionGroups.SetUpperLevelOpened(_openedUpperLevels, dimensionCodeOrId, level, opened);
+        }
+
+        /// <summary>One dimension open at a time: opening one closes the others.</summary>
         public void ToggleDimensionExpanded(string dimensionCodeOrId)
         {
-            if (string.IsNullOrEmpty(dimensionCodeOrId)) return;
+            DimensionGroups.Toggle(_expandedDimensionCodes, _displayGroups, dimensionCodeOrId);
+        }
 
-            bool wasExpanded = _expandedDimensionCodes.Contains(dimensionCodeOrId);
-            if (wasExpanded)
-            {
-                _expandedDimensionCodes.Remove(dimensionCodeOrId);
-            }
-            else
-            {
-                _expandedDimensionCodes.Add(dimensionCodeOrId);
-            }
+        public ContentListPosition CapturePosition(float scrollY)
+        {
+            return ContentListPosition.Capture(_selectedLevel, _selectedStatus, _expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels, scrollY);
+        }
 
-            if (_displayGroups != null)
-            {
-                foreach (var g in _displayGroups)
-                {
-                    string code = g.Dimension?.code ?? g.Dimension?.id;
-                    if (string.Equals(code, dimensionCodeOrId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        g.IsExpanded = !wasExpanded;
-                        break;
-                    }
-                }
-            }
+        /// <summary>Before loading the data.</summary>
+        public void RestorePosition(ContentListPosition position)
+        {
+            SelectedLevel = position.Level;
+            SelectedStatus = position.Status;
+            position.RestoreDimensions(_expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels);
         }
 
         public void OpenMission(Mission mission)
@@ -401,8 +401,10 @@ namespace eu.foodmission.platform
 
                     dimItems.Sort(CompareMissionDisplayItems);
 
-                    int dimTotal = dimItems.Count;
-                    int dimCompleted = dimItems.Count(it => it.IsCompleted);
+                    string userLevel = gate.UserLevel(dim);
+                    List<MissionDisplayItem> counted = hidePreviousLevels ? DimensionGroups.OfLevel(dimItems, it => it.Mission?.level, userLevel) : dimItems;
+                    // Like the previous levels, only folded with the "All" level filter
+                    List<string> upperLevels = hidePreviousLevels ? DimensionGroups.UpperLevels(dimItems, it => it.Mission?.level, it => it.IsLocked) : new List<string>();
 
                     bool isExpanded = _expandedDimensionCodes.Contains(dim.code) ||
                                       (!string.IsNullOrEmpty(dim.id) && _expandedDimensionCodes.Contains(dim.id));
@@ -412,12 +414,14 @@ namespace eu.foodmission.platform
                     groups.Add(new MissionDisplayGroup
                     {
                         Dimension = dim,
-                        UserLevel = gate.UserLevel(dim),
-                        TotalCount = dimTotal,
-                        CompletedCount = dimCompleted,
+                        UserLevel = userLevel,
+                        TotalCount = counted.Count,
+                        CompletedCount = counted.Count(it => it.IsCompleted),
                         IsExpanded = isExpanded,
                         PreviousLevelsCount = previousLevelsCount,
                         ShowsPreviousLevels = showsPreviousLevels,
+                        UpperLevels = upperLevels,
+                        OpenedUpperLevels = DimensionGroups.OpenedUpperLevels(_openedUpperLevels, dim, upperLevels),
                         Missions = PreviousLevels.Visible(dimItems, it => it.IsPreviousLevel, showsPreviousLevels, out _)
                     });
                 }
@@ -458,13 +462,7 @@ namespace eu.foodmission.platform
             if (a == null) return 1;
             if (b == null) return -1;
 
-            int lockA = a.IsLocked ? 1 : 0;
-            int lockB = b.IsLocked ? 1 : 0;
-            if (lockA != lockB)
-            {
-                return lockA.CompareTo(lockB);
-            }
-
+            // By level first, as the list has a heading per level
             int levelA = GetLevelOrder(a.Mission?.level);
             int levelB = GetLevelOrder(b.Mission?.level);
             if (levelA != levelB)

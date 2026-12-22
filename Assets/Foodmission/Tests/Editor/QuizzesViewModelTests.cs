@@ -164,8 +164,8 @@ namespace eu.foodmission.platform.Tests
             // First Dimension: DIET_CHANGES
             var dim1Group = _vm.DisplayGroups[0];
             Assert.AreEqual("DIET_CHANGES", dim1Group.Dimension.code);
-            Assert.AreEqual(3, dim1Group.TotalCount);
-            Assert.AreEqual(1, dim1Group.CompletedCount);
+            Assert.AreEqual(1, dim1Group.TotalCount, "only the user's level");
+            Assert.AreEqual(0, dim1Group.CompletedCount, "the completed quiz is of another level");
             Assert.AreEqual(2, dim1Group.Topics.Count);
 
             // First Topic under DIET_CHANGES: REDUCING_MEAT_CONSUMPTION
@@ -572,6 +572,7 @@ namespace eu.foodmission.platform.Tests
             var items = _vm.DisplayGroups.SelectMany(g => g.Topics).SelectMany(t => t.Quizzes).ToList();
             Assert.AreEqual("b", items[0].Quiz.id);
             Assert.IsTrue(items[1].IsLocked);
+            CollectionAssert.AreEqual(new[] { "ADVANCED" }, _vm.DisplayGroups.First().UpperLevels);
         }
 
         [Test]
@@ -658,7 +659,7 @@ namespace eu.foodmission.platform.Tests
                 "a wrong answer can be retried, so it stays");
             Assert.AreEqual(1, group.Topics.Count, "a topic left without visible quizzes is not listed");
             Assert.AreEqual(2, group.PreviousLevelsCount);
-            Assert.AreEqual(4, group.TotalCount);
+            Assert.AreEqual(1, group.TotalCount, "only the user's level");
 
             _vm.TogglePreviousLevels(DimensionCode.DietChanges);
             group = _vm.DisplayGroups.Single(g => g.Dimension.code == DimensionCode.DietChanges);

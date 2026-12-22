@@ -46,7 +46,7 @@ namespace eu.foodmission.platform
         public List<QuizDisplayItem> Quizzes { get; set; } = new List<QuizDisplayItem>();
     }
 
-    public class QuizDisplayGroup
+    public class QuizDisplayGroup : IDimensionGroup
     {
         public Dimension Dimension { get; set; }
         /// <summary>The user's level in this dimension (null for the fallback group without a dimension).</summary>
@@ -57,6 +57,8 @@ namespace eu.foodmission.platform
         /// <summary>Items below the user's level in this dimension (hidden unless ShowsPreviousLevels); 0 = no row.</summary>
         public int PreviousLevelsCount { get; set; }
         public bool ShowsPreviousLevels { get; set; }
+        public IReadOnlyList<string> UpperLevels { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> OpenedUpperLevels { get; set; } = Array.Empty<string>();
         public List<QuizTopicGroup> Topics { get; set; } = new List<QuizTopicGroup>();
     }
 
@@ -94,6 +96,7 @@ namespace eu.foodmission.platform
         private readonly IDimensionService _dimensionService;
         private readonly HashSet<string> _expandedDimensionCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _shownPreviousLevelDimensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _openedUpperLevels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private Quiz[] _rawQuizzes = Array.Empty<Quiz>();
         private QuizProgress[] _rawProgress = Array.Empty<QuizProgress>();
@@ -212,32 +215,29 @@ namespace eu.foodmission.platform
             RebuildDisplayGroups();
         }
 
+        /// <summary>Remembers it for the next rebuild; the screen shows or hides the rows itself.</summary>
+        public void SetUpperLevelOpened(string dimensionCodeOrId, string level, bool opened)
+        {
+            DimensionGroups.SetUpperLevelOpened(_openedUpperLevels, dimensionCodeOrId, level, opened);
+        }
+
+        /// <summary>One dimension open at a time: opening one closes the others.</summary>
         public void ToggleDimensionExpanded(string dimensionCodeOrId)
         {
-            if (string.IsNullOrEmpty(dimensionCodeOrId)) return;
+            DimensionGroups.Toggle(_expandedDimensionCodes, _displayGroups, dimensionCodeOrId);
+        }
 
-            bool wasExpanded = _expandedDimensionCodes.Contains(dimensionCodeOrId);
-            if (wasExpanded)
-            {
-                _expandedDimensionCodes.Remove(dimensionCodeOrId);
-            }
-            else
-            {
-                _expandedDimensionCodes.Add(dimensionCodeOrId);
-            }
+        public ContentListPosition CapturePosition(float scrollY)
+        {
+            return ContentListPosition.Capture(_selectedLevel, _selectedStatus, _expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels, scrollY);
+        }
 
-            if (_displayGroups != null)
-            {
-                foreach (var g in _displayGroups)
-                {
-                    string code = g.Dimension?.code ?? g.Dimension?.id;
-                    if (string.Equals(code, dimensionCodeOrId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        g.IsExpanded = !wasExpanded; // was expanded -> now collapsed, or vice-versa
-                        break;
-                    }
-                }
-            }
+        /// <summary>Before loading the data.</summary>
+        public void RestorePosition(ContentListPosition position)
+        {
+            SelectedLevel = position.Level;
+            SelectedStatus = position.Status;
+            position.RestoreDimensions(_expandedDimensionCodes, _shownPreviousLevelDimensions, _openedUpperLevels);
         }
 
         public void OpenQuiz(Quiz quiz)
@@ -522,8 +522,7 @@ namespace eu.foodmission.platform
                     if (dim == null) continue;
 
                     var topicGroups = new List<QuizTopicGroup>();
-                    int dimTotal = 0;
-                    int dimCompleted = 0;
+                    var dimItems = new List<QuizDisplayItem>();
                     int previousLevelsCount = 0;
                     bool showsPreviousLevels = PreviousLevels.IsShown(_shownPreviousLevelDimensions, dim);
 
@@ -547,7 +546,7 @@ namespace eu.foodmission.platform
 
                             if (topicQuizzes != null && topicQuizzes.Count > 0)
                             {
-                                // Counted in full (dimension progress); a topic left without visible items is not listed
+                                // A topic left without visible items is not listed
                                 var visible = PreviousLevels.Visible(topicQuizzes, it => it.IsPreviousLevel, showsPreviousLevels, out int topicPrevious);
                                 previousLevelsCount += topicPrevious;
                                 if (visible.Count > 0)
@@ -559,12 +558,7 @@ namespace eu.foodmission.platform
                                     });
                                 }
 
-                                foreach (var qItem in topicQuizzes)
-                                {
-                                    dimTotal++;
-                                    if (qItem.IsCompleted)
-                                        dimCompleted++;
-                                }
+                                dimItems.AddRange(topicQuizzes);
                             }
                         }
                     }
@@ -574,15 +568,22 @@ namespace eu.foodmission.platform
                         bool isExpanded = _expandedDimensionCodes.Contains(dim.code) ||
                                           (!string.IsNullOrEmpty(dim.id) && _expandedDimensionCodes.Contains(dim.id));
 
+                        string userLevel = gate.UserLevel(dim);
+                        List<QuizDisplayItem> counted = hidePreviousLevels ? DimensionGroups.OfLevel(dimItems, it => it.Quiz?.level, userLevel) : dimItems;
+                        // Like the previous levels, only folded with the "All" level filter (in the topics, just the locked items)
+                        List<string> upperLevels = hidePreviousLevels ? DimensionGroups.UpperLevels(dimItems.Where(it => it.IsLocked), it => it.Quiz?.level, it => it.IsLocked) : new List<string>();
+
                         groups.Add(new QuizDisplayGroup
                         {
                             Dimension = dim,
-                            UserLevel = gate.UserLevel(dim),
-                            TotalCount = dimTotal,
-                            CompletedCount = dimCompleted,
+                            UserLevel = userLevel,
+                            TotalCount = counted.Count,
+                            CompletedCount = counted.Count(it => it.IsCompleted),
                             IsExpanded = isExpanded,
                             PreviousLevelsCount = previousLevelsCount,
                             ShowsPreviousLevels = showsPreviousLevels,
+                            UpperLevels = upperLevels,
+                            OpenedUpperLevels = DimensionGroups.OpenedUpperLevels(_openedUpperLevels, dim, upperLevels),
                             Topics = topicGroups
                         });
                     }
