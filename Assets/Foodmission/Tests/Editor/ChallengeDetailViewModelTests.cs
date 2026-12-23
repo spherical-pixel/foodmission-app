@@ -49,8 +49,6 @@ namespace eu.foodmission.platform.Tests
             Assert.AreEqual("CH.B2.2", _vm.Challenge.code);
             Assert.AreSame(ChallengeInteractionCatalog.Get("CH.B2.2"), _vm.Interaction);
             Assert.IsTrue(_vm.HasHelperModule);
-            Assert.IsTrue(_vm.ShowsAutoCompleteHint);
-            Assert.AreEqual("CHALLENGE_LEVEL_BEGINNER", _vm.LevelKey);
         }
 
         [Test]
@@ -86,7 +84,6 @@ namespace eu.foodmission.platform.Tests
             await _vm.LoadChallengeAsync("CH.A4.1");
 
             Assert.IsFalse(_vm.HasHelperModule);
-            Assert.IsFalse(_vm.ShowsAutoCompleteHint);
         }
 
         [Test]
@@ -180,7 +177,7 @@ namespace eu.foodmission.platform.Tests
         }
 
         [Test]
-        public async Task LoadChallengeAsync_WhenLoadThrows_ExposesErrorAndKeepsOnlyLaterButton()
+        public async Task LoadChallengeAsync_WhenLoadThrows_ExposesErrorAndShowsNoActions()
         {
             _challengeService.Setup(c => c.GetChallengeAsync("CH.A4.1", It.IsAny<string>()))
                 .ThrowsAsync(new System.Exception("socket closed"));
@@ -190,35 +187,31 @@ namespace eu.foodmission.platform.Tests
             await _vm.LoadChallengeAsync("CH.A4.1");
 
             Assert.IsNotNull(_vm.ErrorDetail);
-            Assert.IsTrue(_vm.ShowsLaterButton, "The user must always have a way out");
             Assert.IsFalse(_vm.ShowsDoneButton);
             Assert.IsFalse(_vm.HasHelperModule);
         }
 
         [Test]
-        public async Task LoadChallengeAsync_WhenApiError_KeepsOnlyLaterButton()
+        public async Task LoadChallengeAsync_WhenApiError_ShowsNoActions()
         {
             _challengeService.Setup(c => c.GetChallengeAsync("CH.A4.1", It.IsAny<string>()))
                 .ReturnsAsync(((Challenge)null, new ApiErrorResponse { statusCode = 500, message = "boom" }));
 
             await _vm.LoadChallengeAsync("CH.A4.1");
 
-            Assert.IsTrue(_vm.ShowsLaterButton);
             Assert.IsFalse(_vm.ShowsDoneButton);
         }
 
         [Test]
-        public async Task LoadChallengeAsync_PendingChallenge_ShowsDoneAndLater_CompletedShowsNeither()
+        public async Task LoadChallengeAsync_PendingChallenge_ShowsDone_CompletedDoesNot()
         {
             SetupChallenge("CH.A4.1", completed: false);
             await _vm.LoadChallengeAsync("CH.A4.1");
             Assert.IsTrue(_vm.ShowsDoneButton);
-            Assert.IsTrue(_vm.ShowsLaterButton);
 
             SetupChallenge("CH.A4.2", completed: true);
             await _vm.LoadChallengeAsync("CH.A4.2");
             Assert.IsFalse(_vm.ShowsDoneButton);
-            Assert.IsFalse(_vm.ShowsLaterButton);
         }
             [Test]
         public async Task ChallengeCompletedElsewhere_WhileShown_RefreshesToCompleted()
@@ -301,7 +294,6 @@ namespace eu.foodmission.platform.Tests
             Assert.IsTrue(vm.IsOutsideCurrentQuest);
             Assert.IsFalse(vm.ShowsDoneButton);
             Assert.IsFalse(vm.HasHelperModule);
-            Assert.IsFalse(vm.ShowsLaterButton);
             Assert.IsTrue(vm.ShowsGoToQuest);
             Assert.IsFalse(done);
             _completion.Verify(c => c.CompleteAsync(It.IsAny<string>()), Times.Never);

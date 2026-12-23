@@ -74,18 +74,10 @@ namespace eu.foodmission.platform
             !IsCompleted && !IsOutsideCurrentQuest && Interaction != null && Interaction.Type != ChallengeInteractionType.Confirm &&
             !string.IsNullOrEmpty(Interaction.ModuleAction);
 
-        public bool ShowsAutoCompleteHint => HasHelperModule && Interaction.AutoCompletes;
-
         public bool ShowsDoneButton => Challenge != null && !IsCompleted && !IsOutsideCurrentQuest;
-
-        /// <summary>"Más tarde" stays visible when loading failed, so the user always has a way out.</summary>
-        public bool ShowsLaterButton => !IsCompleted && !IsLoading && !IsOutsideCurrentQuest;
 
         /// <summary>All actions are disabled while the completion PATCH runs.</summary>
         public bool AreActionsEnabled => !IsCompleting;
-
-        /// <summary>UI.csv key for the level badge, e.g. CHALLENGE_LEVEL_BEGINNER; null when unknown.</summary>
-        public string LevelKey => string.IsNullOrEmpty(Challenge?.level) ? null : $"CHALLENGE_LEVEL_{Challenge.level.Trim().ToUpperInvariant()}";
 
         public ChallengeDetailViewModel(
             IStoreService storeService,
@@ -282,10 +274,7 @@ namespace eu.foodmission.platform
         {
             OnPropertyChanged(nameof(IsCompleted));
             OnPropertyChanged(nameof(HasHelperModule));
-            OnPropertyChanged(nameof(ShowsAutoCompleteHint));
-            OnPropertyChanged(nameof(LevelKey));
             OnPropertyChanged(nameof(ShowsDoneButton));
-            OnPropertyChanged(nameof(ShowsLaterButton));
             OnPropertyChanged(nameof(AreActionsEnabled));
             OnPropertyChanged(nameof(IsOutsideCurrentQuest));
             OnPropertyChanged(nameof(ShowsNotCurrentQuest));

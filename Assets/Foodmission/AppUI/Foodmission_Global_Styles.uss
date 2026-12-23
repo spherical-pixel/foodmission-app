@@ -1211,6 +1211,21 @@
     background-color: var(--appui-alias-actions-destructive-default);
 }
 
+/* Secondary action next to a main one: .fm-button paints every variant alike, so this one only has a border */
+.appui-button.fm-button.fm-button--outline {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 3px;
+    border-color: var(--appui-foregrounds-50);
+}
+
+.appui-button.fm-button.fm-button--outline .appui-button__title {
+    color: var(--appui-foregrounds-50);
+}
+
+.appui-button.fm-button.fm-button--outline .appui-icon {
+    --unity-image-tint-color: var(--appui-foregrounds-50);
+}
+
 
 .fm-button-shadow {
     --box-shadow-offset-y: 5;

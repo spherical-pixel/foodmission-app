@@ -2952,7 +2952,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
-    m_Localized: "\u2696\uFE0F Primerjaj beljakovine z mojega seznama"
+    m_Localized: Primerjaj beljakovine z mojega seznama
     m_Metadata:
       m_Items: []
   - m_Id: 51022050460950528
@@ -3177,7 +3177,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
-    m_Localized: "\u2705 Uspelo mi je!"
+    m_Localized: Uspelo mi je!
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232937
@@ -3188,30 +3188,16 @@ MonoBehaviour:
     m_Localized: "\U0001F4A1 Zakaj je to pomembno"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Localized: "{global.PET_NAME} bo to ozna\u010Dil kot dokon\u010Dano, ko to
-      stori\u0161 v aplikaciji."
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690412
   - m_Id: 51673178689232940
     m_Localized: "\u2705 IZZIV OPRAVLJEN"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232941
-    m_Localized: "ZA\u010CETNIK/-CA"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Localized: NADALJEVALEC/-KA
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Localized: NAPREDNO
+  - m_Id: 81904374090031104
+    m_Localized: Izziv
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
-    m_Localized: "\U0001F50E Poi\u0161\u010Di ali skeniraj izdelek"
+    m_Localized: "Poi\u0161\u010Di ali skeniraj izdelek"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232945
@@ -3219,15 +3205,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232946
-    m_Localized: "\U0001F4D6 Brskaj po receptih"
+    m_Localized: Brskaj po receptih
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232947
-    m_Localized: "\U0001F4A1 Preberi dejstvo o hrani"
+    m_Localized: Preberi dejstvo o hrani
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232948
-    m_Localized: "\U0001F5D1\uFE0F Zabele\u017Ei odpadno hrano"
+    m_Localized: "Zabele\u017Ei odpadno hrano"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232949
@@ -3243,7 +3229,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232952
-    m_Localized: "\u2696\uFE0F Primerjaj \u017Eivila"
+    m_Localized: "Primerjaj \u017Eivila"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232953
@@ -5821,7 +5807,6 @@ MonoBehaviour:
         - id: 52041725676347399
         - id: 52041725676347411
         - id: 56190243387203622
-        - id: 51673178689232939
         - id: 50999984831586305
         - id: 52041725676347559
         - id: 52041725676347465
