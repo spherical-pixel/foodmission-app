@@ -144,7 +144,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.1.2
+  bundleVersion: 0.1.3
   preloadedAssets:
   - {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   - {fileID: 11400000, guid: 00a927af5f532431b9aa5cd722c330d9, type: 2}
@@ -178,7 +178,7 @@ PlayerSettings:
     iPhone: 1
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 17
+  AndroidBundleVersionCode: 18
   AndroidMinSdkVersion: 25
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1
@@ -303,7 +303,7 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: 364a8df0b406f4df7b4d7aae532ef079, type: 3}
+      m_Icon: {fileID: 2800000, guid: 6fcd68320fdc04d47b163d0d8a72635b, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
@@ -469,7 +469,7 @@ PlayerSettings:
       m_SubKind: 
     - m_Textures:
       - {fileID: 2800000, guid: 08a1fafa8b6e048bcbd68aea9a08de63, type: 3}
-      - {fileID: 2800000, guid: 16f9adaf412504f248b7de8fd015526f, type: 3}
+      - {fileID: 2800000, guid: b5bea1efbe5ad42ffa8791aff938c39b, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
