@@ -489,7 +489,7 @@ namespace eu.foodmission.platform
 
             if (_explanationText != null)
             {
-                _explanationText.text = _viewModel.QuizData.explanation ?? "";
+                _explanationText.text = ReadableText.Paragraph(_viewModel.QuizData.explanation);
             }
 
             if (_sourceItemView != null)
