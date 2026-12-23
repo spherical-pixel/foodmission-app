@@ -1,3 +1,30 @@
+v0.1.3 - Changelog
+✨ New Features & Modules
+- Christmas app icon on iOS and Android (`app-icons/christmas`), until the January version.
+- Home quest card: what to do today (check-in first), one button per pending type and the active missions; the completed circles show the type icon, in the order they were done (#153, #161).
+- Quest detail as a to-do list: pending quizzes, food facts, missions and challenges first, completed below as a joined path, overall progress bar and progress animation (#160).
+- Quests, missions, challenges, quizzes and food facts lists share one row (`FMItemContent`): state circle, folded levels above the user's, one dimension open at a time, scroll to what was opened; the active quest is marked in its row (#162, #163).
+- Mission and challenge detail: one main button, progress in the mission's own units, no level nor repeated heading (#166, #167).
+- Check-in: counters per day, today first, then the missing days, answered days synced in the user settings, grouped by mission (#152).
+- Reminders: at most one a day by priority, default 20:00, invitation back after 7, 15 and 30 days, restored after an Android restart (#155).
+- Home celebrates rewards and tells failed missions from the backend in-app notifications, with the amounts of `data.reward` (#156, #157, #164).
+- Mission rules of backend #509: plant protein flag for M.A1.2 and a single fridge check for M.I5.3 (#158).
+
+🐛 Bug Fixes
+- Avatar and Nutri: never loaded twice at startup, so two avatars no longer appear on top of each other (#165).
+- Dialogs: no scrollbars, and padding around the content (#150).
+- Mission and quest detail no longer scroll past the end (#166).
+
+🎨 UI / UX & Enhancements
+- The simplified meal log is hidden behind `QuickMealLogFeature`: only the full log and the check-in remain; meals already logged with it can still be edited (#151).
+- Long texts have more room between lines (`ReadableText`) in missions, challenges, quests, food facts and quiz explanations (#167, #168).
+- Bigger app bar title that shrinks before it is cut (#167).
+- Challenge buttons and the completed label no longer start with an emoji (#167).
+- Localization: Spanish texts reviewed by the partners (#159).
+
+🧪 Tests
+- EditMode suite 3181 tests.
+
 v0.1.2 - Changelog
 ✨ New Features & Modules
 - Meal log: one "Simplified log" switch at the top of both logs (full log: step 1 only, hidden while editing); meal types already logged on the selected day show a tick (`MealLogDayTypes`); both logs ask the health/sustainability features question with a hint; load preset/recipe button below the product search; Continue follows the end of the list; `FMSearchOrCategoryField` opt-in `scroll-to-top-on-open` (#131, #145).
