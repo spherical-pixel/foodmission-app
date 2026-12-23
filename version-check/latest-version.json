@@ -5,8 +5,8 @@
     "storeUrl": "https://testflight.apple.com/join/eVPDEzhq"
   },
   "android": {
-    "latestVersion": "0.1.2",
-    "isForced": true,
+    "latestVersion": "0.1.3",
+    "isForced": false,
     "storeUrl": "https://play.google.com/apps/testing/eu.foodmission.platform"
   }
 }
