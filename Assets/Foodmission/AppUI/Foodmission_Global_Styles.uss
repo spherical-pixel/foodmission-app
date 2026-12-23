@@ -1978,6 +1978,12 @@
     --unity-image-tint-color: var(--appui-foregrounds-50);
 }
 
+/* AppBar title: App UI gives it the body size. A title that doesn't fit between the side buttons shrinks before it is cut */
+.appui-appbar .appui-appbar__compact-title.appui-localized-text {
+    font-size: var(--appui-font-sizes-heading-md);
+    -unity-text-auto-size: best-fit var(--appui-font-sizes-body-sm) var(--appui-font-sizes-heading-md);
+}
+
 /* Icon buttons over the green screen background (AppBar, search bar, step flow, settings steppers): foregrounds-50 is that same green in light mode.
    The class goes on the button itself or on a container of them. */
 .fm-icon-button--on-main-bg.appui-button--icon-only .appui-button__leadingicon,
