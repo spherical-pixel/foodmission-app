@@ -3087,24 +3087,8 @@ MonoBehaviour:
     m_Key: CHALLENGE_WHY_TITLE
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Key: CHALLENGE_HINT_AUTO
-    m_Metadata:
-      m_Items: []
   - m_Id: 51673178689232940
     m_Key: CHALLENGE_COMPLETED_BADGE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232941
-    m_Key: CHALLENGE_LEVEL_BEGINNER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Key: CHALLENGE_LEVEL_INTERMEDIATE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Key: CHALLENGE_LEVEL_ADVANCED
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
@@ -5357,6 +5341,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 81520323290202112
     m_Key: MISSION_HINT_PLANT_PROTEIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81904374090031104
+    m_Key: CHALLENGE
     m_Metadata:
       m_Items: []
   m_Metadata:

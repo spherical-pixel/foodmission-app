@@ -1211,6 +1211,21 @@
     background-color: var(--appui-alias-actions-destructive-default);
 }
 
+/* Secondary action next to a main one: .fm-button paints every variant alike, so this one only has a border */
+.appui-button.fm-button.fm-button--outline {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 3px;
+    border-color: var(--appui-foregrounds-50);
+}
+
+.appui-button.fm-button.fm-button--outline .appui-button__title {
+    color: var(--appui-foregrounds-50);
+}
+
+.appui-button.fm-button.fm-button--outline .appui-icon {
+    --unity-image-tint-color: var(--appui-foregrounds-50);
+}
+
 
 .fm-button-shadow {
     --box-shadow-offset-y: 5;
@@ -1961,6 +1976,12 @@
 
 .appui-button--icon-only .appui-button__leadingicon {
     --unity-image-tint-color: var(--appui-foregrounds-50);
+}
+
+/* AppBar title: App UI gives it the body size. A title that doesn't fit between the side buttons shrinks before it is cut */
+.appui-appbar .appui-appbar__compact-title.appui-localized-text {
+    font-size: var(--appui-font-sizes-heading-md);
+    -unity-text-auto-size: best-fit var(--appui-font-sizes-body-sm) var(--appui-font-sizes-heading-md);
 }
 
 /* Icon buttons over the green screen background (AppBar, search bar, step flow, settings steppers): foregrounds-50 is that same green in light mode.

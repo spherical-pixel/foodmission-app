@@ -2480,7 +2480,7 @@ MonoBehaviour:
   m_Actions:
   - {fileID: 4291847192847192098}
   - {fileID: 673415384649435719}
-  m_Label: '@UI:DAILY_CHALLENGE'
+  m_Label: '@UI:CHALLENGE'
   m_TemplateSettings:
     rid: 685283817655151548
   m_Arguments: []

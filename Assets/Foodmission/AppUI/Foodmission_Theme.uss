@@ -166,6 +166,8 @@
     --fm-table-row-alt-bg: rgba(255, 255, 255, 0.10);
     --fm-surface-bg-alt: #F5F5F5;
     --fm-card-bg: rgba(255, 255, 255, 0.90);
+    /* A note inside a card: a tint over it */
+    --fm-note-bg: rgba(0, 80, 60, 0.08);
     /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
     /* Home quest card (FMQuestAgenda) */
     --fm-agenda-row-bg: rgba(2, 70, 57, 0.08);
@@ -326,6 +328,8 @@
     --fm-table-row-alt-bg: rgba(255, 255, 255, 0.06);
     --fm-surface-bg-alt: #0f1f1c;
     --fm-card-bg: rgba(15, 30, 26, 0.95);
+    /* A note inside a card: a tint over it */
+    --fm-note-bg: rgba(255, 255, 255, 0.08);
     /* Check-in cards: light text in both themes (contrast checked by CheckInThemeContrastTests) */
     /* Home quest card (FMQuestAgenda) */
     --fm-agenda-row-bg: rgba(168, 224, 211, 0.09);

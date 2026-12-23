@@ -2965,7 +2965,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
-    m_Localized: "\u2696\uFE0F Eiwitten uit mijn lijst vergelijken"
+    m_Localized: Eiwitten uit mijn lijst vergelijken
     m_Metadata:
       m_Items: []
   - m_Id: 51022050460950528
@@ -3189,7 +3189,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
-    m_Localized: "\u2705 Gedaan!"
+    m_Localized: Gedaan!
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232937
@@ -3200,30 +3200,16 @@ MonoBehaviour:
     m_Localized: "\U0001F4A1 Waarom dit belangrijk is"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Localized: '{global.PET_NAME} zal het markeren als voltooid als je dit in de
-      app doet.'
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690405
   - m_Id: 51673178689232940
     m_Localized: "\u2705 UITDAGING VOLTOOID"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232941
-    m_Localized: BEGINNER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Localized: GEMIDDELD
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Localized: GEVORDERD
+  - m_Id: 81904374090031104
+    m_Localized: Uitdaging
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
-    m_Localized: "\U0001F50E Een product zoeken of scannen"
+    m_Localized: Een product zoeken of scannen
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232945
@@ -3231,15 +3217,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232946
-    m_Localized: "\U0001F4D6 Door recepten bladeren"
+    m_Localized: Door recepten bladeren
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232947
-    m_Localized: "\U0001F4A1 Voedingsweetje lezen"
+    m_Localized: Voedingsweetje lezen
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232948
-    m_Localized: "\U0001F5D1\uFE0F Voedselverspilling vastleggen"
+    m_Localized: Voedselverspilling vastleggen
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232949
@@ -3255,7 +3241,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232952
-    m_Localized: "\u2696\uFE0F Voedingsmiddelen vergelijken"
+    m_Localized: Voedingsmiddelen vergelijken
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232953
@@ -5836,7 +5822,6 @@ MonoBehaviour:
         - id: 52041725676347399
         - id: 52041725676347411
         - id: 56190243387203622
-        - id: 51673178689232939
         - id: 50999984831586305
         - id: 52041725676347559
         - id: 52041725676347465

@@ -2986,7 +2986,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
-    m_Localized: "\u2696\uFE0F Por\xF3wnaj bia\u0142ka z mojej listy"
+    m_Localized: "Por\xF3wnaj bia\u0142ka z mojej listy"
     m_Metadata:
       m_Items: []
   - m_Id: 51022050460950528
@@ -3211,7 +3211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
-    m_Localized: "\u2705 Zrobione!"
+    m_Localized: Zrobione!
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232937
@@ -3222,30 +3222,16 @@ MonoBehaviour:
     m_Localized: "\U0001F4A1 Dlaczego to wa\u017Cne"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Localized: "{global.PET_NAME} oznaczy je jako uko\u0144czone, gdy zrobisz to
-      w aplikacji."
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690411
   - m_Id: 51673178689232940
     m_Localized: "\u2705 WYZWANIE UKO\u0143CZONE"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232941
-    m_Localized: "POCZ\u0104TKUJ\u0104CY"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Localized: "\u015AREDNIOZAAWANSOWANY"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Localized: ZAAWANSOWANY
+  - m_Id: 81904374090031104
+    m_Localized: Wyzwanie
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
-    m_Localized: "\U0001F50E Wyszukaj lub zeskanuj produkt"
+    m_Localized: Wyszukaj lub zeskanuj produkt
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232945
@@ -3253,15 +3239,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232946
-    m_Localized: "\U0001F4D6 Przegl\u0105daj przepisy"
+    m_Localized: "Przegl\u0105daj przepisy"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232947
-    m_Localized: "\U0001F4A1 Przeczytaj ciekawostk\u0119"
+    m_Localized: "Przeczytaj ciekawostk\u0119"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232948
-    m_Localized: "\U0001F5D1\uFE0F Zapisz marnowan\u0105 \u017Cywno\u015B\u0107"
+    m_Localized: "Zapisz marnowan\u0105 \u017Cywno\u015B\u0107"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232949
@@ -3277,7 +3263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232952
-    m_Localized: "\u2696\uFE0F Por\xF3wnaj produkty spo\u017Cywcze"
+    m_Localized: "Por\xF3wnaj produkty spo\u017Cywcze"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232953
@@ -5919,7 +5905,6 @@ MonoBehaviour:
         - id: 52041725676347399
         - id: 52041725676347411
         - id: 56190243387203622
-        - id: 51673178689232939
         - id: 50999984831586305
         - id: 52041725676347559
         - id: 52041725676347465

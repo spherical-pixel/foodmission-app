@@ -23,7 +23,6 @@ namespace eu.foodmission.platform
         protected override bool ApplySafeAreaTop => false;
         protected override bool IsFixedContent => false;
 
-        private Text _levelBadge;
         private Heading _title;
         private Text _task;
         private Text _whyItMatters;
@@ -34,12 +33,10 @@ namespace eu.foodmission.platform
         private IVisualElementScheduledItem _nutriSpeechSchedule;
         private static NutriSfxType s_LastTalkSfx = NutriSfxType.Talk1;
 
-        private Text _autoHint;
         private VisualElement _actions;
         private VisualElement _completedBox;
         private FMButton _btnHelper;
         private FMButton _btnDone;
-        private FMButton _btnLater;
         private Text _status;
         private FMButton _btnGoToQuest;
 
@@ -63,16 +60,13 @@ namespace eu.foodmission.platform
             _nutriView = contentContainer.Q<FMNutriView>("nutri-view") ?? contentContainer.Q<FMNutriView>();
             _card?.AddToClassList("fm-challenge-card--entering");
 
-            _levelBadge = contentContainer.Q<Text>("challenge-level-badge");
             _title = contentContainer.Q<Heading>("challenge-title");
             _task = contentContainer.Q<Text>("challenge-task");
             _whyItMatters = contentContainer.Q<Text>("challenge-why-it-matters");
-            _autoHint = contentContainer.Q<Text>("challenge-auto-hint");
             _actions = contentContainer.Q<VisualElement>("challenge-actions");
             _completedBox = contentContainer.Q<VisualElement>("challenge-completed-box");
             _btnHelper = contentContainer.Q<FMButton>("btn-helper-module");
             _btnDone = contentContainer.Q<FMButton>("btn-mark-done");
-            _btnLater = contentContainer.Q<FMButton>("btn-later");
             _status = contentContainer.Q<Text>("challenge-status");
             _btnGoToQuest = contentContainer.Q<FMButton>("btn-go-to-quest");
 
@@ -83,10 +77,6 @@ namespace eu.foodmission.platform
             if (_btnDone != null)
             {
                 _btnDone.clicked += OnDoneClicked;
-            }
-            if (_btnLater != null)
-            {
-                _btnLater.clicked += OnLaterClicked;
             }
             if (_btnGoToQuest != null)
             {
@@ -246,19 +236,12 @@ namespace eu.foodmission.platform
             }
             if (_task != null)
             {
-                _task.text = challenge?.task ?? string.Empty;
+                _task.text = ReadableText.Paragraph(challenge?.task);
             }
             if (_whyItMatters != null)
             {
-                _whyItMatters.text = challenge?.whyItMatters ?? string.Empty;
+                _whyItMatters.text = ReadableText.Paragraph(challenge?.whyItMatters);
             }
-            if (_levelBadge != null)
-            {
-                string levelKey = _viewModel.LevelKey;
-                _levelBadge.text = levelKey != null ? Localize(levelKey) : string.Empty;
-                _levelBadge.EnableInClassList("hidden", levelKey == null);
-            }
-
             bool completed = _viewModel.IsCompleted;
             _actions?.EnableInClassList("hidden", completed || _viewModel.IsOutsideCurrentQuest);
 
@@ -274,20 +257,19 @@ namespace eu.foodmission.platform
             _btnGoToQuest?.EnableInClassList("hidden", !_viewModel.ShowsGoToQuest);
             _completedBox?.EnableInClassList("hidden", !completed);
             _btnDone?.EnableInClassList("hidden", !_viewModel.ShowsDoneButton);
-            _btnLater?.EnableInClassList("hidden", !_viewModel.ShowsLaterButton);
 
             bool hasHelper = _viewModel.HasHelperModule;
             _btnHelper?.EnableInClassList("hidden", !hasHelper);
+            // Doing it in the module completes the challenge: that is the main action when there is one
+            _btnDone?.EnableInClassList("fm-button--outline", hasHelper);
             if (_btnHelper != null && hasHelper)
             {
                 _btnHelper.title = Localize(_viewModel.Interaction.ModuleButtonKey);
             }
-            _autoHint?.EnableInClassList("hidden", !_viewModel.ShowsAutoCompleteHint);
 
             bool actionsEnabled = _viewModel.AreActionsEnabled;
             _btnHelper?.SetEnabled(actionsEnabled);
             _btnDone?.SetEnabled(actionsEnabled);
-            _btnLater?.SetEnabled(actionsEnabled);
         }
 
         private void OnHelperClicked()
@@ -350,13 +332,6 @@ namespace eu.foodmission.platform
         {
             _audioService?.PlaySfx(SfxType.PositiveButton);
             _viewModel?.OpenContainingQuest();
-        }
-
-        private void OnLaterClicked()
-        {
-            // "Más tarde": no PATCH, the challenge stays pending in its quest
-            ResetNutriToIdle();
-            _navController?.PopBackStack();
         }
 
         private void UpdateApiErrorState()

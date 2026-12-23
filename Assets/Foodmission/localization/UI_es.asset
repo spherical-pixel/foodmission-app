@@ -2953,7 +2953,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
-    m_Localized: "\u2696\uFE0F Comparar prote\xEDnas de mi lista"
+    m_Localized: "Comparar prote\xEDnas de mi lista"
     m_Metadata:
       m_Items: []
   - m_Id: 51022050460950528
@@ -3176,7 +3176,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
-    m_Localized: "\u2705 \xA1Ya lo he hecho!"
+    m_Localized: "\xA1Ya lo he hecho!"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232937
@@ -3187,30 +3187,16 @@ MonoBehaviour:
     m_Localized: "\U0001F4A1 Por qu\xE9 importa"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Localized: "{global.PET_NAME} lo marcar\xE1 como completado cuando lo hagas
-      en la app."
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690413
   - m_Id: 51673178689232940
     m_Localized: "\u2705 RETO COMPLETADO"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232941
-    m_Localized: PRINCIPIANTE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Localized: INTERMEDIO
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Localized: AVANZADO
+  - m_Id: 81904374090031104
+    m_Localized: Reto
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
-    m_Localized: "\U0001F50E Buscar o escanear un producto"
+    m_Localized: Buscar o escanear un producto
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232945
@@ -3218,15 +3204,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232946
-    m_Localized: "\U0001F4D6 Ver recetas"
+    m_Localized: Ver recetas
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232947
-    m_Localized: "\U0001F4A1 Leer el dato curioso"
+    m_Localized: Leer el dato curioso
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232948
-    m_Localized: "\U0001F5D1\uFE0F Registrar desperdicio"
+    m_Localized: Registrar desperdicio
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232949
@@ -3242,7 +3228,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232952
-    m_Localized: "\u2696\uFE0F Comparar alimentos"
+    m_Localized: Comparar alimentos
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232953
@@ -5811,7 +5797,6 @@ MonoBehaviour:
         - id: 52041725676347399
         - id: 52041725676347411
         - id: 56190243387203622
-        - id: 51673178689232939
         - id: 50999984831586305
         - id: 52041725676347559
         - id: 52041725676347465

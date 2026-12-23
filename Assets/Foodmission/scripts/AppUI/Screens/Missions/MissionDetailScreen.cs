@@ -267,11 +267,11 @@ namespace eu.foodmission.platform
             }
             if (_goal != null)
             {
-                _goal.text = mission?.goal ?? string.Empty;
+                _goal.text = ReadableText.Paragraph(mission?.goal);
             }
             if (_whyItMatters != null)
             {
-                _whyItMatters.text = mission?.whyItMatters ?? string.Empty;
+                _whyItMatters.text = ReadableText.Paragraph(mission?.whyItMatters);
             }
 
             RenderSchedule();
@@ -339,7 +339,7 @@ namespace eu.foodmission.platform
                     trailingIcon = "fm-arrow-right"
                 };
                 button.AddToClassList("fm-mission-btn");
-                button.AddToClassList("fm-mission-btn--secondary");
+                button.AddToClassList("fm-button--outline");
                 button.AddToClassList("fm-button");
                 button.AddToClassList("fm-button-align-left");
                 button.clicked += () =>

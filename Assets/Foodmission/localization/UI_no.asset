@@ -2948,7 +2948,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51022050452561920
-    m_Localized: "\u2696\uFE0F Sammenlign proteiner fra listen min"
+    m_Localized: Sammenlign proteiner fra listen min
     m_Metadata:
       m_Items: []
   - m_Id: 51022050460950528
@@ -3170,7 +3170,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232936
-    m_Localized: "\u2705 Jeg klarte det!"
+    m_Localized: Jeg klarte det!
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232937
@@ -3181,30 +3181,16 @@ MonoBehaviour:
     m_Localized: "\U0001F4A1 Derfor er det viktig"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232939
-    m_Localized: "{global.PET_NAME} merker dette som fullf\xF8rt n\xE5r du gj\xF8r
-      det i appen."
-    m_Metadata:
-      m_Items:
-      - rid: 4008881209995690410
   - m_Id: 51673178689232940
     m_Localized: "\u2705 UTFORDRING FULLF\xD8RT"
     m_Metadata:
       m_Items: []
-  - m_Id: 51673178689232941
-    m_Localized: NYBEGYNNER
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232942
-    m_Localized: VIDEREKOMMEN
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51673178689232943
-    m_Localized: ERFAREN
+  - m_Id: 81904374090031104
+    m_Localized: Utfordring
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232944
-    m_Localized: "\U0001F50E S\xF8k etter eller skann et produkt"
+    m_Localized: "S\xF8k etter eller skann et produkt"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232945
@@ -3212,15 +3198,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232946
-    m_Localized: "\U0001F4D6 Bla i oppskrifter"
+    m_Localized: Bla i oppskrifter
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232947
-    m_Localized: "\U0001F4A1 Les matfaktaene"
+    m_Localized: Les matfaktaene
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232948
-    m_Localized: "\U0001F5D1\uFE0F Loggf\xF8r matsvinn"
+    m_Localized: "Loggf\xF8r matsvinn"
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232949
@@ -3236,7 +3222,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232952
-    m_Localized: "\u2696\uFE0F Sammenlign matvarer"
+    m_Localized: Sammenlign matvarer
     m_Metadata:
       m_Items: []
   - m_Id: 51673178689232953
@@ -5807,7 +5793,6 @@ MonoBehaviour:
         - id: 52041725676347399
         - id: 52041725676347411
         - id: 56190243387203622
-        - id: 51673178689232939
         - id: 50999984831586305
         - id: 52041725676347559
         - id: 52041725676347465
