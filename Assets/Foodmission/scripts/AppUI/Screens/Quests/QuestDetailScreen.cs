@@ -202,7 +202,7 @@ namespace eu.foodmission.platform
             // 3. Extended description below banner
             if (_questDescription != null)
             {
-                _questDescription.text = _viewModel.QuestDescription ?? string.Empty;
+                _questDescription.text = ReadableText.Paragraph(_viewModel.QuestDescription);
             }
 
             // 4. Update start quest button state

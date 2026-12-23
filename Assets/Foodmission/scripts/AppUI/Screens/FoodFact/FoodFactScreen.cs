@@ -335,7 +335,7 @@ namespace eu.foodmission.platform
 
             if (_textBody != null)
             {
-                _textBody.text = fact.body ?? "";
+                _textBody.text = ReadableText.Paragraph(fact.body);
             }
 
             if (_sourceItemView != null)
