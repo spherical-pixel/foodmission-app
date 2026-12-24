@@ -1,7 +1,7 @@
 {
   "ios": {
-    "latestVersion": "0.1.2",
-    "isForced": true,
+    "latestVersion": "0.1.3",
+    "isForced": false,
     "storeUrl": "https://testflight.apple.com/join/eVPDEzhq"
   },
   "android": {
